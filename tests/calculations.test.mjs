@@ -67,9 +67,34 @@ test('malformed API responses are rejected instead of producing zero prices', ()
 
 test('unusable rows are dropped and the rest of a response still reads', () => {
   const snapshot = rawSnapshot()
-  const parsed = parseSnapshot({ ...snapshot, presets: [...snapshot.presets, { power: '1', energyEfficiency: 12, priceUsdt: 5 }, null] })
+  const unusablePresets = [
+    { power: '1', energyEfficiency: 12, priceUsdt: 5 },
+    { power: 1, energyEfficiency: 0.43, priceUsdt: 23.99 },
+    null
+  ]
+  const parsed = parseSnapshot({ ...snapshot, presets: [...snapshot.presets, ...unusablePresets] })
   assert.equal(parsed.presets.length, snapshot.presets.length)
   assert.deepEqual(normalizeMarket(parsed, 'live').ladders, marketSnapshot.ladders)
+})
+
+test('a mixed GoMining catalog still produces live Bitcoin miner prices', () => {
+  const snapshot = rawSnapshot()
+  const bitcoinMiners = snapshot.presets.map(preset => ({ ...preset, metaData: { type: 'general', nftType: 'miner' } }))
+  const aiMiners = [1, 2, 4].map(power => ({
+    power,
+    energyEfficiency: 0.43,
+    priceUsdt: 23.99 * power,
+    metaData: { type: 'general', nftType: 'ai-miner' }
+  }))
+  const overlappingPreset = { ...aiMiners[0], energyEfficiency: marketSnapshot.referenceEfficiency, priceUsdt: 1 }
+  const mixed = parseSnapshot({ ...snapshot, presets: [...aiMiners, overlappingPreset, ...bitcoinMiners] })
+  const market = normalizeMarket(mixed, 'live')
+
+  assert.equal(market.source, 'live')
+  assert.equal(mixed.presets.length, bitcoinMiners.length)
+  assert.equal(market.referenceEfficiency, marketSnapshot.referenceEfficiency)
+  assert.deepEqual(market.ladders, marketSnapshot.ladders)
+  assert.throws(() => normalizeMarket(parseSnapshot({ ...snapshot, presets: aiMiners }), 'live'), /GoMining miner presets are empty/)
 })
 
 test('every listed size on every published ladder costs exactly what GoMining charges', () => {

@@ -122,10 +122,16 @@ function readIncome (income: unknown): IncomeAggregation {
 }
 
 // A row of one of GoMining's lists as a one-item array, or an empty one when the row is unusable, for flatMap.
-const readPreset = (row: unknown): GenerativePreset[] =>
-  isRecord(row) && isPositive(row.power) && isPositive(row.energyEfficiency) && isPositive(row.priceUsdt)
-    ? [{ power: row.power, energyEfficiency: row.energyEfficiency, priceUsdt: row.priceUsdt }]
-    : []
+function readPreset (row: unknown): GenerativePreset[] {
+  if (!isRecord(row) || !isPositive(row.power) || !isPositive(row.energyEfficiency) || !isPositive(row.priceUsdt)) {
+    return []
+  }
+
+  // The live catalog labels Bitcoin miners. Legacy snapshots omit the label and use whole W/TH levels.
+  const nftType = isRecord(row.metaData) ? row.metaData.nftType : undefined
+  const isBitcoinMiner = nftType === undefined ? Number.isInteger(row.energyEfficiency) : nftType === 'miner'
+  return isBitcoinMiner ? [{ power: row.power, energyEfficiency: row.energyEfficiency, priceUsdt: row.priceUsdt }] : []
+}
 
 const readStep = (row: unknown): UpgradeStep[] =>
   isRecord(row) && typeof row.toLevel === 'number' && Number.isInteger(row.toLevel) && isAmount(row.priceUsd)
@@ -210,4 +216,4 @@ export function normalizeMarket (snapshot: GoMiningSnapshot, source: MarketData[
   }
 }
 
-export const marketSnapshot: MarketData = normalizeMarket(raw, 'snapshot')
+export const marketSnapshot: MarketData = normalizeMarket(parseSnapshot(raw), 'snapshot')
