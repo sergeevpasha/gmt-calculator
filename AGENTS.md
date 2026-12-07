@@ -11,3 +11,8 @@
   `docker compose exec -T -e NUXT_BUILD_DIR=.cache/nuxt-build -e NITRO_PRESET=vercel dashboard yarn build`
 
 - From the card's worktree, run `sh scripts/check-landing.sh` on the Mac before landing. It uses the local `origin/master` ref to check commit subjects, commit messages, and added lines without starting Docker.
+
+## Pull requests
+
+- Use GitHub's **Squash and merge** for GMT Calculator pull requests. Keep the TaskDeck card key at the end of the squash commit subject.
+- After GitHub marks the pull request **Merged**, check whether it deleted the remote pull request branch automatically. If the branch remains, have a repository maintainer delete it using **Delete branch** on the merged pull request.
