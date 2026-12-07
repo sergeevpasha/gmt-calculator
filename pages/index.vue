@@ -262,7 +262,7 @@ onBeforeUnmount(() => priceRequest?.abort())
       <NFTCalculatorForm :btc-price="Number(btcPrice)" :reward="reward === '' ? null : reward" :market="market" />
     </div>
 
-    <PayoutHistory />
+    <PayoutHistory more-link="/rewards" />
 
     <CalculationSources
       :market="market"

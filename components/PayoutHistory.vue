@@ -1,13 +1,19 @@
 <script setup lang="ts">
 import type { HistoryPoint } from '~/data/gomining'
 
-const points = ref<HistoryPoint[]>([])
-const status = ref<'loading' | 'ready' | 'error'>('loading')
+// `points` comes from a page that already rendered the series on the server; without it the section loads
+// the series itself. `moreLink` points to the page with the full history, from where this is a summary.
+const props = defineProps<{ points?: HistoryPoint[], moreLink?: string }>()
+
+const loaded = ref<HistoryPoint[]>([])
+const status = ref<'loading' | 'ready' | 'error'>(props.points ? 'ready' : 'loading')
+const points = computed(() => props.points ?? loaded.value)
 
 // Loaded after the page renders, like the market data: the calculators never wait on it.
 onMounted(async () => {
+  if (props.points) { return }
   try {
-    points.value = (await $fetch('/api/market/history', { signal: AbortSignal.timeout(10000) })).points
+    loaded.value = (await $fetch('/api/market/history', { signal: AbortSignal.timeout(10000) })).points
     status.value = 'ready'
   } catch {
     status.value = 'error'
@@ -61,6 +67,9 @@ const tdRest = 'border-b border-[#22252f] px-0 py-[5px] text-right text-muted'
         </h2>
         <p class="mt-1 text-[12px] text-dim">
           GoMining's daily pool payout per TH, recorded once a day after it publishes.
+          <a v-if="moreLink" :href="moreLink" class="transition-control focus-ring text-purple underline decoration-[#a68aff66] underline-offset-[3px] hover:text-text">
+            Changes over time and what one TH nets
+          </a>
         </p>
       </div>
       <span v-if="points.length" class="flex shrink-0 items-center gap-1.5 text-[12px] text-green to-800:w-full"><span class="inline-block h-[5px] w-[5px] shrink-0 rounded-[50%] bg-green" />{{ points.length }} {{ points.length === 1 ? 'day' : 'days' }} since {{ day(points[0].date) }}</span>
