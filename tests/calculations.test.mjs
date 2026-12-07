@@ -1,28 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
 import { test } from 'node:test'
-import vm from 'node:vm'
-import typescript from 'typescript'
-
-// The installed TypeScript version exposes its compiler through CommonJS.
-// eslint-disable-next-line import/no-named-as-default-member
-const { transpileModule, ModuleKind, ScriptTarget } = typescript
-const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
-
-// Load Nuxt's TypeScript modules without starting a browser or Nuxt server.
-function loadModule (filename) {
-  const source = readFileSync(resolve(root, `${filename}.ts`), 'utf8')
-  const { outputText } = transpileModule(source, { compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022, esModuleInterop: true } })
-  const exports = {}
-  const require = (name) => {
-    if (name.endsWith('.json')) { return JSON.parse(readFileSync(resolve(root, dirname(filename), name), 'utf8')) }
-    return loadModule(name.startsWith('~/') ? name.slice(2) : join(dirname(filename), name))
-  }
-  vm.runInNewContext(outputText, { exports, require })
-  return exports
-}
+import { loadModule, root } from './load-module.mjs'
 
 const { EFFICIENCY_RANGE, marketSnapshot, normalizeMarket, parseSnapshot } = loadModule('data/gomining')
 const { useInvest } = loadModule('composables/useInvest')
@@ -70,9 +50,34 @@ test('malformed API responses are rejected instead of producing zero prices', ()
 
 test('unusable rows are dropped and the rest of a response still reads', () => {
   const snapshot = rawSnapshot()
-  const parsed = parseSnapshot({ ...snapshot, presets: [...snapshot.presets, { power: '1', energyEfficiency: 12, priceUsdt: 5 }, null] })
+  const unusablePresets = [
+    { power: '1', energyEfficiency: 12, priceUsdt: 5 },
+    { power: 1, energyEfficiency: 0.43, priceUsdt: 23.99 },
+    null
+  ]
+  const parsed = parseSnapshot({ ...snapshot, presets: [...snapshot.presets, ...unusablePresets] })
   assert.equal(parsed.presets.length, snapshot.presets.length)
   assert.deepEqual(normalizeMarket(parsed, 'live').ladders, marketSnapshot.ladders)
+})
+
+test('a mixed GoMining catalog still produces live Bitcoin miner prices', () => {
+  const snapshot = rawSnapshot()
+  const bitcoinMiners = snapshot.presets.map(preset => ({ ...preset, metaData: { type: 'general', nftType: 'miner' } }))
+  const aiMiners = [1, 2, 4].map(power => ({
+    power,
+    energyEfficiency: 0.43,
+    priceUsdt: 23.99 * power,
+    metaData: { type: 'general', nftType: 'ai-miner' }
+  }))
+  const overlappingPreset = { ...aiMiners[0], energyEfficiency: marketSnapshot.referenceEfficiency, priceUsdt: 1 }
+  const mixed = parseSnapshot({ ...snapshot, presets: [...aiMiners, overlappingPreset, ...bitcoinMiners] })
+  const market = normalizeMarket(mixed, 'live')
+
+  assert.equal(market.source, 'live')
+  assert.equal(mixed.presets.length, bitcoinMiners.length)
+  assert.equal(market.referenceEfficiency, marketSnapshot.referenceEfficiency)
+  assert.deepEqual(market.ladders, marketSnapshot.ladders)
+  assert.throws(() => normalizeMarket(parseSnapshot({ ...snapshot, presets: aiMiners }), 'live'), /GoMining miner presets are empty/)
 })
 
 test('every listed size on every published ladder costs exactly what GoMining charges', () => {

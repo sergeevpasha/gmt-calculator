@@ -3,7 +3,8 @@
 export const SITE_URL = 'https://gmt.guru'
 export const SITE_NAME = 'GMT Calculator'
 export const APP_NAME = 'GoMining profit calculator'
-export const SITE_TITLE = `${APP_NAME} · ${SITE_NAME}`
+// Names ROI as well as profit: "gomining roi calculator" is one of the searches Google suggests for GoMining.
+export const SITE_TITLE = `GoMining profit and ROI calculator · ${SITE_NAME}`
 export const SITE_DESCRIPTION = "Estimate daily profit, ROI and payback for a GoMining miner from GoMining's live payout, fees and prices, including what efficiency upgrades cost."
 // Shown by anything that cannot load the share image.
 export const SHARE_IMAGE_ALT = 'GMT Calculator, a profit calculator for GoMining miners'
