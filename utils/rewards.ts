@@ -1,4 +1,5 @@
 import type { HistoryPoint } from '~/data/gomining'
+import { electricityUsdPerThDay } from '~/utils/minerFees'
 
 const DAY = 24 * 60 * 60 * 1000
 const SATS_PER_BTC = 100000000
@@ -58,7 +59,7 @@ export function rewardChanges (points: HistoryPoint[], periods: number[] = [7, 3
 // What one TH earned on a recorded day after electricity at `efficiency` W/TH and the service fee, at the
 // rates GoMining applied that day and before any discount: the same accounting as the calculators.
 export function netPerTh (point: HistoryPoint, efficiency: number): NetPerTh {
-  const electricityUsd = point.kwhPriceUsd * 24 * efficiency / 1000
+  const electricityUsd = electricityUsdPerThDay(point.kwhPriceUsd, efficiency)
   const netUsd = point.rewardUsdPerThDay - electricityUsd - point.serviceUsdPerThDay
   return { efficiency, electricityUsd, netUsd, netSat: netUsd / point.btcPriceUsd * SATS_PER_BTC }
 }

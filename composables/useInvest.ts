@@ -1,5 +1,6 @@
 import { EFFICIENCY_RANGE } from '~/data/gomining'
 import type { EfficiencyLadder, MarketData, MinerPreset } from '~/data/gomining'
+import { electricityUsdPerThDay, minerFeeUsd } from '~/utils/minerFees'
 
 export interface UpgradeOption {
   // Target W/TH level.
@@ -150,13 +151,12 @@ export const useInvest = (getMarket: () => MarketData) => {
   }
 
   function powerCost (energyEfficiency: number, power: number, userDiscount: number) {
-    const perTerahash = getMarket().kwhPriceUsd * 24 * energyEfficiency / 1000
-    return round((perTerahash - (perTerahash / 100 * userDiscount)) * power)
+    const perTerahash = electricityUsdPerThDay(getMarket().kwhPriceUsd, energyEfficiency)
+    return round(minerFeeUsd(perTerahash, power, userDiscount))
   }
 
   function serviceCost (userDiscount: number, power: number) {
-    const perTerahash = getMarket().serviceUsdPerThDay
-    return round((perTerahash - (perTerahash / 100 * userDiscount)) * power)
+    return round(minerFeeUsd(getMarket().serviceUsdPerThDay, power, userDiscount))
   }
 
   function profit (satoshiReward: number, btcPrice: number, powerCost: number, serviceCost: number) {
