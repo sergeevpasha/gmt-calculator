@@ -2,7 +2,6 @@
 import type { MiningEstimate, UpgradeOption } from '~/composables/useInvest'
 
 const props = defineProps<{ result: MiningEstimate | null, investment: number, btcPrice: number, stale: boolean, idPrefix: string, upgrades?: UpgradeOption[], nft?: boolean }>()
-const formatPrecise = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(value)
 const period = ref(30)
 const periods = [{ label: 'Day', days: 1 }, { label: 'Month', days: 30 }, { label: 'Year', days: 365 }]
 const formatMoney = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(value)
@@ -34,8 +33,6 @@ const detailTitle = 'text-[12px] font-medium to-480:text-[14px]'
 const detailLine = 'mt-[9px] flex flex-wrap items-baseline justify-between gap-2.5 text-[12px] to-480:text-[14px]'
 const detailValue = 'whitespace-nowrap font-[550] tabular-nums'
 const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
-const tableHead = 'sticky top-0 border-b border-border bg-panel pb-1.5 font-normal text-dim'
-const tableValue = 'border-b border-[#22252f] px-0 py-1.5 text-right text-muted'
 </script>
 <template>
   <section class="to-800:mt-2" :aria-label="nft ? 'NFT profitability results' : 'Investment results'">
@@ -164,40 +161,7 @@ const tableValue = 'border-b border-[#22252f] px-0 py-1.5 text-right text-muted'
           GoMining's price to improve this miner's efficiency, and how long the electricity saving takes to repay it.
         </p>
         <div class="max-h-[220px] overflow-auto">
-          <table class="w-full min-w-[280px] border-collapse text-[12px] tabular-nums">
-            <thead>
-              <tr>
-                <th scope="col" :class="[tableHead, 'text-left']">
-                  To
-                </th>
-                <th scope="col" :class="[tableHead, 'text-right']">
-                  Upgrade cost
-                </th>
-                <th scope="col" :class="[tableHead, 'text-right']">
-                  Saves / day
-                </th>
-                <th scope="col" :class="[tableHead, 'text-right']">
-                  Pays back in
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="option in upgrades" :key="option.efficiency">
-                <td class="border-b border-[#22252f] px-0 py-1.5 text-label">
-                  {{ option.efficiency }} W / TH
-                </td>
-                <td :class="tableValue">
-                  {{ formatMoney(option.cost) }}
-                </td>
-                <td :class="tableValue">
-                  {{ formatPrecise(option.savingPerDay) }}
-                </td>
-                <td :class="tableValue">
-                  {{ option.paybackDays ? option.paybackDays.toLocaleString('en-US') + ' days' : '—' }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <UpgradeOptionsTable :options="upgrades" />
         </div>
       </div>
 

@@ -5,7 +5,7 @@ import type { MarketData } from '~/data/gomining'
 
 // `reward` is null while its field is empty, which is not the same as a reward of zero.
 const props = defineProps<{ btcPrice: number, reward: number | null, market: MarketData }>()
-const { nftProfitCalculator, upgradeOptions, minEfficiency, maxEfficiency, maxPower } = useInvest(() => props.market)
+const { nftProfitCalculator, upgradeOptions, readMinerInputs, minEfficiency, maxEfficiency, maxPower } = useInvest(() => props.market)
 const lowestEfficiency = computed(() => minEfficiency())
 const highestEfficiency = computed(() => maxEfficiency())
 const powerLimit = computed(() => maxPower())
@@ -22,10 +22,8 @@ const calculatedBtcPrice = ref(props.btcPrice)
 // Inputs that cannot be estimated, such as a field halfway through being retyped, keep the last estimate on screen
 // and say what to fix.
 function calculate () {
-  const efficiency = selectedNftEfficiency.value
-  const power = selectedNftPower.value
-  const discount = nftUserDiscount.value
-  if (efficiency === '' || !Number.isInteger(efficiency) || efficiency < lowestEfficiency.value || efficiency > highestEfficiency.value || power === '' || !Number.isInteger(power) || power < 1 || power > powerLimit.value || discount === '' || discount < 0 || discount > 100) {
+  const miner = readMinerInputs(selectedNftEfficiency.value, selectedNftPower.value, nftUserDiscount.value)
+  if (!miner) {
     error.value = `Use a whole-number efficiency from ${lowestEfficiency.value} to ${highestEfficiency.value} W / TH, power from 1 to ${powerLimit.value.toLocaleString('en-US')} TH, and a discount from 0 to 100%.`
     return
   }
@@ -35,6 +33,7 @@ function calculate () {
   }
   error.value = ''
   calculatedBtcPrice.value = props.btcPrice
+  const { efficiency, power, discount } = miner
   result.value = nftProfitCalculator(efficiency, power, discount, props.reward, props.btcPrice)
   upgrades.value = upgradeOptions(efficiency, power, discount)
 }
