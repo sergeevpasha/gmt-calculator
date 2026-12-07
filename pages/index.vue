@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { buildFaq, faqJsonLd } from '~/data/faq'
 import { marketSnapshot } from '~/data/gomining'
 import { APP_NAME, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '~/data/site'
 import { isRecord } from '~/utils/isRecord'
@@ -106,9 +107,13 @@ function switchTab (event: KeyboardEvent) {
   nextTick(() => document.getElementById(`${activeTab.value}-tab`)?.focus())
 }
 
+// The common questions, answered from the same data the calculators show. The section and the FAQPage entry
+// below are both built from this list, so they change together when the live data replaces the snapshot.
+const faq = computed(() => buildFaq(market.value))
+
 // What this page is, in the vocabulary search engines read. Only what the page actually offers: no
 // ratings, no prices, nothing that cannot be checked on the page itself.
-useHead({
+useHead(() => ({
   script: [{
     type: 'application/ld+json',
     innerHTML: JSON.stringify({
@@ -133,11 +138,12 @@ useHead({
           isAccessibleForFree: true,
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           isPartOf: { '@id': `${SITE_URL}/#website` }
-        }
+        },
+        { ...faqJsonLd(faq.value, `${SITE_URL}/`), isPartOf: { '@id': `${SITE_URL}/#website` } }
       ]
     })
   }]
-})
+}))
 
 onMounted(refreshAll)
 onBeforeUnmount(() => priceRequest?.abort())
@@ -149,8 +155,8 @@ onBeforeUnmount(() => priceRequest?.abort())
         <h1 id="page-title" class="font-display text-[length:clamp(28px,3vw,39px)] font-[650] leading-[1.25] tracking-[-1.5px] to-480:text-[28px] to-480:tracking-[-1.2px]">
           GoMining <span class="text-purple">profit calculator</span>
         </h1>
-        <p class="mt-[11px] text-[16px] text-muted">
-          Estimate daily profit, ROI and payback for a GoMining miner from today's payout, fees and prices.
+        <p class="mt-[11px] max-w-[760px] text-[16px] leading-[1.6] text-muted">
+          Estimate daily profit, ROI and payback for a GoMining miner from today's payout, fees and prices. The investment calculator finds the most profitable miner for your budget. The NFT calculator shows what a miner you already own earns each day, and whether an efficiency upgrade pays for itself.
         </p>
       </div>
       <div class="grid h-[67px] w-[67px] place-items-center rounded-[20px] border border-[#9b76f030] bg-[linear-gradient(140deg,#9b76f016,#9b76f002)] to-800:hidden">
@@ -265,6 +271,8 @@ onBeforeUnmount(() => priceRequest?.abort())
       :price-is-payout-rate="priceStatus === 'gomining'"
       :live="marketStatus === 'live'"
     />
+
+    <GoMiningFaq :items="faq" />
 
     <div class="mt-6 flex items-start gap-2.5 rounded-[10px] border border-[#242733] bg-[#13162080] px-[18px] py-[15px] to-480:p-[13px]">
       <AppIcon name="info" class="mt-0.5 h-[17px] w-[17px] shrink-0 text-dim" /><p class="text-[12px] leading-[1.7] text-dim">
