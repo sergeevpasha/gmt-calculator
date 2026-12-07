@@ -1,12 +1,10 @@
 services:
   dashboard:
-    container_name: gmt-calculator
     build:
       context: ./docker/images/node
       args:
         UID: '${UID:-1000}'
         GID: '${GID:-1000}'
-    hostname: gmt-calculator
     ports:
       - '${DOCKER_NODEJS_PORT:-3000}:3000'
       - '${DOCKER_NODEJS_HMR_PORT:-24678}:24678'
@@ -23,9 +21,3 @@ services:
       - /tmp
     environment:
       HOST: 0.0.0.0
-    networks:
-      - default-network
-networks:
-  default-network:
-    name: 'gmt-network'
-    driver: bridge
