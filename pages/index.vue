@@ -156,7 +156,7 @@ onBeforeUnmount(() => priceRequest?.abort())
           GoMining <span class="text-purple">profit calculator</span>
         </h1>
         <p class="mt-[11px] max-w-[760px] text-[16px] leading-[1.6] text-muted">
-          Estimate daily profit, ROI and payback for a GoMining miner from today's payout, fees and prices. The investment calculator finds the most profitable miner for your budget. The NFT calculator shows what a miner you already own earns each day, and whether an efficiency upgrade pays for itself.
+          Estimate daily profit, ROI and payback for a GoMining miner from today's payout, fees and prices. The investment calculator finds the most profitable miner for your budget. The NFT calculator shows what a miner you already own earns each day. Use the <a href="/upgrade-calculator" class="focus-ring rounded-sm text-purple underline underline-offset-2">efficiency upgrade calculator</a> to compare upgrade costs and payback.
         </p>
       </div>
       <div class="grid h-[67px] w-[67px] place-items-center rounded-[20px] border border-[#9b76f030] bg-[linear-gradient(140deg,#9b76f016,#9b76f002)] to-800:hidden">
