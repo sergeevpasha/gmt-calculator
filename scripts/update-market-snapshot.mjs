@@ -25,6 +25,12 @@ const [income, presets, upgrades] = await Promise.all([
   request('/nft/get-upgrade-rate', 'POST')
 ])
 
+// Keep only Bitcoin miners before dropping the catalog's product metadata.
+const bitcoinPresets = presets.array.filter(preset => preset?.metaData?.nftType === 'miner')
+if (!bitcoinPresets.length) {
+  throw new Error('GoMining does not list Bitcoin miner presets')
+}
+
 const snapshot = {
   fetchedAt: new Date().toISOString(),
   income: {
@@ -37,7 +43,7 @@ const snapshot = {
     c3ValuePerThToday: income.c3ValuePerThToday ?? 0,
     c4ValuePerThToday: income.c4ValuePerThToday ?? 0
   },
-  presets: presets.array
+  presets: bitcoinPresets
     .map(preset => ({ power: preset.power, energyEfficiency: preset.energyEfficiency, priceUsdt: preset.priceUsdt }))
     .sort((a, b) => a.energyEfficiency - b.energyEfficiency || a.power - b.power),
   upgrades: {
