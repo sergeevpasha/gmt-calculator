@@ -16,4 +16,4 @@ logs:
 
 .PHONY: bash
 bash:
-	docker exec -it gmt-calculator bash
+	docker compose exec dashboard bash

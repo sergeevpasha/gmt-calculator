@@ -4,20 +4,21 @@ The GoMining mining calculator behind [gmt.guru](https://gmt.guru), a Nuxt 3 app
 
 ## Running it
 
-Everything runs in the `gmt-calculator` container: Node, Yarn, the dev server, builds and tests. Do not run Node or Yarn on the macOS host. The repository is bind-mounted into a Linux container including `node_modules`, so a host install replaces the Linux dependencies with incompatible macOS builds.
+Run Node, Yarn, the dev server, builds and tests in the Compose `dashboard` service. Do not run Node or Yarn on the macOS host. The repository is bind-mounted into a Linux container including `node_modules`, so a host install replaces the Linux dependencies with incompatible macOS builds.
 
 ```bash
 make up
 ```
 
-That builds the image if needed, installs dependencies on first boot and starts the Nuxt dev server. The published port comes from `DOCKER_NODEJS_PORT` in `.env`; read it back with `docker compose port dashboard 3000`. Follow the server with `make logs`, open a shell with `make bash`, and stop everything with `make down`.
+That builds the image if needed, installs dependencies on first boot and starts the Nuxt dev server. Follow the server with `make logs`, open a shell with `make bash`, and stop the stack with `make down`.
 
-Run any other project command inside the container:
+Run these commands from the checkout you want to use. Compose gives each project its own container and network. TaskDeck sets `COMPOSE_PROJECT_NAME`, `DOCKER_NODEJS_PORT` and `DOCKER_NODEJS_HMR_PORT` in each card's `.env` so its stack can run alongside the main checkout and other cards. For a manual worktree, use a distinct project name and unused host ports. Discover the published ports with `docker compose port dashboard 3000` for the app and `docker compose port dashboard 24678` for hot reload.
+
+From a card's worktree, start its stack with `docker compose up -d` or `make up`, then run lint and tests in that stack.
 
 ```bash
 docker compose exec -T dashboard yarn lint
 docker compose exec -T dashboard yarn test
-docker compose exec -T dashboard yarn update-snapshot
 ```
 
 A production build can run while the dev server is up. Both default to the `.nuxt` build directory and would overwrite each other, so give the build its own with `NUXT_BUILD_DIR`:
@@ -29,6 +30,10 @@ docker compose exec -T -e NUXT_BUILD_DIR=.cache/nuxt-build -e NITRO_PRESET=verce
 That runs the same Vercel preset the deploy uses, so it catches build failures before pushing.
 
 The container runs Node 24, the same major the Vercel project is set to build with. Use `yarn install --frozen-lockfile` and keep `yarn.lock`.
+
+## Checking a branch before it lands
+
+Run `sh scripts/check-landing.sh` on the Mac from the card's worktree. It uses the local `origin/master` ref and checks the branch's commits for Conventional Commit subjects and its commit messages and added lines for attribution trailers or sign-offs. The check needs no running container or dependency install.
 
 ## Pages
 
@@ -54,6 +59,4 @@ The calculators accept any whole-number efficiency from 12 to 20 W/TH, priced fr
 
 Those two rate tables are easy to confuse. `powerUpgradePriceConfig` sets what a TH is worth at each efficiency and drives pricing; `energyEfficiencyUpgradePriceConfig` is what an owner pays to improve a miner, and drives the "Worth upgrading?" table. Both are shown in the "Where these numbers come from" panel on the page.
 
-The browser cannot call that API directly (no CORS headers), so the page requests `/api/market`, a Nitro route in `server/api/market.get.ts` that proxies, normalizes and caches the data for 10 minutes. When GoMining is unreachable the route serves `data/gomining-snapshot.json`; refresh that snapshot inside the container with `yarn update-snapshot`. The Bitcoin price comes from CoinGecko, with GoMining's payout rate as the fallback.
-
-Run the calculation tests with `yarn test`.
+The browser cannot call that API directly (no CORS headers), so the page requests `/api/market`, a Nitro route in `server/api/market.get.ts` that proxies, normalizes and caches the data for 10 minutes. When GoMining is unreachable the route serves `data/gomining-snapshot.json`. Refresh that snapshot with `docker compose exec -T dashboard yarn update-snapshot`. The Bitcoin price comes from CoinGecko, with GoMining's payout rate as the fallback.
