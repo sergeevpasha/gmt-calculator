@@ -26,6 +26,9 @@ function loadModule (filename) {
 
 const { EFFICIENCY_RANGE, marketSnapshot, normalizeMarket, parseSnapshot } = loadModule('data/gomining')
 const { useInvest } = loadModule('composables/useInvest')
+const { efficiencyLevels, netPerTh, pointBefore, rewardChanges } = loadModule('utils/rewards')
+const { lastModified, renderSitemap } = loadModule('server/utils/sitemap')
+const { SITE_PAGES } = loadModule('data/pages')
 const { nftProfitCalculator, bestOption, cheapestTerahash, minerPrice, priceAt, energyBonus, efficiencyUpgradeCost, upgradeOptions, publishedEfficiencies, minEfficiency, maxEfficiency, maxPower } = useInvest(() => marketSnapshot)
 const round = number => Number(number.toFixed(2))
 const BTC_PRICE = 78000
@@ -224,4 +227,75 @@ test('large budgets respect the largest GoMining size and return finite values',
   const result = bestOption(1000000, BTC_PRICE, REWARD, 10, 0)
   assert.equal(result.power, 5000)
   assertAccounting(result, BTC_PRICE)
+})
+
+// A recorded day as the cron stores it, with only the reward varying.
+const recorded = (date, rewardSatPerThDay, btcPriceUsd = 80000) => ({
+  date,
+  rewardSatPerThDay,
+  rewardUsdPerThDay: rewardSatPerThDay / 100000000 * btcPriceUsd,
+  btcPriceUsd,
+  kwhPriceUsd: 0.05,
+  serviceUsdPerThDay: 0.0089
+})
+
+test('a change is measured from the latest recorded day at least that many days back, across gaps', () => {
+  const points = [recorded('2026-10-01', 50), recorded('2026-10-28', 46), recorded('2026-10-30', 45), recorded('2026-11-06', 44)]
+  // Exactly 7 days back is recorded; 30 days back (7 Oct) is not, so the 1 Oct reading stands in.
+  assert.equal(pointBefore(points, 7).date, '2026-10-30')
+  assert.equal(pointBefore(points, 30).date, '2026-10-01')
+  assert.equal(pointBefore(points, 90), undefined)
+  // A missed day moves the comparison further back, never closer.
+  assert.equal(pointBefore(points.filter(point => point.date !== '2026-10-30'), 7).date, '2026-10-28')
+  assert.equal(pointBefore([], 7), undefined)
+})
+
+test('reward changes compare the latest payout in sat and USD, and say when the series is too short', () => {
+  const points = [recorded('2026-09-10', 50, 80000), recorded('2026-10-30', 48, 80000), recorded('2026-11-06', 40, 100000)]
+  const [week, month, quarter, all] = rewardChanges(points)
+  assert.equal(week.days, 7)
+  assert.equal(week.from.date, '2026-10-30')
+  assert.equal(round(week.satChange * 100), round((40 - 48) / 48 * 100))
+  // The USD figure moves with the BTC rate as well: 40 sat at $100k is worth more than 48 sat at $80k.
+  assert.ok(week.usdChange > 0)
+  assert.equal(month.from.date, '2026-09-10')
+  assert.equal(quarter.from, undefined)
+  assert.equal(quarter.satChange, undefined)
+  assert.equal(all.days, null)
+  assert.equal(all.from.date, '2026-09-10')
+  assert.equal(round(all.satChange * 100), -20)
+  // One recorded day has nothing to compare with, and an empty series has no rows at all.
+  assert.ok(rewardChanges([recorded('2026-11-06', 40)]).every(change => change.from === undefined))
+  assert.equal(rewardChanges([]).length, 0)
+})
+
+test('net per TH uses the same accounting as the calculators, at every supported efficiency', () => {
+  const day = recorded('2026-11-06', REWARD, BTC_PRICE)
+  const levels = efficiencyLevels(EFFICIENCY_RANGE)
+  assert.deepEqual([...levels], [12, 13, 14, 15, 16, 17, 18, 19, 20])
+  for (const efficiency of levels) {
+    const net = netPerTh(day, efficiency)
+    // A 1 TH miner with no discount, through the calculator's own function, at that day's rates.
+    const calculator = nftProfitCalculator(efficiency, 1, 0, REWARD, BTC_PRICE)
+    assert.equal(round(net.netUsd), calculator.profit)
+    assert.equal(round(net.electricityUsd), calculator.powerCostC1)
+    assert.ok(Math.abs(net.netSat - net.netUsd / BTC_PRICE * 100000000) < 1e-9)
+  }
+  // Less efficient miners net less, and the electricity grows by the same step for each W/TH.
+  const nets = levels.map(efficiency => netPerTh(day, efficiency).netUsd)
+  nets.slice(1).forEach((net, index) => assert.ok(net < nets[index]))
+})
+
+test('the sitemap lists every page once, dated by the build or by the latest payout', () => {
+  const xml = renderSitemap({ siteUrl: 'https://gmt.guru', pages: SITE_PAGES, builtAt: '2026-12-01T10:00:00.000Z', latestPayout: '2026-12-07' })
+  for (const page of SITE_PAGES) {
+    assert.equal(xml.split(`<loc>https://gmt.guru${page.path}</loc>`).length, 2, `${page.path} is listed once`)
+  }
+  assert.equal(xml.match(/<url>/g).length, SITE_PAGES.length)
+  assert.ok(xml.includes('<loc>https://gmt.guru/</loc>\n    <lastmod>2026-12-01</lastmod>'))
+  assert.ok(xml.includes('<loc>https://gmt.guru/rewards</loc>\n    <lastmod>2026-12-07</lastmod>'))
+  const payoutPage = SITE_PAGES.find(page => page.changesWith === 'payout')
+  // A deploy newer than the payout dates the page by the deploy, and without a payout the build stands.
+  assert.equal(lastModified(payoutPage, '2026-12-08T01:00:00.000Z', '2026-12-07'), '2026-12-08')
+  assert.equal(lastModified(payoutPage, '2026-12-01T01:00:00.000Z'), '2026-12-01')
 })

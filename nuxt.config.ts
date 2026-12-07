@@ -8,6 +8,10 @@ export default defineNuxtConfig({
   // watcher and by git, so a build there does not disturb a running server.
   buildDir: process.env.NUXT_BUILD_DIR || '.nuxt',
   devtools: { enabled: true },
+  runtimeConfig: {
+    // When this build was made: the sitemap's lastmod for pages that change only with a deploy.
+    builtAt: new Date().toISOString()
+  },
   nitro: {
     vercel: {
       config: {

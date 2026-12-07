@@ -11,10 +11,10 @@
 // `gomining-snapshot.json` stores the last raw responses and is the fallback when the API is unreachable.
 // Refresh it with: docker compose exec -T dashboard yarn update-snapshot
 import raw from './gomining-snapshot.json'
+import { EFFICIENCY_RANGE } from './efficiency'
 import { isRecord } from '~/utils/isRecord'
 
-// W/TH range the calculators cover: 12 is the best level GoMining sells, 20 the least efficient it still upgrades.
-export const EFFICIENCY_RANGE = { min: 12, max: 20 }
+export { EFFICIENCY_RANGE }
 
 export interface IncomeAggregation {
   createdAt: string
