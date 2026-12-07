@@ -1,28 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
 import { test } from 'node:test'
-import vm from 'node:vm'
-import typescript from 'typescript'
-
-// The installed TypeScript version exposes its compiler through CommonJS.
-// eslint-disable-next-line import/no-named-as-default-member
-const { transpileModule, ModuleKind, ScriptTarget } = typescript
-const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
-
-// Load Nuxt's TypeScript modules without starting a browser or Nuxt server.
-function loadModule (filename) {
-  const source = readFileSync(resolve(root, `${filename}.ts`), 'utf8')
-  const { outputText } = transpileModule(source, { compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022, esModuleInterop: true } })
-  const exports = {}
-  const require = (name) => {
-    if (name.endsWith('.json')) { return JSON.parse(readFileSync(resolve(root, dirname(filename), name), 'utf8')) }
-    return loadModule(name.startsWith('~/') ? name.slice(2) : join(dirname(filename), name))
-  }
-  vm.runInNewContext(outputText, { exports, require })
-  return exports
-}
+import { loadModule, root } from './load-module.mjs'
 
 const { EFFICIENCY_RANGE, marketSnapshot, normalizeMarket, parseSnapshot } = loadModule('data/gomining')
 const { useInvest } = loadModule('composables/useInvest')

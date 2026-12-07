@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { loadModule } from './load-module.mjs'
+
+const { marketSnapshot } = loadModule('data/gomining')
+const { buildFaq, answerHtml, answerText, faqJsonLd, GOMINING_DOCS, TOKEN_DISCOUNT_MAX } = loadModule('data/faq')
+const PAGE_URL = 'https://gmt.guru/'
+
+// What a search engine reads from an answer's HTML: the text, with each paragraph or list item on its own line.
+const stripTags = html => html
+  .replace(/<\/(p|li)>(?=<(p|ul|li)>)/g, '\n')
+  .replace(/<\/ul>(?=<p>)/g, '\n')
+  .replace(/<[^>]+>/g, '')
+  .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+
+const links = item => item.answer.flatMap(block => 'paragraph' in block ? [block.paragraph] : block.list).flat().filter(part => typeof part !== 'string')
+
+test('the page answers the questions people search for about GoMining', () => {
+  assert.equal(JSON.stringify(buildFaq(marketSnapshot).map(item => item.question)), JSON.stringify([
+    'Is GoMining profitable?',
+    'How is the daily reward calculated?',
+    'What are the maintenance fees?',
+    'What does W/TH mean?',
+    'How do the discounts work?',
+    'How long is the payback?',
+    'Why are rewards going down?'
+  ]))
+})
+
+test('the FAQPage answers say exactly what the page shows', () => {
+  const items = buildFaq(marketSnapshot)
+  const data = faqJsonLd(items, PAGE_URL)
+  assert.equal(data['@type'], 'FAQPage')
+  assert.equal(data.mainEntity.length, items.length)
+  data.mainEntity.forEach((question, index) => {
+    assert.equal(question['@type'], 'Question')
+    assert.equal(question.name, items[index].question)
+    assert.equal(question.acceptedAnswer['@type'], 'Answer')
+    assert.equal(question.acceptedAnswer.text, answerHtml(items[index].answer))
+    assert.equal(stripTags(question.acceptedAnswer.text), answerText(items[index].answer))
+  })
+})
+
+test('figures in the answers come from the market data and carry its date', () => {
+  const items = buildFaq(marketSnapshot)
+  const text = Object.fromEntries(items.map(item => [item.id, answerText(item.answer)]))
+  assert.match(text.profitable, /September 9, 2026/)
+  assert.match(text.profitable, /\$0\.0390 per TH/)
+  assert.match(text['daily-reward'], new RegExp(`${marketSnapshot.rewardSatPerThDay.toFixed(2)} satoshi`))
+  assert.match(text['maintenance-fees'], /\$0\.050 per kWh/)
+  assert.match(text['maintenance-fees'], /\$0\.0089 per TH a day/)
+  assert.match(text.payback, /\$18\.99/)
+})
+
+test('a payout below maintenance is called a loss and never pays back', () => {
+  const lean = { ...marketSnapshot, rewardUsdPerThDay: 0.02, rewardSatPerThDay: 43.5, averageRewardUsdPerThDay: 0.0342 }
+  const text = Object.fromEntries(buildFaq(lean).map(item => [item.id, answerText(item.answer)]))
+  assert.match(text.profitable, /a loss of \$0\.0033 per TH/)
+  assert.match(text.profitable, new RegExp(`a profit of \\$0\\.0014 with the ${TOKEN_DISCOUNT_MAX}% discount`))
+  assert.match(text.payback, /before discounts, it never pays back, because maintenance costs more than it earns; with a 20% discount, it pays back in [\d,]+ days/)
+  assert.match(text['falling-rewards'], /42% below its 365-day average of \$0\.0342/)
+})
+
+test('answers name the token GOMINING and link only to GoMining documentation', () => {
+  for (const item of buildFaq(marketSnapshot)) {
+    assert.doesNotMatch(answerText(item.answer), /\bGMT\b/)
+    for (const link of links(item)) {
+      assert.ok(Object.values(GOMINING_DOCS).includes(link.href), `${link.href} is not a GoMining docs page`)
+    }
+  }
+})
