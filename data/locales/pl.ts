@@ -22,7 +22,7 @@ export default {
     intro: 'Oszacuj dzienny zysk, roczny zwrot i czas zwrotu inwestycji w koparkę GoMining. Karta „Inwestycja” pomaga wybrać najopłacalniejszą koparkę w ramach budżetu. Karta „Koparka NFT” pokazuje, ile dziennie zarabia koparka, którą już masz. Wypróbuj też',
     upgradeLink: 'kalkulator poprawy efektywności (po angielsku)',
     upgradeLead: 'i porównaj koszty ulepszeń oraz czas ich zwrotu.',
-    worthLink: 'GoMining – czy warto? Porównaj koszty i czas zwrotu (po angielsku)',
+    worthLink: 'Czy warto kupić koparkę GoMining? Porównaj koszty i czas zwrotu',
     marketAssumptions: 'Dane rynkowe',
     editHint: 'Te wartości obowiązują w obu kartach',
     electricity: 'Energia elektryczna',

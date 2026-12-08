@@ -7,12 +7,11 @@ import { SITE_URL } from '~/data/site'
 import { comparePayoutHistory, paybackRows } from '~/utils/worthIt'
 
 const { locale, languageTag, formats } = useSiteLocale()
-const guideLocale = computed(() => locale.value === 'pl' ? 'en' : locale.value)
-const messages = computed(() => paybackGuide[guideLocale.value])
-const sourceLanguage = computed(() => guideLocale.value === 'fr' || guideLocale.value === 'it' ? guideLocale.value : 'en')
-const sources = computed(() => paybackSources[sourceLanguage.value])
-const calculatorPath = computed(() => HOME_PATHS[guideLocale.value])
-const rewardsPath = computed(() => REWARDS_PATHS[guideLocale.value])
+const messages = computed(() => paybackGuide[locale.value])
+const sourceLanguage = computed(() => locale.value === 'fr' || locale.value === 'it' ? locale.value : 'en')
+const sources = computed(() => paybackSources[locale.value === 'pl' ? 'pl' : sourceLanguage.value])
+const calculatorPath = computed(() => HOME_PATHS[locale.value])
+const rewardsPath = computed(() => REWARDS_PATHS[locale.value])
 
 const [{ data: market }, { data: history }] = await Promise.all([
   useFetch('/api/market', { deep: false }),
@@ -35,7 +34,7 @@ useHead(() => ({
     type: 'application/ld+json',
     innerHTML: JSON.stringify({
       '@context': 'https://schema.org',
-      ...faqJsonLd(messages.value.faq, SITE_URL + GUIDE_PATHS[guideLocale.value]),
+      ...faqJsonLd(messages.value.faq, SITE_URL + GUIDE_PATHS[locale.value]),
       inLanguage: languageTag.value
     })
   }]
