@@ -5,6 +5,7 @@ import { loadModule } from './load-module.mjs'
 const { findLocalizedPage } = loadModule('data/locales/routes')
 const { localeFormats, parseDecimalInput } = loadModule('data/locales/format')
 const { navigationPages, SITEMAP_PAGES } = loadModule('data/pages')
+const { estimateVip, optionalNumber } = loadModule('utils/maintenance')
 
 test('each localized route serves either spelling and has one canonical sitemap entry', () => {
   const guides = { en: '/is-gomining-worth-it', de: '/de/lohnt-sich-gomining', es: '/es/es-rentable-gomining', pt: '/pt/gomining-vale-a-pena', fr: '/fr/gomining-est-il-rentable', it: '/it/quanto-si-guadagna-con-gomining', pl: '/pl/czy-warto-gomining' }
@@ -76,6 +77,20 @@ test('decimal-comma inputs preserve fractions, grouping and zero', () => {
   }
   for (const raw of ['', ',', '12.34', '10,5,0', '3x', 'Infinity', '9'.repeat(400)]) {
     assert.equal(parseDecimalInput(raw), '')
+  }
+})
+
+test('optional German discounts distinguish malformed input from blank and zero', () => {
+  for (const [raw, expected] of [['', 0], ['0', 0], ['0,00', 0], ['4,25', 4.25], ['0,75', 0.75]]) {
+    const value = parseDecimalInput(raw, 'de', true)
+    assert.equal(optionalNumber(value), expected)
+    assert.equal(estimateVip(0, 0, 'none', { 'Bronze I': value }).discountPercent, expected)
+  }
+  for (const raw of ['4.25', '0.75', '4,2,5', 'text', ' ']) {
+    const value = parseDecimalInput(raw, 'de', true)
+    assert.equal(value, raw)
+    assert.equal(optionalNumber(value), NaN)
+    assert.equal(estimateVip(0, 0, 'none', { 'Bronze I': value }).discountPercent, NaN)
   }
 })
 

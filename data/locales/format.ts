@@ -15,13 +15,14 @@ export function localeFormats (locale: Locale) {
   return { language, number, money, date, percent }
 }
 
-export function parseDecimalInput (value: string, locale: Locale = 'de'): number | '' {
+export function parseDecimalInput (value: string, locale: Locale = 'de', preserveInvalid = false): number | string {
   const trimmed = value.trim()
   const spaceGrouping = locale === 'fr' || locale === 'pl'
   const valid = spaceGrouping
     ? /^[+-]?(?:(?:\d+|\d{1,3}(?:[ \u00A0\u202F]\d{3})+)(?:,\d*)?|,\d+)$/
     : /^[+-]?(?:(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d*)?|,\d+)$/
-  if (!valid.test(trimmed)) { return '' }
+  const invalid = preserveInvalid ? value : ''
+  if (!valid.test(trimmed)) { return invalid }
   const number = Number(trimmed.replace(spaceGrouping ? /[ \u00A0\u202F]/g : /\./g, '').replace(',', '.'))
-  return Number.isFinite(number) ? number : ''
+  return Number.isFinite(number) ? number : invalid
 }

@@ -153,7 +153,7 @@ const de: typeof en = {
     farm: 'Geben Sie für Rechenleistung und Energieeffizienz Werte größer als null ein.',
     days: 'Geben Sie für abgedeckte Wartungstage einen Wert ab null und für die Tage in Folge eine ganze Zahl ab null ein.',
     lock: max => `Geben Sie eine Token-Menge ab null und eine Restlaufzeit zwischen 0 und ${max} Jahren ein.`,
-    discount: 'Geben Sie Rabatte zwischen 0 und 100\u00A0% ein.',
+    discount: 'Geben Sie Rabatte zwischen 0 und 100\u00A0% ein. Verwenden Sie ein Komma als Dezimaltrennzeichen.',
     total: 'Die Rabatte dürfen zusammen höchstens 100\u00A0% betragen.'
   }
 }

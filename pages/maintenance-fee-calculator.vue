@@ -2,7 +2,7 @@
 import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { marketSnapshot } from '~/data/gomining'
 import { maintenanceCopy } from '~/data/locales/maintenance'
-import { estimateLockVotes, estimateMaintenance, estimateVip, MAX_LOCK_YEARS, VIP_LEVELS } from '~/utils/maintenance'
+import { estimateLockVotes, estimateMaintenance, estimateVip, MAX_LOCK_YEARS, optionalNumber, VIP_LEVELS } from '~/utils/maintenance'
 import type { GoMinerAvatar, VipRatesByTier } from '~/utils/maintenance'
 
 const { locale, formats } = useSiteLocale()
@@ -24,13 +24,13 @@ if (import.meta.server) {
 const power = ref<number | ''>(100)
 const farmEfficiency = ref<number | ''>(15)
 const payInTokens = ref(false)
-const coveredDays = ref<number | ''>(0)
-const streakDays = ref<number | ''>(0)
+const coveredDays = ref<number | string>(0)
+const streakDays = ref<number | string>(0)
 const vipLevel = ref(0)
 const vipRates = reactive<VipRatesByTier>({})
-const miningModePercent = ref<number | ''>('')
-const lockedTokens = ref<number | ''>(0)
-const remainingYears = ref<number | ''>(1)
+const miningModePercent = ref<number | string>('')
+const lockedTokens = ref<number | string>(0)
+const remainingYears = ref<number | string>(1)
 const avatarChoice = ref(0)
 const platinumPlus = ref(false)
 
@@ -42,12 +42,12 @@ const avatar = computed(() => avatars[avatarChoice.value])
 const inRange = (value: number, min: number, max = Number.MAX_SAFE_INTEGER) =>
   Number.isFinite(value) && value >= min && value <= max
 const votes = computed(() => {
-  const tokens = Number(lockedTokens.value)
-  const years = Number(remainingYears.value)
+  const tokens = optionalNumber(lockedTokens.value)
+  const years = optionalNumber(remainingYears.value)
   return inRange(tokens, 0) && inRange(years, 0, MAX_LOCK_YEARS) ? estimateLockVotes(tokens, years) : null
 })
 const vip = computed(() => estimateVip(vipLevel.value, votes.value ?? 0, avatar.value, vipRates))
-const manualVipPercent = computed<number | ''>({
+const manualVipPercent = computed<number | string>({
   get: () => vipRates[vip.value.tier.name] ?? '',
   set: (percent) => { vipRates[vip.value.tier.name] = percent }
 })
@@ -56,10 +56,10 @@ const invalid = (error: string) => ({ estimate: null, error })
 const calculation = computed(() => {
   const hashpower = Number(power.value)
   const wattsPerTh = Number(farmEfficiency.value)
-  const daysCovered = payInTokens.value ? Number(coveredDays.value) : 0
-  const streak = avatar.value === 'human' ? 0 : Number(streakDays.value)
+  const daysCovered = payInTokens.value ? optionalNumber(coveredDays.value) : 0
+  const streak = avatar.value === 'human' ? 0 : optionalNumber(streakDays.value)
   const vipRate = vip.value.discountPercent
-  const miningModeRate = Number(miningModePercent.value)
+  const miningModeRate = optionalNumber(miningModePercent.value)
   if (hashpower <= 0 || wattsPerTh <= 0 || !inRange(hashpower, 0) || !inRange(wattsPerTh, 0)) {
     return invalid(copy.value.errors.farm)
   }
@@ -200,6 +200,7 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
             step="any"
             :unit="copy.daysUnit"
             optional
+            preserve-invalid
             :hint="copy.coverageHint"
           />
           <BaseInput
@@ -211,6 +212,7 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
             step="1"
             :unit="copy.daysUnit"
             optional
+            preserve-invalid
             :hint="copy.streakHint"
           />
           <BaseSelect id="maintenance-vip" v-model="vipLevel" :label="copy.vip" :options="vipOptions" />
@@ -225,6 +227,7 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
             step="any"
             unit="%"
             optional
+            preserve-invalid
             placeholder="0"
             :hint="copy.vipHint"
           />
@@ -237,6 +240,7 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
             step="any"
             unit="%"
             optional
+            preserve-invalid
             placeholder="0"
             :hint="copy.miningModeHint"
           />
@@ -257,6 +261,7 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
               min="0"
               step="any"
               optional
+              preserve-invalid
             />
             <BaseInput
               id="maintenance-lock-years"
@@ -267,6 +272,7 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
               step="any"
               :unit="copy.yearsUnit"
               optional
+              preserve-invalid
             />
           </div>
           <p v-if="votes !== null" class="mt-2 text-[13px] text-muted">
