@@ -7,7 +7,7 @@ const { localeFormats, parseDecimalInput } = loadModule('data/locales/format')
 const { navigationPages, SITEMAP_PAGES } = loadModule('data/pages')
 
 test('each localized route serves either spelling and has one canonical sitemap entry', () => {
-  for (const paths of [{ en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/', it: '/it/' }, { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards' }]) {
+  for (const paths of [{ en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/', it: '/it/', pl: '/pl/' }, { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards', pl: '/pl/rewards' }]) {
     for (const [locale, path] of Object.entries(paths)) {
       const page = findLocalizedPage(path)
       assert.equal(page.locale, locale)
@@ -18,7 +18,7 @@ test('each localized route serves either spelling and has one canonical sitemap 
     }
   }
   assert.equal(findLocalizedPage('/upgrade-calculator'), undefined)
-  for (const locale of ['de', 'es', 'pt', 'fr', 'it']) {
+  for (const locale of ['de', 'es', 'pt', 'fr', 'it', 'pl']) {
     assert.equal(findLocalizedPage(`/${locale}/upgrade-calculator`), undefined)
     const nav = navigationPages(locale)
     assert.equal(nav.find(page => page.basePath === '/rewards').path, `/${locale}/rewards`)
@@ -88,4 +88,19 @@ test('Italian formatting uses USD and UTC dates and accepts Italian decimal inpu
   assert.equal(parseDecimalInput('1.234,56', 'it'), 1234.56)
   assert.equal(parseDecimalInput('10,5', 'it'), 10.5)
   assert.equal(parseDecimalInput('1,234.56', 'it'), '')
+})
+
+test('Polish formatting uses USD and UTC dates and accepts space-grouped decimal input', () => {
+  const pl = localeFormats('pl')
+  assert.equal(pl.money(12345.67), '12\u00a0345,67\u00a0USD')
+  assert.equal(pl.number(0.04, 4, 4), '0,0400')
+  assert.equal(pl.percent(0.125), '12,5%')
+  assert.equal(pl.date('2026-09-09T23:30:00Z', { timeZone: 'Europe/Warsaw', day: 'numeric', month: 'short', year: 'numeric' }), '9 wrz 2026')
+  assert.equal(parseDecimalInput(pl.number(12345.67), 'pl'), 12345.67)
+  for (const raw of ['1234,56', '1 234,56', '1\u00a0234,56', '1\u202f234,56']) {
+    assert.equal(parseDecimalInput(raw, 'pl'), 1234.56)
+  }
+  for (const raw of ['12 34,56', '1.234,56', '1,234.56', '1,2 34']) {
+    assert.equal(parseDecimalInput(raw, 'pl'), '')
+  }
 })
