@@ -357,6 +357,35 @@ test('sub-cent margins agree near break-even and the guide floors payouts at zer
   }
 })
 
+test('decimal break-even has zero profit and no payback in the NFT calculator and guide', () => {
+  const btcPriceUsd = 100000
+  const power = 33
+  const market = { ...marketSnapshot, btcPriceUsd, kwhPriceUsd: 0.05, serviceUsdPerThDay: 0.0089 }
+  const { nftProfitCalculator } = useInvest(() => market)
+
+  for (const { efficiency, discount, reward } of [
+    { efficiency: 14, discount: 0, reward: 25.70 },
+    { efficiency: 20, discount: 90, reward: 3.29 }
+  ]) {
+    const { price, profit } = nftProfitCalculator(efficiency, power, discount, reward, btcPriceUsd)
+    assert.equal(profit, 0)
+    assert.equal(estimatePaybackDays(price, profit), null)
+
+    for (const delta of [-0.01, 0.01, -1e-14, 1e-14]) {
+      const nearby = nftProfitCalculator(efficiency, power, discount, reward + delta, btcPriceUsd)
+      assert.equal(Math.sign(nearby.profit), Math.sign(delta))
+      assert.ok(Math.abs(nearby.profit) < 0.01)
+    }
+  }
+
+  const guideMarket = { ...market, rewardSatPerThDay: 25.70 }
+  const row = paybackRows(guideMarket).find(row => row.efficiency === 14)
+  assert.equal(row.netPayoutUsd, 0)
+  assert.equal(row.estimates[0].power, power)
+  assert.equal(row.estimates[0].days, null)
+  assert.ok(row.estimates.every(estimate => estimate.days === null))
+})
+
 test('the payback page compares the endpoints and identifies missing UTC dates inside and after the archive', () => {
   const points = [
     recorded('2026-11-01', 50, 80000), recorded('2026-11-02', 49),

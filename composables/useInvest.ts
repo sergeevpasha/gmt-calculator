@@ -38,6 +38,36 @@ export function estimatePaybackDays (price: number, dailyProfit: number) {
   return price > 0 && dailyProfit > 0 ? Math.ceil(price / dailyProfit) : null
 }
 
+const DECIMAL_BASE = BigInt(10)
+
+function decimalProduct (exponent: number, ...factors: number[]) {
+  // Represent the product as an integer times 10 to the given exponent.
+  let coefficient = BigInt(1)
+  for (const factor of factors) {
+    const [mantissa, power = '0'] = String(factor).split('e')
+    const [integer, fraction = ''] = mantissa.split('.')
+    coefficient *= BigInt(integer + fraction)
+    exponent += Number(power) - fraction.length
+  }
+  return { coefficient, exponent }
+}
+
+function exactMargin (reward: number, btcPrice: number, kwhPrice: number, efficiency: number, service: number, discount: number) {
+  const gross = decimalProduct(-8, reward, btcPrice)
+  const electricity = decimalProduct(-3, kwhPrice, 24, efficiency)
+  const serviceFee = decimalProduct(0, service)
+  const discountRate = decimalProduct(-2, discount)
+  const discountExponent = Math.min(0, discountRate.exponent)
+  const remaining = DECIMAL_BASE ** BigInt(-discountExponent) -
+    discountRate.coefficient * DECIMAL_BASE ** BigInt(discountRate.exponent - discountExponent)
+  // Align gross revenue and discounted fees before subtracting their integer coefficients.
+  const exponent = Math.min(gross.exponent, electricity.exponent + discountExponent, serviceFee.exponent + discountExponent)
+  const scale = (value: ReturnType<typeof decimalProduct>, shift = 0) =>
+    value.coefficient * DECIMAL_BASE ** BigInt(value.exponent + shift - exponent)
+  const net = scale(gross) - (scale(electricity, discountExponent) + scale(serviceFee, discountExponent)) * remaining
+  return Number(`${net}e${exponent}`)
+}
+
 export const useInvest = (getMarket: () => MarketData) => {
   const round = (value: number) => parseFloat(value.toFixed(2))
 
@@ -184,13 +214,20 @@ export const useInvest = (getMarket: () => MarketData) => {
 
   function estimate (efficiency: number, power: number, userDiscount: number, satoshiReward: number, btcPrice: number, investment?: number): MiningEstimate {
     const price = minerPrice(power, efficiency)
+    const { kwhPriceUsd, serviceUsdPerThDay } = getMarket()
     const rewardUsd = satoshiReward / 100000000 * btcPrice
-    const electricityUsd = powerCost(efficiency, 1, userDiscount)
-    const serviceUsd = minerFeeUsd(getMarket().serviceUsdPerThDay, 1, userDiscount)
+    const electricityPerTh = electricityUsdPerThDay(kwhPriceUsd, efficiency)
+    const electricityUsd = minerFeeUsd(electricityPerTh, 1, userDiscount)
+    const serviceUsd = minerFeeUsd(serviceUsdPerThDay, 1, userDiscount)
     const feesUsd = electricityUsd + serviceUsd
-    const margin = rewardUsd - feesUsd
-    // Check break-even per TH so the sign is consistent at every size. Allow for conversion roundoff.
-    const profit = Math.abs(margin) <= Number.EPSILON * Math.max(rewardUsd, feesUsd) ? 0 : margin * power
+    let margin = rewardUsd - feesUsd
+    // Near break-even, resolve the sign using the original decimal inputs. The error budget
+    // includes fees before discount because subtracting the discount can magnify relative error.
+    const roundingScale = Math.max(Math.abs(rewardUsd), electricityPerTh + serviceUsdPerThDay)
+    if (Number.isFinite(roundingScale) && Math.abs(margin) <= 8 * Number.EPSILON * roundingScale) {
+      margin = exactMargin(satoshiReward, btcPrice, kwhPriceUsd, efficiency, serviceUsdPerThDay, userDiscount)
+    }
+    const profit = margin * power
 
     return {
       reward: satoshiReward * power,
