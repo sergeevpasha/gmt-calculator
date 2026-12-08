@@ -22,7 +22,7 @@ export default {
     intro: 'Estime o lucro diário, o retorno e o tempo para recuperar o investimento em um minerador da GoMining. A calculadora de investimento encontra o minerador mais rentável para o seu orçamento. A calculadora de NFT estima quanto rende um minerador que você já tem. Use a',
     upgradeLink: 'calculadora de melhorias de eficiência (em inglês)',
     upgradeLead: 'para comparar custos e prazos de retorno.',
-    worthLink: 'GoMining vale a pena? Compare prazos de retorno e taxas (em inglês)',
+    worthLink: 'GoMining vale a pena? Compare prazos de retorno e taxas',
     marketAssumptions: 'Dados de mercado',
     editHint: 'Os valores valem para as duas calculadoras',
     electricity: 'Energia elétrica',

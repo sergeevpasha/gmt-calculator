@@ -327,4 +327,110 @@ const es: typeof en = {
   faq: spanishFaq
 }
 
-export const paybackGuide = { en, de, es }
+const pt: typeof en = {
+  title: 'GoMining vale a pena? Prazo de retorno, taxas e recompensas',
+  description: 'Compare mineradores da GoMining por orçamento e eficiência. Veja como as taxas e o histórico de recompensas afetam o prazo para recuperar o valor da compra.',
+  headingBefore: '',
+  headingAfter: ' vale a pena?',
+  intro: 'Um minerador digital se paga quando as recompensas em Bitcoin, depois das taxas, somam o preço de compra. Compare o último pagamento divulgado pela GoMining com o custo de comprar e manter um minerador. Todos os valores em dinheiro estão em dólares americanos (USD).',
+  market: {
+    title: 'Últimos dados de mercado disponíveis',
+    payoutDate: 'Pagamento de',
+    updated: 'Dados atualizados em',
+    saved: 'A consulta aos dados atuais está indisponível. As estimativas usam os dados salvos na data indicada acima.',
+    unavailable: 'Os dados de mercado da GoMining estão indisponíveis. As estimativas de prazo e taxas aparecem quando os dados voltarem.',
+    gross: 'Recompensa bruta do pool por TH por dia',
+    btcRate: (reward, price) => `${reward} com a cotação de ${price} por BTC usada pela GoMining`,
+    electricity: 'Preço da energia',
+    service: 'Taxa de serviço',
+    serviceUnit: '/ TH / dia',
+    none: 'Com essas tarifas e sem descontos, as taxas de manutenção consomem toda a recompensa em BTC em todas as faixas de eficiência da tabela.',
+    positive: (positive, total) => `Com a cobrança integral da manutenção, ${positive} de ${total} níveis de eficiência geram uma recompensa líquida em BTC.`,
+    source: 'Dados da GoMining usados na estimativa'
+  },
+  payback: {
+    title: 'Prazo de retorno por orçamento e eficiência',
+    intro: 'Para cada nível de eficiência, o exemplo usa a maior potência em TH inteiros que cabe no orçamento. O cálculo usa os preços do mercado primário da GoMining. Para combinações fora do catálogo, a calculadora estima o preço com base nas faixas de preço e nos fatores de avaliação da GoMining.',
+    sources: 'Preços, dados e fórmulas',
+    efficiency: 'Eficiência',
+    noPayback: 'Sem prazo de retorno',
+    days: days => `${days} dias`,
+    belowOne: 'Menos de 1 TH',
+    formula: 'Para estimar o prazo em dias, divida o preço do minerador pela recompensa líquida diária após descontar a manutenção integral. A calculadora de NFT usa a mesma fórmula com a mesma recompensa, cotação do BTC e desconto de manutenção. Os exemplos supõem que os valores diários se mantêm constantes. Os números da tabela são arredondados.'
+  },
+  fees: {
+    title: 'Quanto custam a energia e o serviço',
+    intro: 'No modo Mineração, cada TH gera a recompensa bruta mostrada acima. Para obter o custo diário de energia por TH, multiplique o preço do kWh pelo consumo em W/TH e por 24 horas, e divida por 1.000. Some a taxa de serviço por TH. A tabela mostra os valores diários em USD para 1 TH sem descontos. Quando as taxas igualam ou superam a recompensa, o pagamento líquido no exemplo é zero.',
+    formulas: 'Fórmulas da GoMining para as taxas',
+    payoutFaq: 'Perguntas frequentes da GoMining sobre pagamentos',
+    electricity: 'Energia',
+    total: 'Total de taxas',
+    net: 'Valor líquido'
+  },
+  trend: {
+    title: 'Como a recompensa por TH mudou',
+    intro: 'A tabela compara a recompensa bruta do pool antes das taxas. Os valores em USD usam a cotação do BTC que a GoMining aplicou em cada data de pagamento.',
+    payoutDate: 'Data do pagamento (UTC)',
+    change: 'Variação',
+    archived: 'O último registro do histórico é de',
+    later: 'O valor mais recente vem dos dados de mercado acima.',
+    missing: 'Datas de pagamento sem registro (UTC)',
+    within: 'No histórico',
+    after: 'Após o último registro',
+    through: ' a ',
+    unavailable: 'Para calcular a variação, são necessários dados de duas datas de pagamento diferentes. Ainda não há dados suficientes para essa comparação.',
+    rewards: 'Histórico diário de recompensas da GoMining',
+    source: 'Dados de pagamentos registrados'
+  },
+  risk: {
+    title: 'O que precisa acontecer para recuperar o investimento?',
+    exceeds: 'A recompensa precisa superar as taxas.',
+    threshold: (efficiency, fees) => `A ${efficiency} W/TH e com as tarifas da tabela, a recompensa bruta precisa passar de ${fees} por TH por dia para sobrar algum valor sem descontos.`,
+    discounts: 'Uma queda na cotação do BTC ou na recompensa do pool reduz a margem. Os descontos diminuem o custo de manutenção enquanto estiverem vigentes.',
+    discountDocs: 'Taxas de manutenção e descontos da GoMining',
+    lasts: 'O excedente precisa se manter ao longo do tempo.',
+    costs: 'Quanto maior o prazo, mais tempo há para a dificuldade de mineração, a cotação do BTC e as taxas mudarem. As estimativas incluem o preço do minerador e a manutenção diária. Melhorias, reinvestimento, impostos e custos de pagamento ou saque ficam fora da conta.',
+    resale: 'A revenda depende de encontrar comprador.',
+    resaleDetails: 'As estimativas contam apenas as recompensas de mineração. Os termos da GoMining definem quais mineradores podem ser anunciados, e o preço da venda depende do que um comprador aceita pagar.',
+    terms: 'Termos da GoMining, seção 8.7'
+  },
+  check: {
+    title: 'Faça as contas com seus próprios dados',
+    intro: 'Na calculadora de investimento, informe seu orçamento e o desconto de manutenção. Se você já tem um minerador, abra a calculadora de NFT e informe a potência em TH, o consumo em W/TH e o desconto. A cotação do BTC e a recompensa diária por TH podem ser alteradas no topo da página e valem para as duas calculadoras.',
+    calculator: 'Abrir a calculadora da GoMining'
+  },
+  faq: [
+    {
+      id: 'legit',
+      question: 'O que você compra ao adquirir um minerador digital da GoMining?',
+      answer: [{
+        paragraph: [
+          'Segundo os termos da GoMining, a BMINE (BVI) Limited emite os mineradores digitais. Cada minerador dá direito a uma capacidade específica de mineração de Bitcoin. Os pagamentos mostrados nesta página são divulgados pela GoMining. ',
+          { text: 'Termos da GoMining sobre mineradores digitais', href: GOMINING_TERMS }
+        ]
+      }]
+    },
+    {
+      id: 'withdraw-btc',
+      question: 'Posso sacar minhas recompensas da GoMining?',
+      answer: [{
+        paragraph: [
+          'Para sacar BTC para uma carteira externa, a GoMining exige verificação de identidade e pelo menos um minerador criado diretamente na plataforma. Você confirma o saque com autenticação de dois fatores. A taxa varia e aparece antes da confirmação. ',
+          { text: 'Regras da GoMining para saques de BTC', href: GOMINING_DOCS.rewards }
+        ]
+      }]
+    },
+    {
+      id: 'reward-change',
+      question: 'Por que as recompensas de mineração podem diminuir?',
+      answer: [{
+        paragraph: [
+          'Quando a dificuldade de mineração do Bitcoin aumenta, o pool pode pagar menos satoshis por TH. Se o preço do Bitcoin cair, a mesma quantidade de satoshis vale menos em dólares. Assim, sobra menos depois de descontar as taxas calculadas em USD. ',
+          { text: 'Documentação da GoMining sobre recompensas e taxas', href: GOMINING_DOCS.about }
+        ]
+      }]
+    }
+  ]
+}
+
+export const paybackGuide = { en, de, es, pt }
