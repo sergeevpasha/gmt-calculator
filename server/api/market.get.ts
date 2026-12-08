@@ -10,7 +10,7 @@ async function fetchMarket (): Promise<MarketData> {
   return normalizeMarket(await readGoMining(), 'live')
 }
 
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async (event): Promise<MarketData> => {
   const now = Date.now()
   if (cache && cache.expiresAt > now) {
     setResponseHeader(event, 'Cache-Control', 'public, max-age=300, s-maxage=600, stale-while-revalidate=3600')
@@ -29,6 +29,7 @@ export default defineEventHandler(async (event) => {
     setResponseHeader(event, 'Cache-Control', 'no-store')
     // Fall back in order of freshness: this instance's last good response, then the reading the daily
     // cron stored, then the snapshot frozen into the bundle when the site was built.
-    return cache?.data ?? await readStoredMarket() ?? marketSnapshot
+    const saved = cache?.data ?? await readStoredMarket() ?? marketSnapshot
+    return { ...saved, source: 'snapshot' }
   }
 })

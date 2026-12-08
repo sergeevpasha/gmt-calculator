@@ -10,7 +10,7 @@ const { transpileModule, ModuleKind, ScriptTarget } = typescript
 export const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
 // Load Nuxt's TypeScript modules without starting a browser or Nuxt server.
-export function loadModule (filename) {
+export function loadModule (filename, globals = {}) {
   const source = readFileSync(resolve(root, `${filename}.ts`), 'utf8')
   const { outputText } = transpileModule(source, { compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022, esModuleInterop: true } })
   const exports = {}
@@ -18,6 +18,6 @@ export function loadModule (filename) {
     if (name.endsWith('.json')) { return JSON.parse(readFileSync(resolve(root, dirname(filename), name), 'utf8')) }
     return loadModule(name.startsWith('~/') ? name.slice(2) : join(dirname(filename), name))
   }
-  vm.runInNewContext(outputText, { exports, require })
+  vm.runInNewContext(outputText, { ...globals, exports, require })
   return exports
 }
