@@ -12,6 +12,13 @@ const [{ data: market }, { data: history }] = await Promise.all([
 const rows = computed(() => market.value ? paybackRows(market.value) : [])
 const positiveRows = computed(() => rows.value.filter(row => row.netPayoutUsd > 0).length)
 const trend = computed(() => comparePayoutHistory(history.value?.points ?? [], market.value))
+const gapGroups = computed(() => {
+  const { archiveGaps, afterArchiveGap } = trend.value
+  return [
+    { label: 'Within the archive', gaps: archiveGaps },
+    { label: 'After the archive', gaps: afterArchiveGap ? [afterArchiveGap] : [] }
+  ].filter(group => group.gaps.length > 0)
+})
 
 const terms = 'https://gomining.com/terms'
 const faq: FaqItem[] = [
@@ -102,7 +109,7 @@ const td = 'border-b border-border px-2.5 py-2.5 text-right first:pl-0 first:tex
             {{ sats(market.rewardSatPerThDay) }} <span class="text-[14px] text-label">sat</span>
           </dd>
           <dd class="text-[13px] text-muted">
-            {{ usd(market.rewardUsdPerThDay, 4) }} at GoMining's rate of {{ usd(market.btcPriceUsd, 0) }} per BTC
+            {{ usd(market.rewardUsdPerThDay, 4) }} at GoMining's rate of {{ usd(market.btcPriceUsd) }} per BTC
           </dd>
         </div>
         <div>
@@ -170,7 +177,7 @@ const td = 'border-b border-border px-2.5 py-2.5 text-right first:pl-0 first:tex
         </table>
       </div>
       <p :class="copy" class="mt-3 max-w-[740px]">
-        Payback divides the modeled purchase price by the daily payout after full maintenance fees. It assumes the reward, Bitcoin price and fees stay fixed. Any unspent budget stays outside the calculation.
+        Payback divides the modeled purchase price by the daily payout after full maintenance fees. The NFT calculator uses the same formula when you enter the same payout, BTC rate and discount. Payback assumes those rates stay fixed and uses only the amount spent on the miner. Figures are rounded for display.
       </p>
     </section>
 
@@ -210,7 +217,7 @@ const td = 'border-b border-border px-2.5 py-2.5 text-right first:pl-0 first:tex
               {{ usd(row.feesUsd, 4) }}
             </td>
             <td :class="td">
-              {{ usd(row.netPayoutUsd, 4) }}
+              {{ row.netPayoutUsd > 0 && row.netPayoutUsd < 0.0001 ? '<$0.0001' : usd(row.netPayoutUsd, 4) }}
             </td>
           </tr>
         </tbody>
@@ -264,9 +271,27 @@ const td = 'border-b border-border px-2.5 py-2.5 text-right first:pl-0 first:tex
             </tr>
           </tbody>
         </table>
-        <p v-if="trend.hasGap && trend.recordedThrough" :class="copy" class="mt-3">
-          The archive runs through <time :datetime="trend.recordedThrough.date">{{ day(trend.recordedThrough.date) }}</time> UTC. The later figure comes from the market reading above. Daily readings between those dates are missing from the archive.
+        <p v-if="trend.recordedThrough" :class="copy" class="mt-3">
+          The last archived reading is dated <time :datetime="trend.recordedThrough.date">{{ day(trend.recordedThrough.date) }}</time> UTC.
+          <template v-if="trend.latest.date > trend.recordedThrough.date">
+            The later figure comes from the market reading above.
+          </template>
         </p>
+        <div v-if="gapGroups.length" class="mt-3" :class="copy">
+          <h3 class="font-medium text-label">
+            Missing payout dates (UTC)
+          </h3>
+          <dl class="space-y-1">
+            <div v-for="group in gapGroups" :key="group.label">
+              <dt class="inline font-medium text-label">
+                {{ group.label }}
+              </dt>
+              <dd class="ml-2 inline">
+                <span v-for="(gap, index) in group.gaps" :key="gap.start"><template v-if="index > 0">, </template><time :datetime="gap.start">{{ day(gap.start) }}</time><template v-if="gap.end !== gap.start"> to <time :datetime="gap.end">{{ day(gap.end) }}</time></template></span>
+              </dd>
+            </div>
+          </dl>
+        </div>
       </template>
       <p v-else :class="copy" class="mt-2">
         A change needs two different payout dates. Too few are available to compare here right now.

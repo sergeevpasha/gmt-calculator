@@ -1,9 +1,18 @@
 import type { HistoryPoint } from '~/data/gomining'
+import { electricityUsdPerThDay } from '~/utils/minerFees'
 
-export const DAY_MS = 24 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
 const SATS_PER_BTC = 100000000
 
 const dayTime = (date: string) => Date.parse(`${date}T00:00:00Z`)
+const utcDay = (time: number) => new Date(time).toISOString().slice(0, 10)
+
+// The inclusive UTC date range with no reading between two observations.
+export function payoutGap (previousDate: string, nextDate: string) {
+  const first = dayTime(previousDate) + DAY_MS
+  const last = dayTime(nextDate) - DAY_MS
+  return first <= last ? { start: utcDay(first), end: utcDay(last) } : undefined
+}
 
 export interface RewardChange {
   // Length of the period in days, or null for the change since the series began.
@@ -56,10 +65,10 @@ export function rewardChanges (points: HistoryPoint[], periods: number[] = [7, 3
 }
 
 // What one TH earned on a recorded day after electricity at `efficiency` W/TH and the service fee, at the
-// rates GoMining applied that day and before any discount: the same accounting as the calculators.
+// original USD reward and fee rates, before any discount.
 export function netPerTh (point: HistoryPoint, efficiency: number): NetPerTh {
-  const electricityUsd = point.kwhPriceUsd * 24 * efficiency / 1000
-  const netUsd = point.rewardUsdPerThDay - (electricityUsd + point.serviceUsdPerThDay)
+  const electricityUsd = electricityUsdPerThDay(point.kwhPriceUsd, efficiency)
+  const netUsd = point.rewardUsdPerThDay - electricityUsd - point.serviceUsdPerThDay
   return { efficiency, electricityUsd, netUsd, netSat: netUsd / point.btcPriceUsd * SATS_PER_BTC }
 }
 

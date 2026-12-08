@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineOptions({ inheritAttrs: false })
-defineProps<{ label: string, id: string, unit?: string, hint?: string }>()
+defineProps<{ label: string, id: string, unit?: string, hint?: string, optional?: boolean }>()
 // v-model on a number input yields a number, or '' while the field is empty.
 const model = defineModel<number | ''>({ required: true })
 </script>
@@ -18,7 +18,7 @@ const model = defineModel<number | ''>({ required: true })
         :class="$slots.prefix ? 'h-[57px] pl-[35px] text-[21px] font-[550]' : 'h-[49px] pl-[15px] text-[16px]'"
         :aria-describedby="hint ? `${id}-hint` : undefined"
         inputmode="decimal"
-        required
+        :required="!optional"
       >
       <span v-if="unit" class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[12px] text-dim">{{ unit }}</span>
     </div>
