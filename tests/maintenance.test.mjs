@@ -7,7 +7,7 @@ const { useInvest } = loadModule('composables/useInvest')
 const { estimateLockVotes, estimateMaintenance, estimateVip } = loadModule('utils/maintenance')
 
 const defaults = {
-  efficiency: 15,
+  farmEfficiency: 15,
   tokenPayment: false,
   coveredDays: 0,
   streakDays: 0,
@@ -31,7 +31,7 @@ test('maintenance electricity and service match the existing calculators at the 
     const { nftProfitCalculator, bestOption } = useInvest(() => market)
     for (const efficiency of [12, 15, 20]) {
       for (const discount of [0, 7.3, 100]) {
-        const fees = estimate({ efficiency, vipPercent: discount }, market)
+        const fees = estimate({ farmEfficiency: efficiency, vipPercent: discount }, market)
         assert.equal(fees.electricity, market.kwhPriceUsd * 24 * efficiency / 1000)
         assert.equal(fees.service, market.serviceUsdPerThDay)
         const nft = nftProfitCalculator(efficiency, 128, discount, market.rewardSatPerThDay, market.btcPriceUsd)
@@ -80,6 +80,21 @@ test('remaining lock time maps to VIP thresholds, preserving a higher account ti
   assert.equal(elite.luminarApplied, false)
 })
 
+test('a lock or Luminar uses the manual VIP rate for the resulting tier', () => {
+  const ratesByTier = { 'Bronze I': 0.3 }
+  const silverVotes = estimateLockVotes(400, 1)
+  assert.equal(estimateVip(0, 0, 'none', ratesByTier).discountPercent, 0.3)
+  assert.equal(estimateVip(0, silverVotes, 'none', ratesByTier).discountPercent, 0)
+  assert.equal(estimateVip(0, 0, 'luminar', ratesByTier).discountPercent, 0)
+
+  ratesByTier['Silver I'] = 0.6
+  ratesByTier['Bronze II'] = 0.4
+  assert.equal(estimateVip(0, silverVotes, 'none', ratesByTier).discountPercent, 0.6)
+  assert.equal(estimateVip(0, 0, 'luminar', ratesByTier).discountPercent, 0.4)
+  assert.equal(estimateVip(0, silverVotes, 'luminar', ratesByTier).discountPercent, 0.9)
+  assert.equal(estimateVip(0, 0, 'none', ratesByTier).discountPercent, 0.3)
+})
+
 test('Platinum+ fills the difference up to Platinum I and preserves any higher VIP rate', () => {
   const boosted = estimate({ vipPercent: 1.5, platinumPlus: true }).discounts
   assert.equal(boosted.vip + boosted.platinumPlus, 2.1)
@@ -87,12 +102,16 @@ test('Platinum+ fills the difference up to Platinum I and preserves any higher V
   assert.equal(estimate({ vipPercent: 3.6, platinumPlus: true }).discounts.platinumPlus, 0)
 })
 
-test('Cryptile applies only above its 20 W/TH floor and each saving reconciles with net fees', () => {
-  assert.equal(estimate({ avatar: 'cryptile', efficiency: 19 }).effectiveEfficiency, 19)
-  assert.equal(estimate({ avatar: 'cryptile', efficiency: 20 }).cryptileSaving, 0)
-  assert.equal(estimate({ avatar: 'cryptile', efficiency: 20.5 }).effectiveEfficiency, 20)
+test('the Cryptile floor applies to farm efficiency and each saving reconciles with net fees', () => {
+  // A 100 TH miner at 22 W/TH and a 300 TH miner at 18 W/TH average 19 W/TH for the farm.
+  const farmEfficiency = (100 * 22 + 300 * 18) / 400
+  const farm = estimate({ avatar: 'cryptile', farmEfficiency })
+  assert.equal(farm.effectiveEfficiency, 19)
+  assert.equal(farm.cryptileSaving, 0)
+  assert.equal(estimate({ avatar: 'cryptile', farmEfficiency: 20 }).cryptileSaving, 0)
+  assert.equal(estimate({ avatar: 'cryptile', farmEfficiency: 20.5 }).effectiveEfficiency, 20)
   const fees = estimate({
-    efficiency: 22,
+    farmEfficiency: 22,
     avatar: 'cryptile',
     tokenPayment: true,
     coveredDays: 72,

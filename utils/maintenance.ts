@@ -45,6 +45,7 @@ export const VIP_LEVELS = [
 ]
 
 export type GoMinerAvatar = 'none' | 'human' | 'cryptile' | 'luminar'
+export type VipRatesByTier = Partial<Record<string, number | ''>>
 
 export const MAX_LOCK_YEARS = 4
 
@@ -54,7 +55,7 @@ export function estimateLockVotes (tokens: number, remainingYears: number): numb
   return tokens * (remainingYears / MAX_LOCK_YEARS)
 }
 
-export function estimateVip (accountLevel: number, lockVotes: number, avatar: GoMinerAvatar) {
+export function estimateVip (accountLevel: number, lockVotes: number, avatar: GoMinerAvatar, ratesByTier: VipRatesByTier = {}) {
   // The best qualifying status wins. An account's underlying level can already reflect eligible
   // mining power, referral activity, or other locks. https://docs.gomining.com/en/product/promos/vip-program
   const lockLevel = VIP_LEVELS.reduce((level, tier, index) => lockVotes >= tier.votes ? index : level, 0)
@@ -62,11 +63,15 @@ export function estimateVip (accountLevel: number, lockVotes: number, avatar: Go
   // An active Luminar raises the tier once, up to Elite.
   // https://docs.gomining.com/en/product/miners/collections/gominers-avatars#luminars-1-vip-level
   const level = avatar === 'luminar' ? Math.min(baseLevel + 1, VIP_LEVELS.length - 1) : baseLevel
-  return { tier: VIP_LEVELS[level], lockTier: VIP_LEVELS[lockLevel], luminarApplied: level > baseLevel }
+  const tier = VIP_LEVELS[level]
+  // Grandfathered rates are specific to a tier. Use the rate for the resulting tier after perks.
+  // https://docs.gomining.com/en/product/miners/maintenance-fees-and-discounts#vip-discount
+  const discountPercent = tier.percent ?? Number(ratesByTier[tier.name] ?? 0)
+  return { tier, lockTier: VIP_LEVELS[lockLevel], luminarApplied: level > baseLevel, discountPercent }
 }
 
 interface MaintenanceInputs {
-  efficiency: number
+  farmEfficiency: number
   tokenPayment: boolean
   coveredDays: number
   streakDays: number
@@ -80,15 +85,17 @@ type FeeRates = Pick<MarketData, 'kwhPriceUsd' | 'serviceUsdPerThDay'>
 
 // Keep USD per TH per day at full precision so small fees and savings scale to a whole miner or period.
 export function estimateMaintenance (rates: FeeRates, input: MaintenanceInputs) {
-  const electricity = electricityUsdPerThDay(rates.kwhPriceUsd, input.efficiency)
+  const { farmEfficiency } = input
+  const electricity = electricityUsdPerThDay(rates.kwhPriceUsd, farmEfficiency)
   const service = rates.serviceUsdPerThDay
-  // A Cryptile improves electricity use by 1 W/TH, with a 20 W/TH floor. An active Human
-  // grants the full Service discount in place of the manual streak. Only one avatar can be active.
-  // https://docs.gomining.com/en/product/miners/collections/gominers-avatars
-  const effectiveEfficiency = input.avatar === 'cryptile' && input.efficiency > 20
-    ? Math.max(20, input.efficiency - 1)
-    : input.efficiency
+  // A Cryptile reduces the entire farm's weighted average W/TH by up to 1, with a 20 W/TH floor.
+  // https://docs.gomining.com/en/product/miners/collections/gominers-avatars#cryptiles-enhanced-efficiency
+  const effectiveEfficiency = input.avatar === 'cryptile' && farmEfficiency > 20
+    ? Math.max(20, farmEfficiency - 1)
+    : farmEfficiency
   const effectiveElectricity = electricityUsdPerThDay(rates.kwhPriceUsd, effectiveEfficiency)
+  // An active Human grants the full Service discount in place of the manual streak.
+  // https://docs.gomining.com/en/product/miners/collections/gominers-avatars#humans-automated-service
   const streakDays = input.avatar === 'human' ? SERVICE_STREAK_MAX : Math.min(input.streakDays, SERVICE_STREAK_MAX)
   const discounts = {
     token: input.tokenPayment ? Math.min(TOKEN_DISCOUNT_MAX, Math.floor(input.coveredDays / COVERED_DAYS_PER_PERCENT)) : 0,

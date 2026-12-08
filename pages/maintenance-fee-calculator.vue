@@ -2,7 +2,7 @@
 import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { marketSnapshot } from '~/data/gomining'
 import { estimateLockVotes, estimateMaintenance, estimateVip, MAX_LOCK_YEARS, VIP_LEVELS } from '~/utils/maintenance'
-import type { GoMinerAvatar } from '~/utils/maintenance'
+import type { GoMinerAvatar, VipRatesByTier } from '~/utils/maintenance'
 
 usePageMeta(
   'GoMining maintenance fee and discount calculator',
@@ -21,12 +21,12 @@ if (import.meta.server) {
 }
 
 const power = ref<number | ''>(100)
-const efficiency = ref<number | ''>(15)
+const farmEfficiency = ref<number | ''>(15)
 const payInTokens = ref(false)
 const coveredDays = ref<number | ''>(0)
 const streakDays = ref<number | ''>(0)
 const vipLevel = ref(0)
-const vipPercent = ref<number | ''>('')
+const vipRates = reactive<VipRatesByTier>({})
 const miningModePercent = ref<number | ''>('')
 const lockedTokens = ref<number | ''>(0)
 const remainingYears = ref<number | ''>(1)
@@ -37,7 +37,7 @@ const vipOptions = VIP_LEVELS.map((tier, value) => ({ value, label: tier.name })
 const avatars: Array<{ id: GoMinerAvatar, label: string, hint: string }> = [
   { id: 'none', label: 'None', hint: 'Choose the avatar set as your GoMining profile picture.' },
   { id: 'human', label: 'Human', hint: 'Automatically applies the full 3% Service discount.' },
-  { id: 'cryptile', label: 'Cryptile', hint: 'Improves energy efficiency by 1 W/TH, down to 20 W/TH.' },
+  { id: 'cryptile', label: 'Cryptile', hint: 'Reduces your farm’s average W/TH by up to 1, down to 20 W/TH.' },
   { id: 'luminar', label: 'Luminar', hint: 'Raises your VIP level by one tier, up to Elite.' }
 ]
 const avatarOptions = avatars.map((choice, value) => ({ value, label: choice.label }))
@@ -50,15 +50,19 @@ const votes = computed(() => {
   const years = Number(remainingYears.value)
   return inRange(tokens, 0) && inRange(years, 0, MAX_LOCK_YEARS) ? estimateLockVotes(tokens, years) : null
 })
-const vip = computed(() => estimateVip(vipLevel.value, votes.value ?? 0, avatar.value.id))
+const vip = computed(() => estimateVip(vipLevel.value, votes.value ?? 0, avatar.value.id, vipRates))
+const manualVipPercent = computed<number | ''>({
+  get: () => vipRates[vip.value.tier.name] ?? '',
+  set: (percent) => { vipRates[vip.value.tier.name] = percent }
+})
 const invalid = (error: string) => ({ estimate: null, error })
 
 const calculation = computed(() => {
   const hashpower = Number(power.value)
-  const wattsPerTh = Number(efficiency.value)
+  const wattsPerTh = Number(farmEfficiency.value)
   const daysCovered = payInTokens.value ? Number(coveredDays.value) : 0
   const streak = avatar.value.id === 'human' ? 0 : Number(streakDays.value)
-  const vipRate = vip.value.tier.percent ?? Number(vipPercent.value)
+  const vipRate = vip.value.discountPercent
   const miningModeRate = Number(miningModePercent.value)
   if (hashpower <= 0 || wattsPerTh <= 0 || !inRange(hashpower, 0) || !inRange(wattsPerTh, 0)) {
     return invalid('Enter positive numbers for mining power and energy efficiency.')
@@ -73,7 +77,7 @@ const calculation = computed(() => {
     return invalid('Enter discount percentages from 0 to 100.')
   }
   const estimate = estimateMaintenance(market.value, {
-    efficiency: wattsPerTh,
+    farmEfficiency: wattsPerTh,
     tokenPayment: payInTokens.value,
     coveredDays: daysCovered,
     streakDays: streak,
@@ -147,31 +151,35 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
         GoMining <span class="text-purple">maintenance fee</span> calculator
       </h1>
       <p class="mt-[11px] max-w-[760px] text-[16px] leading-[1.6] text-muted">
-        See what your miner costs to run and how much you save with GOMINING payments, the daily Service button and VIP benefits.
+        See what your mining farm costs to run and how much you save with GOMINING payments, the daily Service button and VIP benefits.
       </p>
     </section>
 
     <div class="grid grid-cols-[minmax(0,0.82fr)_minmax(0,1.4fr)] items-start gap-6 to-1100:gap-[18px] to-800:grid-cols-1">
       <form :class="panel" @submit.prevent>
         <h2 class="text-[17px] font-medium">
-          Your miner
+          Your mining farm
         </h2>
+        <p class="mt-2" :class="lead">
+          For a single-miner farm, enter the miner’s own power and efficiency.
+        </p>
         <div class="mt-4 grid grid-cols-2 gap-3">
           <BaseInput
             id="maintenance-power"
             v-model="power"
-            label="Mining power"
+            label="Total mining power"
             min="0"
             step="any"
             unit="TH"
           />
           <BaseInput
             id="maintenance-efficiency"
-            v-model="efficiency"
-            label="Efficiency"
+            v-model="farmEfficiency"
+            label="Average efficiency"
             min="0"
             step="any"
             unit="W/TH"
+            hint="Divide total watts by total TH to get the average before the Cryptile perk."
           />
         </div>
 
@@ -214,7 +222,8 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
           <BaseInput
             v-if="vip.tier.percent === null"
             id="maintenance-vip-rate"
-            v-model="vipPercent"
+            :key="vip.tier.name"
+            v-model="manualVipPercent"
             :label="`${vip.tier.name} VIP discount`"
             min="0"
             max="100"
@@ -222,7 +231,7 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
             unit="%"
             optional
             placeholder="0"
-            hint="Rates for this tier vary. Enter the VIP rate shown in your GoMining account."
+            hint="Enter the GoMining rate for this tier. Leave blank to apply 0%."
           />
           <BaseInput
             id="maintenance-mining-mode"
@@ -396,7 +405,7 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
             </table>
           </div>
           <p class="mt-3" :class="lead">
-            Percentages add together and apply to electricity and service. A Cryptile changes electricity use before the percentages apply.
+            Percentages add together and apply to electricity and service. A Cryptile changes the farm’s electricity use before the percentages apply.
           </p>
         </section>
       </div>
