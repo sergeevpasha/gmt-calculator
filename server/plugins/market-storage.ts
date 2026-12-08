@@ -1,3 +1,4 @@
+import { createClient } from '@vercel/kv'
 import vercelKVDriver from 'unstorage/drivers/vercel-kv'
 
 // Mounts the Upstash Redis store the daily cron writes to. Done here rather than in nitro.storage
@@ -19,4 +20,5 @@ export default defineNitroPlugin(() => {
   }
 
   useStorage().mount('market', vercelKVDriver({ url, token, base: 'market' }))
+  setPriceHistoryRedis(createClient({ url, token }))
 })

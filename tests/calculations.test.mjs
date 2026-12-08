@@ -408,8 +408,8 @@ test('the payback page compares the endpoints and identifies missing UTC dates i
   assert.equal(comparePayoutHistory(points, { ...market, incomeDate: '2026-11-08T03:00:00Z' }).afterArchiveGap, undefined)
 })
 
-test('the sitemap lists every page once, dated by the build or by the latest payout', () => {
-  const xml = renderSitemap({ siteUrl: 'https://gmt.guru', pages: SITE_PAGES, builtAt: '2026-12-01T10:00:00.000Z', latestPayout: '2026-12-07' })
+test('the sitemap lists every page once, dated by the build or the latest market reading', () => {
+  const xml = renderSitemap({ siteUrl: 'https://gmt.guru', pages: SITE_PAGES, builtAt: '2026-12-01T10:00:00.000Z', latestPayout: '2026-12-07', latestPrice: '2026-12-08' })
   for (const page of SITE_PAGES) {
     assert.equal(xml.split(`<loc>https://gmt.guru${page.path}</loc>`).length, 2, `${page.path} is listed once`)
   }
@@ -417,6 +417,7 @@ test('the sitemap lists every page once, dated by the build or by the latest pay
   assert.ok(xml.includes('<loc>https://gmt.guru/</loc>\n    <lastmod>2026-12-01</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/upgrade-calculator</loc>\n    <lastmod>2026-12-01</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/rewards</loc>\n    <lastmod>2026-12-07</lastmod>'))
+  assert.ok(xml.includes('<loc>https://gmt.guru/price-per-th</loc>\n    <lastmod>2026-12-08</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/maintenance-fee-calculator</loc>\n    <lastmod>2026-12-07</lastmod>'))
   const payoutPage = SITE_PAGES.find(page => page.changesWith === 'payout')
   // A deploy newer than the payout dates the page by the deploy, and without a payout the build stands.
