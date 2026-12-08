@@ -21,3 +21,10 @@ services:
       - /tmp
     environment:
       HOST: 0.0.0.0
+
+networks:
+  default:
+    ipam:
+      config:
+        # Engine 29+ can allocate a /24 when no standard-sized block is free.
+        - subnet: '${GMT_DOCKER_SUBNET:-0.0.0.0/24}'

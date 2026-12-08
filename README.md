@@ -31,6 +31,14 @@ That runs the same Vercel preset the deploy uses, so it catches build failures b
 
 The container runs Node 24, the same major the Vercel project is set to build with. Use `yarn install --frozen-lockfile` and keep `yarn.lock`.
 
+### Recovering from Docker network exhaustion
+
+Each GMT Compose project asks Docker Engine 29 or later for an available `/24`. Smaller subnets can still fit when none of Docker's usual larger blocks are free. The runner uses `docker compose down` to release each card's network when the session stops or finishes landing. [Docker subnet allocation](https://docs.docker.com/engine/network/#subnet-allocation)
+
+If TaskDeck reports `all predefined address pools have been fully subnetted`, check the Docker server version with `docker version` and inspect allocations with `docker network ls` and `docker network inspect <network>`. If a finished card left a stack behind, run `docker compose down` from that card's worktree, then retry the failed card in TaskDeck. If there is no space for another `/24`, configure a non-overlapping base range with room for multiple `/24`s in Docker Engine's `default-address-pools` and set its `size` to `24`. Retry after applying the Docker Engine settings. [Docker Engine address pools](https://docs.docker.com/reference/cli/dockerd/)
+
+For an older Docker Engine or a checkout that needs a specific subnet, set `GMT_DOCKER_SUBNET` in that checkout's `.env` to an unused private CIDR outside existing Docker, LAN and VPN ranges. Use a different subnet for each checkout and leave the setting unset in the main TaskDeck checkout, whose `.env` is copied to new cards. Run `docker compose down` and `docker compose up -d` in the affected checkout to recreate an existing network with the chosen subnet.
+
 ## Checking a branch before it lands
 
 Run `sh scripts/check-landing.sh` on the Mac from the card's worktree. It uses the local `origin/master` ref and checks the branch's commits for Conventional Commit subjects and its commit messages and added lines for attribution trailers or sign-offs. The check needs no running container or dependency install.
