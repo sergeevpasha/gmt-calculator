@@ -278,6 +278,7 @@ onBeforeUnmount(() => priceRequest?.abort())
     <div class="mt-6 flex items-start gap-2.5 rounded-[10px] border border-[#242733] bg-[#13162080] px-[18px] py-[15px] to-480:p-[13px]">
       <AppIcon name="info" class="mt-0.5 h-[17px] w-[17px] shrink-0 text-dim" /><p class="text-[12px] leading-[1.7] text-dim">
         These are estimates. They assume today's Bitcoin price and mining reward stay the same and that nothing is reinvested. Network difficulty, fees and GoMining's prices all change over time.
+        To see how buying more TH changes your returns, use the <a href="/reinvestment-calculator" class="focus-ring rounded-sm text-purple underline decoration-[#a68aff80] underline-offset-4 hover:text-text">reinvestment calculator</a>.
       </p>
     </div>
   </div>
