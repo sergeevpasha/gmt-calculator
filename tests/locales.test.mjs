@@ -7,10 +7,15 @@ const { localeFormats, parseDecimalInput } = loadModule('data/locales/format')
 const { navigationPages, SITEMAP_PAGES } = loadModule('data/pages')
 
 test('each localized route serves either spelling and has one canonical sitemap entry', () => {
-  for (const paths of [{ en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/', it: '/it/', pl: '/pl/' }, { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards', pl: '/pl/rewards' }]) {
+  for (const paths of [
+    { en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/', it: '/it/', pl: '/pl/' },
+    { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards', pl: '/pl/rewards' },
+    { en: '/is-gomining-worth-it', de: '/de/lohnt-sich-gomining' }
+  ]) {
     for (const [locale, path] of Object.entries(paths)) {
       const page = findLocalizedPage(path)
       assert.equal(page.locale, locale)
+      assert.equal(page.canonicalPath, path)
       assert.equal(JSON.stringify(page.paths), JSON.stringify(paths))
       assert.equal(findLocalizedPage(path.replace(/\/$/, '')).locale, locale)
       assert.equal(findLocalizedPage(path.replace(/\/$/, '') + '/').locale, locale)
@@ -22,6 +27,9 @@ test('each localized route serves either spelling and has one canonical sitemap 
     assert.equal(findLocalizedPage(`/${locale}/upgrade-calculator`), undefined)
     const nav = navigationPages(locale)
     assert.equal(nav.find(page => page.basePath === '/rewards').path, `/${locale}/rewards`)
+    const guide = nav.find(page => page.basePath === '/is-gomining-worth-it')
+    assert.equal(guide.path, locale === 'de' ? '/de/lohnt-sich-gomining' : '/is-gomining-worth-it')
+    assert.equal(guide.language, locale === 'de' ? 'de' : 'en')
     const upgrades = nav.find(page => page.basePath === '/upgrade-calculator')
     assert.equal(upgrades.path, '/upgrade-calculator')
     assert.equal(upgrades.language, 'en')

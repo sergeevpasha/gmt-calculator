@@ -12,14 +12,20 @@ export type Locale = keyof typeof LOCALES
 
 export const HOME_PATHS = { en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/', it: '/it/', pl: '/pl/' }
 export const REWARDS_PATHS = { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards', pl: '/pl/rewards' }
-export const LOCALIZED_PATHS = [HOME_PATHS, REWARDS_PATHS]
+export const GUIDE_PATHS = { en: '/is-gomining-worth-it', de: '/de/lohnt-sich-gomining' }
+type LocalizedPaths = { en: string } & Partial<Record<Locale, string>>
+export const LOCALIZED_PATHS: LocalizedPaths[] = [HOME_PATHS, REWARDS_PATHS, GUIDE_PATHS]
+
+export function localizedEntries (paths: LocalizedPaths) {
+  return Object.entries(paths) as Array<[Locale, string]>
+}
 
 export function findLocalizedPage (path: string) {
   const normalized = path.replace(/\/+$/, '')
   for (const paths of LOCALIZED_PATHS) {
-    for (const locale of Object.keys(LOCALES) as Locale[]) {
-      if (paths[locale].replace(/\/+$/, '') === normalized) {
-        return { paths, locale }
+    for (const [locale, canonicalPath] of localizedEntries(paths)) {
+      if (canonicalPath.replace(/\/+$/, '') === normalized) {
+        return { paths, locale, canonicalPath }
       }
     }
   }

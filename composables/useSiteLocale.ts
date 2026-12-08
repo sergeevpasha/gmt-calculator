@@ -6,7 +6,7 @@ import it from '~/data/locales/it'
 import pl from '~/data/locales/pl'
 import pt from '~/data/locales/pt'
 import { localeFormats } from '~/data/locales/format'
-import { findLocalizedPage, LOCALES } from '~/data/locales/routes'
+import { findLocalizedPage, localizedEntries, LOCALES } from '~/data/locales/routes'
 import type { Locale } from '~/data/locales/routes'
 
 const messages = { en, de, es, pt, fr, it, pl }
@@ -21,9 +21,9 @@ export function useSiteLocale () {
   const otherLanguages = computed(() => {
     const page = localizedPage.value
     if (!page) { return [] }
-    return (Object.keys(LOCALES) as Locale[])
-      .filter(language => language !== page.locale)
-      .map(language => ({ tag: LOCALES[language].tag, name: LOCALES[language].name, path: page.paths[language] }))
+    return localizedEntries(page.paths)
+      .filter(([language]) => language !== page.locale)
+      .map(([language, path]) => ({ tag: LOCALES[language].tag, name: LOCALES[language].name, path }))
   })
 
   return { localizedPage, locale, languageTag, copy, formats, otherLanguages }

@@ -8,7 +8,7 @@ const { copy, locale, localizedPage, otherLanguages } = useSiteLocale()
 // quick, and NuxtLink would add about 4 kB of gzipped JavaScript to every page, the calculator's included.
 const route = useRoute()
 const pages = computed(() => navigationPages(locale.value))
-const currentPath = computed(() => localizedPage.value?.paths[locale.value] ?? route.path)
+const currentPath = computed(() => localizedPage.value?.canonicalPath ?? route.path)
 const hasLongLabels = computed(() => locale.value !== 'en')
 </script>
 

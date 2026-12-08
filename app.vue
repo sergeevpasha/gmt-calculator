@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { LOCALES } from '~/data/locales/routes'
-import type { Locale } from '~/data/locales/routes'
+import { localizedEntries, LOCALES } from '~/data/locales/routes'
 import { SITE_URL } from '~/data/site'
 
 // One address per page. The .vercel.app alias, a trailing slash and any tracking query all render the
@@ -9,17 +8,17 @@ const route = useRoute()
 const { localizedPage, locale, languageTag, copy } = useSiteLocale()
 const canonical = computed(() => {
   const page = localizedPage.value
-  return SITE_URL + (page ? page.paths[page.locale] : route.path.replace(/\/+$/, '') || '/')
+  return SITE_URL + (page?.canonicalPath ?? (route.path.replace(/\/+$/, '') || '/'))
 })
 
 useHead(() => {
   const page = localizedPage.value
   const alternates = page
-    ? (Object.keys(page.paths) as Locale[]).map(language => ({
-        rel: 'alternate',
-        hreflang: LOCALES[language].tag,
-        href: SITE_URL + page.paths[language]
-      }))
+    ? localizedEntries(page.paths).map(([language, path]) => ({
+      rel: 'alternate',
+      hreflang: LOCALES[language].tag,
+      href: SITE_URL + path
+    }))
     : []
   const imageAlt = copy.value.navigation.imageAlt
   return {
