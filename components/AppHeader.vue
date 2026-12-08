@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { HOME_PATHS } from '~/data/locales/routes'
+import { HOME_PATHS, LOCALES } from '~/data/locales/routes'
 import { navigationPages } from '~/data/pages'
 
 const { copy, locale, localizedPage, otherLanguages } = useSiteLocale()
@@ -25,7 +25,7 @@ const hasLongLabels = computed(() => locale.value !== 'en')
           v-for="page in pages"
           :key="page.path"
           :href="page.path"
-          :hreflang="page.language"
+          :hreflang="LOCALES[page.language].tag"
           class="transition-control focus-ring relative flex items-center whitespace-nowrap text-[14px] no-underline hover:text-text to-1340:py-3 to-480:text-[13px]"
           :class="[
             currentPath === page.path ? 'text-text after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-purple' : 'text-muted',
@@ -41,10 +41,10 @@ const hasLongLabels = computed(() => locale.value !== 'en')
         <nav v-if="otherLanguages.length" :aria-label="copy.navigation.language" class="flex gap-2">
           <a
             v-for="language in otherLanguages"
-            :key="language.language"
+            :key="language.tag"
             :href="language.path"
-            :lang="language.language"
-            :hreflang="language.language"
+            :lang="language.tag"
+            :hreflang="language.tag"
             class="transition-control focus-ring rounded-md border border-border px-2.5 py-1.5 text-[12px] text-muted hover:text-text"
           >{{ language.name }}</a>
         </nav>

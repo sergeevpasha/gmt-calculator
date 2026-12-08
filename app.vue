@@ -6,7 +6,7 @@ import { SITE_URL } from '~/data/site'
 // One address per page. The .vercel.app alias, a trailing slash and any tracking query all render the
 // same page, and this is what tells search engines which of those spellings is the real one.
 const route = useRoute()
-const { localizedPage, locale, copy } = useSiteLocale()
+const { localizedPage, locale, languageTag, copy } = useSiteLocale()
 const canonical = computed(() => {
   const page = localizedPage.value
   return SITE_URL + (page ? page.paths[page.locale] : route.path.replace(/\/+$/, '') || '/')
@@ -17,13 +17,13 @@ useHead(() => {
   const alternates = page
     ? (Object.keys(page.paths) as Locale[]).map(language => ({
         rel: 'alternate',
-        hreflang: language,
+        hreflang: LOCALES[language].tag,
         href: SITE_URL + page.paths[language]
       }))
     : []
   const imageAlt = copy.value.navigation.imageAlt
   return {
-    htmlAttrs: { lang: locale.value },
+    htmlAttrs: { lang: languageTag.value },
     link: [{ rel: 'canonical', href: canonical.value }, ...alternates],
     meta: [
       { property: 'og:url', content: canonical.value },

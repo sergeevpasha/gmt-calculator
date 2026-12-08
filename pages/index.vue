@@ -5,7 +5,7 @@ import { SITE_NAME, SITE_URL } from '~/data/site'
 import { HOME_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import { isRecord } from '~/utils/isRecord'
 
-const { copy, formats, locale } = useSiteLocale()
+const { copy, formats, locale, languageTag } = useSiteLocale()
 
 const { market, status: marketStatus, pending: marketPending, refresh: refreshMarket } = useMarketData()
 const btcPrice = ref<number | ''>(Math.round(marketSnapshot.btcPriceUsd))
@@ -129,7 +129,7 @@ useHead(() => ({
           url: pageUrl.value,
           name: SITE_NAME,
           description: description.value,
-          inLanguage: locale.value
+          inLanguage: languageTag.value
         },
         {
           '@type': 'WebApplication',
@@ -137,14 +137,14 @@ useHead(() => ({
           url: pageUrl.value,
           name: copy.value.home.appName,
           description: description.value,
-          inLanguage: locale.value,
+          inLanguage: languageTag.value,
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'Any',
           isAccessibleForFree: true,
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           isPartOf: { '@id': `${pageUrl.value}#website` }
         },
-        { ...faqJsonLd(faq.value, pageUrl.value), inLanguage: locale.value, isPartOf: { '@id': `${pageUrl.value}#website` } }
+        { ...faqJsonLd(faq.value, pageUrl.value), inLanguage: languageTag.value, isPartOf: { '@id': `${pageUrl.value}#website` } }
       ]
     })
   }]
@@ -158,7 +158,7 @@ onBeforeUnmount(() => priceRequest?.abort())
     <section class="mb-8 flex items-center justify-between from-1600:mb-10 to-480:mb-[25px]" aria-labelledby="page-title">
       <div>
         <h1 id="page-title" class="font-display text-[length:clamp(28px,3vw,39px)] font-[650] leading-[1.25] tracking-[-1.5px] to-480:text-[28px] to-480:tracking-[-1.2px]">
-          GoMining<span v-if="locale === 'es'">:</span> <span class="text-purple">{{ copy.home.heading }}</span>
+          GoMining<span v-if="locale === 'es' || locale === 'pt'">:</span> <span class="text-purple">{{ copy.home.heading }}</span>
         </h1>
         <p class="mt-[11px] max-w-[760px] text-[16px] leading-[1.6] text-muted">
           {{ copy.home.intro }} <a href="/upgrade-calculator" hreflang="en" class="focus-ring rounded-sm text-purple underline underline-offset-2">{{ copy.home.upgradeLink }}</a> {{ copy.home.upgradeLead }}

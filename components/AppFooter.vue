@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { navigationPages } from '~/data/pages'
+import { LOCALES } from '~/data/locales/routes'
 
 const { copy, locale } = useSiteLocale()
 const pages = computed(() => navigationPages(locale.value))
@@ -16,7 +17,7 @@ const pages = computed(() => navigationPages(locale.value))
       <nav :aria-label="copy.navigation.site">
         <ul class="flex flex-wrap gap-x-5 gap-y-2">
           <li v-for="page in pages" :key="page.path">
-            <a :href="page.path" :hreflang="page.language" class="transition-control focus-ring text-muted no-underline hover:text-text">
+            <a :href="page.path" :hreflang="LOCALES[page.language].tag" class="transition-control focus-ring text-muted no-underline hover:text-text">
               {{ locale === 'en' ? page.label : copy.navigation.labels[page.basePath] }}
               <span v-if="page.language !== locale" :title="copy.navigation.englishLink">(EN)</span>
             </a>

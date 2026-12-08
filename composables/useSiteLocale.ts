@@ -1,16 +1,18 @@
 import de from '~/data/locales/de'
 import en from '~/data/locales/en'
 import es from '~/data/locales/es'
+import pt from '~/data/locales/pt'
 import { localeFormats } from '~/data/locales/format'
 import { findLocalizedPage, LOCALES } from '~/data/locales/routes'
 import type { Locale } from '~/data/locales/routes'
 
-const messages = { en, de, es }
+const messages = { en, de, es, pt }
 
 export function useSiteLocale () {
   const route = useRoute()
   const localizedPage = computed(() => findLocalizedPage(route.path))
   const locale = computed<Locale>(() => localizedPage.value?.locale ?? 'en')
+  const languageTag = computed(() => LOCALES[locale.value].tag)
   const copy = computed<typeof en>(() => messages[locale.value])
   const formats = computed(() => localeFormats(locale.value))
   const otherLanguages = computed(() => {
@@ -18,8 +20,8 @@ export function useSiteLocale () {
     if (!page) { return [] }
     return (Object.keys(LOCALES) as Locale[])
       .filter(language => language !== page.locale)
-      .map(language => ({ language, name: LOCALES[language].name, path: page.paths[language] }))
+      .map(language => ({ tag: LOCALES[language].tag, name: LOCALES[language].name, path: page.paths[language] }))
   })
 
-  return { localizedPage, locale, copy, formats, otherLanguages }
+  return { localizedPage, locale, languageTag, copy, formats, otherLanguages }
 }

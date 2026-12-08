@@ -5,7 +5,7 @@ import { HOME_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import { SITE_NAME, SITE_URL } from '~/data/site'
 import { efficiencyLevels, netPerTh, rewardChanges } from '~/utils/rewards'
 
-const { copy, formats, locale } = useSiteLocale()
+const { copy, formats, locale, languageTag } = useSiteLocale()
 
 // Rendered on the server from the series the daily cron stores, so the figures are in the HTML itself.
 // Nothing here calls GoMining: the page shows what was recorded, and the CDN caches the result.
@@ -79,7 +79,7 @@ useHead(() => ({
           description: copy.value.rewards.datasetDescription(SITE_NAME, day(first.value!.date)),
           url: pageUrl.value,
           isAccessibleForFree: true,
-          inLanguage: locale.value,
+          inLanguage: languageTag.value,
           creator: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/` },
           temporalCoverage: `${first.value!.date}/${latest.value.date}`,
           dateModified: latest.value.date,
@@ -189,7 +189,7 @@ const wideOnly = 'to-480:hidden'
           {{ copy.rewards.netDetails(day(latest.date)) }}
         </p>
         <div class="mt-4 overflow-x-auto">
-          <table class="w-full border-collapse text-[12px] tabular-nums">
+          <table class="w-full border-collapse text-[12px] tabular-nums to-360:text-[11px] to-360:[&_:is(th,td):not(:first-child)]:pl-1 to-360:[&_thead_th]:whitespace-normal">
             <thead>
               <tr>
                 <th scope="col" :class="th">
@@ -237,7 +237,7 @@ const wideOnly = 'to-480:hidden'
           </table>
         </div>
         <a :href="HOME_PATHS[locale]" class="transition-control focus-ring mt-4 inline-flex items-center gap-2 text-[14px] text-purple no-underline hover:text-text">
-          {{ copy.rewards.calculatorLink }}<AppIcon name="arrow" class="h-[15px] w-[15px]" />
+          {{ copy.rewards.calculatorLink }}<AppIcon name="arrow" class="h-[15px] w-[15px] shrink-0" />
         </a>
       </section>
 
