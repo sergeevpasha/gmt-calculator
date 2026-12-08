@@ -121,3 +121,17 @@ test('the Brazilian Portuguese FAQ shares payout figures and covers both profit 
     assert.equal(stripTags(question.acceptedAnswer.text), answerText(items[index].answer))
   })
 })
+
+test('the French FAQ shares the payout and presents the same answers in structured data', () => {
+  const items = buildFaq(marketSnapshot, 'fr')
+  assert.deepEqual(Array.from(items, item => item.id), Array.from(buildFaq(marketSnapshot), item => item.id))
+  const text = Object.fromEntries(items.map(item => [item.id, answerText(item.answer)]))
+  assert.match(text.profitable, /9 septembre 2026/)
+  assert.match(text.profitable, /0,0390\s\$US par TH/)
+  assert.match(text['maintenance-fees'], /0,050\s\$US par kWh/)
+  const data = faqJsonLd(items, 'https://gmt.guru/fr/')
+  assert.equal(data['@id'], 'https://gmt.guru/fr/#faq')
+  data.mainEntity.forEach((question, index) => {
+    assert.equal(stripTags(question.acceptedAnswer.text), answerText(items[index].answer))
+  })
+})

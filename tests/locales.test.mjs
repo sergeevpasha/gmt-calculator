@@ -7,7 +7,7 @@ const { localeFormats, parseDecimalInput } = loadModule('data/locales/format')
 const { navigationPages, SITEMAP_PAGES } = loadModule('data/pages')
 
 test('each localized route serves either spelling and has one canonical sitemap entry', () => {
-  for (const paths of [{ en: '/', de: '/de/', es: '/es/', pt: '/pt/' }, { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards' }]) {
+  for (const paths of [{ en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/' }, { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards' }]) {
     for (const [locale, path] of Object.entries(paths)) {
       const page = findLocalizedPage(path)
       assert.equal(page.locale, locale)
@@ -18,7 +18,7 @@ test('each localized route serves either spelling and has one canonical sitemap 
     }
   }
   assert.equal(findLocalizedPage('/upgrade-calculator'), undefined)
-  for (const locale of ['de', 'es', 'pt']) {
+  for (const locale of ['de', 'es', 'pt', 'fr']) {
     assert.equal(findLocalizedPage(`/${locale}/upgrade-calculator`), undefined)
     const nav = navigationPages(locale)
     assert.equal(nav.find(page => page.basePath === '/rewards').path, `/${locale}/rewards`)
@@ -62,5 +62,19 @@ test('decimal-comma inputs preserve fractions, grouping and zero', () => {
   }
   for (const raw of ['', ',', '12.34', '10,5,0', '3x', 'Infinity', '9'.repeat(400)]) {
     assert.equal(parseDecimalInput(raw), '')
+  }
+})
+
+test('French formatting and input support decimal commas and space grouping', () => {
+  const fr = localeFormats('fr')
+  assert.equal(fr.money(1234.56), '1\u202f234,56\u00a0$US')
+  assert.equal(fr.number(0.04, 4, 4), '0,0400')
+  assert.equal(fr.date('2026-09-09T23:30:00Z'), '9 sept. 2026')
+  assert.equal(parseDecimalInput(fr.number(1234.56), 'fr'), 1234.56)
+  for (const [raw, expected] of [['1 234,56', 1234.56], ['1\u00a0234,56', 1234.56], ['10,5', 10.5], [',5', 0.5], ['0,', 0]]) {
+    assert.equal(parseDecimalInput(raw, 'fr'), expected)
+  }
+  for (const raw of ['12 34,56', '1.234,56', '1,2 34', '10,5,0']) {
+    assert.equal(parseDecimalInput(raw, 'fr'), '')
   }
 })
