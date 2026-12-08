@@ -13,6 +13,7 @@ export interface SitePage {
 export const SITE_PAGES: SitePage[] = [
   { path: '/', label: 'Calculator', changesWith: 'deploy' },
   { path: '/upgrade-calculator', label: 'Upgrades', changesWith: 'deploy' },
+  { path: '/reinvestment-calculator', label: 'Reinvestment', changesWith: 'payout' },
   { path: '/rewards', label: 'Daily rewards', changesWith: 'payout' },
   { path: '/price-per-th', label: 'Price per TH', changesWith: 'prices' },
   { path: '/maintenance-fee-calculator', label: 'Maintenance fees', changesWith: 'payout' },
