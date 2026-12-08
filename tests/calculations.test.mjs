@@ -5,8 +5,9 @@ import { test } from 'node:test'
 import { loadModule, root } from './load-module.mjs'
 
 const { EFFICIENCY_RANGE, marketSnapshot, normalizeMarket, parseSnapshot } = loadModule('data/gomining')
-const { useInvest } = loadModule('composables/useInvest')
+const { estimatePaybackDays, INVESTMENT_BUDGETS, useInvest } = loadModule('composables/useInvest')
 const { efficiencyLevels, netPerTh, pointBefore, rewardChanges } = loadModule('utils/rewards')
+const { comparePayoutHistory, paybackRows } = loadModule('utils/worthIt')
 const { lastModified, renderSitemap } = loadModule('server/utils/sitemap')
 const { SITE_PAGES } = loadModule('data/pages')
 const { nftProfitCalculator, bestOption, cheapestTerahash, minerPrice, priceAt, energyBonus, efficiencyUpgradeCost, upgradeOptions, publishedEfficiencies, minEfficiency, maxEfficiency, maxPower } = useInvest(() => marketSnapshot)
@@ -15,9 +16,11 @@ const BTC_PRICE = 78000
 const REWARD = marketSnapshot.rewardSatPerThDay
 const rawSnapshot = () => JSON.parse(readFileSync(resolve(root, 'data/gomining-snapshot.json'), 'utf8'))
 
+const assertNear = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} should be close to ${expected}`)
+
 function assertAccounting (result, btcPrice) {
-  const gross = round(result.reward / 100000000 * btcPrice)
-  assert.equal(result.profit, round(gross - result.powerCostC1 - result.serviceCostC2))
+  const gross = result.reward / 100000000 * btcPrice
+  assertNear(result.profit, gross - result.powerCostC1 - result.serviceCostC2)
   Object.values(result).forEach(value => assert.ok(Number.isFinite(value)))
 }
 
@@ -171,7 +174,7 @@ test('upgrade savings follow the electricity discount', () => {
     const before = nftProfitCalculator(20, 128, discount, REWARD, BTC_PRICE)
     for (const option of upgradeOptions(20, 128, discount)) {
       const after = nftProfitCalculator(option.efficiency, 128, discount, REWARD, BTC_PRICE)
-      assert.equal(option.savingPerDay, round(before.powerCostC1 - after.powerCostC1))
+      assert.equal(option.savingPerDay, round(round(before.powerCostC1) - round(after.powerCostC1)))
       if (discount === 100) {
         assert.equal(option.savingPerDay, 0)
         assert.equal(option.paybackDays, null)
@@ -182,8 +185,8 @@ test('upgrade savings follow the electricity discount', () => {
 
 test('daily fees follow the live electricity and service rates', () => {
   const result = nftProfitCalculator(15, 100, 0, REWARD, BTC_PRICE)
-  assert.equal(result.powerCostC1, round(marketSnapshot.kwhPriceUsd * 24 * 15 / 1000 * 100))
-  assert.equal(result.serviceCostC2, round(marketSnapshot.serviceUsdPerThDay * 100))
+  assert.equal(result.powerCostC1, marketSnapshot.kwhPriceUsd * 24 * 15 / 1000 * 100)
+  assert.equal(result.serviceCostC2, marketSnapshot.serviceUsdPerThDay * 100)
   assertAccounting(result, BTC_PRICE)
 })
 
@@ -300,13 +303,80 @@ test('net per TH uses the same accounting as the calculators, at every supported
     const net = netPerTh(day, efficiency)
     // A 1 TH miner with no discount, through the calculator's own function, at that day's rates.
     const calculator = nftProfitCalculator(efficiency, 1, 0, REWARD, BTC_PRICE)
-    assert.equal(round(net.netUsd), calculator.profit)
-    assert.equal(round(net.electricityUsd), calculator.powerCostC1)
-    assert.ok(Math.abs(net.netSat - net.netUsd / BTC_PRICE * 100000000) < 1e-9)
+    assertNear(net.netUsd, calculator.profit)
+    assert.equal(net.electricityUsd, calculator.powerCostC1)
+    assertNear(net.netSat, net.netUsd / BTC_PRICE * 100000000)
   }
   // Less efficient miners net less, and the electricity grows by the same step for each W/TH.
   const nets = levels.map(efficiency => netPerTh(day, efficiency).netUsd)
   nets.slice(1).forEach((net, index) => assert.ok(net < nets[index]))
+})
+
+test('each guide estimate uses the largest affordable miner and matches the NFT calculator payback', () => {
+  const rows = paybackRows(marketSnapshot)
+  assert.deepEqual([...rows.map(row => row.efficiency)], [...efficiencyLevels(EFFICIENCY_RANGE)])
+  for (const { efficiency, estimates } of rows) {
+    assert.equal(estimates.length, INVESTMENT_BUDGETS.length)
+    estimates.forEach(({ power, price, days }, index) => {
+      const nft = nftProfitCalculator(efficiency, power, 0, marketSnapshot.rewardSatPerThDay, marketSnapshot.btcPriceUsd)
+      assert.equal(price, nft.price)
+      assert.ok(price <= INVESTMENT_BUDGETS[index])
+      assert.ok(minerPrice(power + 1, efficiency) > INVESTMENT_BUDGETS[index])
+      assert.equal(days, estimatePaybackDays(nft.price, nft.profit))
+    })
+  }
+  const reviewedExample = rows.find(row => row.efficiency === 14).estimates[0]
+  assert.equal(reviewedExample.power, 33)
+  assert.equal(reviewedExample.price, 499.07)
+  assert.equal(reviewedExample.days, 1142)
+})
+
+test('sub-cent margins agree near break-even and the guide floors payouts at zero', () => {
+  const btcPriceUsd = 100000
+  const efficiency = EFFICIENCY_RANGE.min
+  const breakEvenUsd = marketSnapshot.kwhPriceUsd * 24 * efficiency / 1000 + marketSnapshot.serviceUsdPerThDay
+  const breakEvenSat = breakEvenUsd / btcPriceUsd * 100000000
+  for (const delta of [-0.01, 0, 0.01]) {
+    const rewardSatPerThDay = breakEvenSat + delta
+    const rewardUsdPerThDay = rewardSatPerThDay / 100000000 * btcPriceUsd
+    const market = { ...marketSnapshot, btcPriceUsd, rewardSatPerThDay, rewardUsdPerThDay }
+    const rows = paybackRows(market)
+    const { power, price, days } = rows[0].estimates[1]
+    const nft = useInvest(() => market).nftProfitCalculator(efficiency, power, 0, rewardSatPerThDay, btcPriceUsd)
+    assert.equal(power, 54)
+    assert.ok(Math.abs(nft.profit) < 0.01)
+    assert.equal(Math.sign(nft.profit), Math.sign(delta))
+    assert.equal(days, estimatePaybackDays(price, nft.profit))
+    if (delta > 0) {
+      assertNear(nft.profit, delta / 100000000 * btcPriceUsd * power)
+      assert.equal(days, Math.ceil(price / (delta / 100000000 * btcPriceUsd * power)))
+      assert.ok(rows[0].netPayoutUsd > 0)
+    } else {
+      assert.ok(rows.every(row => row.netPayoutUsd === 0 && row.estimates.every(estimate => estimate.days === null)))
+    }
+  }
+})
+
+test('the payback page compares the endpoints and identifies missing UTC dates inside and after the archive', () => {
+  const points = [
+    recorded('2026-11-01', 50, 80000), recorded('2026-11-02', 49),
+    recorded('2026-11-04', 44), recorded('2026-11-07', 42, 76000)
+  ]
+  const market = { ...marketSnapshot, incomeDate: '2026-12-07T03:00:00Z', rewardSatPerThDay: 40, rewardUsdPerThDay: 0.02 }
+  const trend = comparePayoutHistory(points, market)
+  assert.equal(trend.latest.date, '2026-12-07')
+  assert.equal(trend.recordedThrough, points[3])
+  assert.deepEqual([...trend.archiveGaps].map(({ start, end }) => [start, end]), [
+    ['2026-11-03', '2026-11-03'], ['2026-11-05', '2026-11-06']
+  ])
+  assert.equal(trend.afterArchiveGap.start, '2026-11-08')
+  assert.equal(trend.afterArchiveGap.end, '2026-12-06')
+  assert.equal(trend.change.from, points[0])
+  assert.equal(trend.change.satChange, -0.2)
+  assert.equal(trend.change.usdChange, -0.5)
+  assert.equal(comparePayoutHistory([], market).change, undefined)
+  assert.equal(comparePayoutHistory(points, marketSnapshot).latest, points[3])
+  assert.equal(comparePayoutHistory(points, { ...market, incomeDate: '2026-11-08T03:00:00Z' }).afterArchiveGap, undefined)
 })
 
 test('the sitemap lists every page once, dated by the build or by the latest payout', () => {

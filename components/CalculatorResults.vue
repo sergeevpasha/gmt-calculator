@@ -1,14 +1,21 @@
 <script setup lang="ts">
+import { estimatePaybackDays } from '~/composables/useInvest'
 import type { MiningEstimate, UpgradeOption } from '~/composables/useInvest'
 
 const props = defineProps<{ result: MiningEstimate | null, investment: number, btcPrice: number, stale: boolean, idPrefix: string, upgrades?: UpgradeOption[], nft?: boolean }>()
 const period = ref(30)
 const periods = [{ label: 'Day', days: 1 }, { label: 'Month', days: 30 }, { label: 'Year', days: 365 }]
 const formatMoney = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(value)
+const formatProfit = (value: number) => {
+  if (value !== 0 && Math.abs(value) < 0.01) {
+    return value < 0 ? '<$0.01 loss' : '<$0.01'
+  }
+  return formatMoney(value)
+}
 const profit = computed(() => props.result?.profit ?? 0)
 const annualProfit = computed(() => profit.value * 365)
-const dailyReward = computed(() => Number(((props.result?.reward ?? 0) / 100000000 * props.btcPrice).toFixed(2)))
-const payback = computed(() => profit.value > 0 ? Math.ceil(props.investment / profit.value) : null)
+const dailyReward = computed(() => (props.result?.reward ?? 0) / 100000000 * props.btcPrice)
+const payback = computed(() => estimatePaybackDays(props.investment, profit.value))
 const graphMaximum = computed(() => Math.max(10, Math.ceil(Math.abs(annualProfit.value) / 4 / 10) * 10 * 4))
 const graphEnd = computed(() => 151 - Math.abs(annualProfit.value) / graphMaximum.value * 123)
 const graphPath = computed(() => annualProfit.value >= 0 ? `M 0 151 L 600 ${graphEnd.value}` : `M 0 28 L 600 ${179 - graphEnd.value}`)
@@ -61,7 +68,7 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
         <div class="mt-[15px] flex items-center justify-between gap-2.5">
           <div>
             <div class="font-display text-[length:clamp(30px,3.6vw,45px)] font-[650] leading-[1.2] tracking-[-1.9px] tabular-nums [overflow-wrap:anywhere] to-800:text-[44px] to-480:text-[38px]" :class="{ 'text-[#f3a2aa]': negative }">
-              {{ formatMoney(profit * period) }}<span class="ml-[9px] font-sans text-[14px] font-normal tracking-normal text-[#ac9fbf] to-480:ml-[7px] to-480:text-[12px]">/ {{ period === 1 ? 'day' : period === 30 ? 'month' : 'year' }}</span>
+              {{ formatProfit(profit * period) }}<span class="ml-[9px] font-sans text-[14px] font-normal tracking-normal text-[#ac9fbf] to-480:ml-[7px] to-480:text-[12px]">/ {{ period === 1 ? 'day' : period === 30 ? 'month' : 'year' }}</span>
             </div><p class="mt-2 text-[12px] text-[#a698b9]">
               After electricity and service costs
             </p>
