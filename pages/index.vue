@@ -2,7 +2,7 @@
 import { buildFaq, faqJsonLd } from '~/data/faq'
 import { marketSnapshot } from '~/data/gomining'
 import { SITE_NAME, SITE_URL } from '~/data/site'
-import { GUIDE_PATHS, HOME_PATHS, LOCALES, REWARDS_PATHS } from '~/data/locales/routes'
+import { GUIDE_PATHS, HOME_PATHS, LOCALES, MAINTENANCE_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import { isRecord } from '~/utils/isRecord'
 
 const { copy, formats, locale, languageTag } = useSiteLocale()
@@ -165,6 +165,7 @@ onBeforeUnmount(() => priceRequest?.abort())
           {{ copy.home.intro }} <a href="/upgrade-calculator" hreflang="en" class="focus-ring rounded-sm text-purple underline underline-offset-2">{{ copy.home.upgradeLink }}</a> {{ copy.home.upgradeLead }}
         </p>
         <a :href="GUIDE_PATHS[guideLocale]" :hreflang="LOCALES[guideLocale].tag" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">{{ copy.home.worthLink }}</a>
+        <a v-if="locale === 'de'" :href="MAINTENANCE_PATHS.de" hreflang="de" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Wartungskosten und Rabatte berechnen</a>
       </div>
       <div class="grid h-[67px] w-[67px] place-items-center rounded-[20px] border border-[#9b76f030] bg-[linear-gradient(140deg,#9b76f016,#9b76f002)] to-800:hidden">
         <GoMiningMark class="h-[38px] w-[38px]" role="img" aria-label="GoMining" />

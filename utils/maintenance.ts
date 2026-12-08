@@ -45,9 +45,15 @@ export const VIP_LEVELS = [
 ]
 
 export type GoMinerAvatar = 'none' | 'human' | 'cryptile' | 'luminar'
-export type VipRatesByTier = Partial<Record<string, number | ''>>
+export type VipRatesByTier = Partial<Record<string, number | string>>
 
 export const MAX_LOCK_YEARS = 4
+
+export function optionalNumber (value: number | string): number {
+  if (value === '') { return 0 }
+  // The localized input keeps malformed text as a string so it can be corrected.
+  return typeof value === 'number' ? value : NaN
+}
 
 // GoMining scales the locked tokens by the fraction of a four-year lock still remaining.
 // https://gomining.com/blog/gomining-tokenomics-ama-recap
@@ -66,7 +72,7 @@ export function estimateVip (accountLevel: number, lockVotes: number, avatar: Go
   const tier = VIP_LEVELS[level]
   // Grandfathered rates are specific to a tier. Use the rate for the resulting tier after perks.
   // https://docs.gomining.com/en/product/miners/maintenance-fees-and-discounts#vip-discount
-  const discountPercent = tier.percent ?? Number(ratesByTier[tier.name] ?? 0)
+  const discountPercent = tier.percent ?? optionalNumber(ratesByTier[tier.name] ?? '')
   return { tier, lockTier: VIP_LEVELS[lockLevel], luminarApplied: level > baseLevel, discountPercent }
 }
 
