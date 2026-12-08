@@ -16,11 +16,17 @@ const italianSources = {
   faq: 'https://gomining.com/it/faq',
   terms: 'https://gomining.com/it/terms-eu'
 }
+const polishSources = {
+  ...GOMINING_DOCS,
+  faq: 'https://gomining.com/en/faq',
+  terms: 'https://gomining.com/terms-eu'
+}
 
 export const paybackSources = {
   en: { ...GOMINING_DOCS, faq: 'https://gomining.com/faq', terms: GOMINING_TERMS },
   fr: frenchSources,
-  it: italianSources
+  it: italianSources,
+  pl: polishSources
 }
 
 const englishFaq: FaqItem[] = [
@@ -665,4 +671,110 @@ const it: typeof en = {
   ]
 }
 
-export const paybackGuide = { en, de, es, pt, fr, it }
+const pl: typeof en = {
+  title: 'GoMining – czy warto? Dzienne nagrody, koszty i czas zwrotu',
+  description: 'Sprawdź, ile zostaje z dziennej nagrody GoMining po odjęciu opłat. Porównaj szacowany czas zwrotu ceny koparki dla różnych budżetów i poziomów efektywności.',
+  headingBefore: '',
+  headingAfter: ' – czy warto kupić koparkę?',
+  intro: 'Zakup koparki GoMining zwraca się, gdy suma nagród za kopanie bitcoina po odjęciu opłat pokryje cenę zakupu. Poniżej porównasz najnowszą nagrodę opublikowaną przez GoMining z kosztami prądu, serwisu i zakupu koparki. Poradnik dotyczy trybu wydobycia (Mining Mode), w którym GoMining nalicza nagrody w BTC raz dziennie. Kwoty podajemy w dolarach amerykańskich (USD).',
+  market: {
+    title: 'Najnowsze dostępne dane rynkowe',
+    payoutDate: 'Wypłata z',
+    updated: 'Dane zaktualizowano',
+    saved: 'Bieżące dane są niedostępne. Szacunki opierają się na zapisanych danych z podanej wyżej daty.',
+    unavailable: 'Dane rynkowe GoMining są niedostępne. Szacunki kosztów i czasu zwrotu pojawią się po ich pobraniu.',
+    gross: 'Dzienna nagroda brutto z puli za 1 TH',
+    btcRate: (reward, price) => `${reward} przy kursie GoMining wynoszącym ${price} za 1 BTC`,
+    electricity: 'Cena prądu',
+    service: 'Opłata serwisowa',
+    serviceUnit: '/ TH / dzień',
+    none: 'Przy podanych kosztach i bez rabatów wypłata netto wynosi zero dla wszystkich pokazanych poziomów efektywności.',
+    positive: (positive, total) => `Przy podanych kosztach i bez rabatów wypłata netto jest dodatnia dla ${positive} z ${total} poziomów efektywności.`,
+    source: 'Dane GoMining użyte w obliczeniach'
+  },
+  payback: {
+    title: 'Czas zwrotu według budżetu i efektywności energetycznej',
+    intro: 'Dla każdego poziomu efektywności tabela pokazuje największą moc w pełnych TH, jaką można kupić w ramach danego budżetu. Ceny pochodzą z katalogu GoMining. Gdy w katalogu brakuje danej konfiguracji, kalkulator szacuje jej cenę na podstawie progów cenowych i stawek za TH.',
+    sources: 'Źródła cen i wzory',
+    efficiency: 'Efektywność',
+    noPayback: 'Brak zwrotu',
+    days: days => days === '1' ? '1 dzień' : `${days} dni`,
+    belowOne: 'Poniżej 1 TH',
+    formula: 'Aby oszacować czas zwrotu w dniach, podziel cenę koparki przez dzienną wypłatę netto. Przy zerowej wypłacie netto zakup się nie zwraca przy tych założeniach. Szacunki zakładają stałą nagrodę brutto, stały kurs BTC i stałe opłaty bez rabatów. Karta „Koparka NFT” stosuje ten sam wzór dla tych samych danych. Kwoty w tabeli są zaokrąglone, a liczbę dni zaokrąglamy w górę.'
+  },
+  fees: {
+    title: 'Ile kosztują prąd i serwis',
+    intro: 'Pomnóż nagrodę brutto za 1 TH przez moc koparki w TH. Aby obliczyć dzienny koszt prądu za 1 TH, pomnóż cenę za kWh przez wartość w W/TH i przez 24 godziny, a następnie podziel przez 1000. Do kosztu prądu dodaj opłatę serwisową za 1 TH. Tabela pokazuje dzienne kwoty za 1 TH w USD bez rabatów. W tym zestawieniu wypłata netto wynosi zero, gdy opłaty są równe nagrodzie brutto lub ją przekraczają.',
+    formulas: 'Wzory opłat GoMining (po angielsku)',
+    payoutFaq: 'FAQ GoMining o nagrodach (po angielsku)',
+    electricity: 'Prąd',
+    total: 'Suma opłat',
+    net: 'Netto'
+  },
+  trend: {
+    title: 'Jak zmieniała się nagroda za 1 TH',
+    intro: 'Tabela porównuje najstarszą i najnowszą dostępną nagrodę z puli przed odjęciem opłat. Do przeliczenia na dolary używamy kursu BTC, który GoMining zastosował w dniu danej wypłaty.',
+    payoutDate: 'Data wypłaty (UTC)',
+    change: 'Zmiana',
+    archived: 'Ostatni zapis w historii pochodzi z',
+    later: 'Nowsza wartość pochodzi z danych rynkowych pokazanych powyżej.',
+    missing: 'Daty bez zapisanych danych (UTC)',
+    within: 'Luki w historii',
+    after: 'Po ostatnim zapisie',
+    through: ' – ',
+    unavailable: 'Do obliczenia zmiany potrzebne są dane z co najmniej dwóch dni. Obecnie nie ma ich wystarczająco dużo.',
+    rewards: 'Historia dziennych nagród GoMining',
+    source: 'Zapisane dane o wypłatach'
+  },
+  risk: {
+    title: 'Od czego zależy zwrot kosztu zakupu?',
+    exceeds: 'Nagroda musi przewyższać opłaty.',
+    threshold: (efficiency, fees) => `Przy ${efficiency} W/TH i podanych kosztach, bez rabatów, dzienna nagroda brutto za 1 TH musi przekroczyć ${fees}, żeby wypłata netto była dodatnia.`,
+    discounts: 'Spadek kursu BTC lub nagrody z puli zmniejsza wypłatę netto. Rabaty obniżają opłaty, dopóki spełniasz warunki ich naliczania.',
+    discountDocs: 'Opłaty i rabaty GoMining (po angielsku)',
+    lasts: 'Wypłata netto musi wystarczyć na pokrycie ceny zakupu.',
+    costs: 'Trudność wydobycia, kurs bitcoina i opłaty mogą się zmienić, zanim zakup się zwróci. Szacunki uwzględniają cenę koparki i dzienne opłaty za prąd i serwis. Pomijają ulepszenia, reinwestycję, podatki oraz opłaty za płatności i wypłaty.',
+    resale: 'Odsprzedaż zależy od tego, czy znajdzie się kupujący.',
+    resaleDetails: 'Czas zwrotu szacujemy na podstawie samych nagród z wydobycia. Regulamin GoMining określa, które koparki można wystawić na sprzedaż. Cena w ogłoszeniu to kwota, jakiej oczekuje sprzedający. Do transakcji dochodzi, gdy kupujący zaakceptuje cenę.',
+    terms: 'Regulamin GoMining dla UE, sekcja 8.7 (po angielsku)'
+  },
+  check: {
+    title: 'Sprawdź wynik dla swoich danych',
+    intro: 'W karcie „Inwestycja” podaj budżet i rabat na koszty utrzymania. Jeśli masz już koparkę, w karcie „Koparka NFT” wpisz jej moc w TH, efektywność w W/TH i rabat. Kurs bitcoina i dzienną nagrodę możesz zmienić u góry kalkulatora, żeby zobaczyć, jak wpływają na wynik w obu kartach.',
+    calculator: 'Otwórz kalkulator GoMining'
+  },
+  faq: [
+    {
+      id: 'legit',
+      question: 'Co kupujesz, wybierając cyfrową koparkę GoMining?',
+      answer: [{
+        paragraph: [
+          'Zgodnie z regulaminem GoMining cyfrowe koparki emituje BMINE (BVI) Limited. Każda koparka daje prawo do określonej mocy obliczeniowej fizycznego sprzętu używanego do wydobywania bitcoina. ',
+          { text: 'Regulamin GoMining dla UE, sekcje 2 i 38 (po angielsku)', href: polishSources.terms, hreflang: 'en' }
+        ]
+      }]
+    },
+    {
+      id: 'withdraw-btc',
+      question: 'Czy można wypłacić nagrody z GoMining?',
+      answer: [{
+        paragraph: [
+          'Aby wypłacić BTC na zewnętrzny portfel, musisz zweryfikować tożsamość i mieć co najmniej jedną koparkę utworzoną bezpośrednio na platformie GoMining. Wypłatę potwierdzasz za pomocą uwierzytelniania dwuskładnikowego. Opłata jest zmienna i zobaczysz ją przed zatwierdzeniem wypłaty. ',
+          { text: 'Zasady wypłat BTC w GoMining (po angielsku)', href: polishSources.rewards, hreflang: 'en' }
+        ]
+      }]
+    },
+    {
+      id: 'reward-change',
+      question: 'Dlaczego nagrody za wydobycie mogą spadać?',
+      answer: [{
+        paragraph: [
+          'Gdy rośnie trudność wydobycia bitcoina, pula może wypłacać mniej satoshi za 1 TH. Gdy spada kurs bitcoina, ta sama liczba satoshi jest warta mniej w dolarach. Opłaty za prąd i serwis są wyliczane w USD, więc pochłaniają wtedy większą część nagrody w BTC. ',
+          { text: 'Dokumentacja GoMining o nagrodach i opłatach (po angielsku)', href: polishSources.about, hreflang: 'en' }
+        ]
+      }]
+    }
+  ]
+}
+
+export const paybackGuide = { en, de, es, pt, fr, it, pl }
