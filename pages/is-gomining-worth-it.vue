@@ -6,8 +6,8 @@ import { GUIDE_PATHS, HOME_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import { SITE_URL } from '~/data/site'
 import { comparePayoutHistory, paybackRows } from '~/utils/worthIt'
 
-const { locale, formats } = useSiteLocale()
-const guideLocale = computed(() => locale.value === 'de' ? 'de' : 'en')
+const { locale, languageTag, formats } = useSiteLocale()
+const guideLocale = computed(() => locale.value === 'es' || locale.value === 'de' ? locale.value : 'en')
 const messages = computed(() => paybackGuide[guideLocale.value])
 const calculatorPath = computed(() => HOME_PATHS[guideLocale.value])
 const rewardsPath = computed(() => REWARDS_PATHS[guideLocale.value])
@@ -31,7 +31,11 @@ usePageMeta(() => messages.value.title, () => messages.value.description)
 useHead(() => ({
   script: [{
     type: 'application/ld+json',
-    innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...faqJsonLd(messages.value.faq, SITE_URL + GUIDE_PATHS[guideLocale.value]) })
+    innerHTML: JSON.stringify({
+      '@context': 'https://schema.org',
+      ...faqJsonLd(messages.value.faq, SITE_URL + GUIDE_PATHS[guideLocale.value]),
+      inLanguage: languageTag.value
+    })
   }]
 }))
 
@@ -49,8 +53,8 @@ const heading = 'font-display text-[20px] font-[650] tracking-[-.35px]'
 const copy = 'text-[14px] leading-[1.7] text-muted'
 const link = 'transition-control focus-ring rounded-sm text-purple underline decoration-[#a68aff80] underline-offset-4 hover:text-text'
 const stat = 'mt-1 font-display text-[23px] font-[650] tracking-[-.45px] tabular-nums'
-const th = 'border-b border-border px-2.5 py-2 text-right font-medium text-muted first:pl-0 first:text-left last:pr-0 to-480:px-1'
-const td = 'border-b border-border px-2.5 py-2.5 text-right first:pl-0 first:text-left last:pr-0 to-480:px-1'
+const th = 'border-b border-border px-2.5 py-2 text-right font-medium text-muted first:pl-0 first:text-left last:pr-0 to-480:px-[3px]'
+const td = 'border-b border-border px-2.5 py-2.5 text-right first:pl-0 first:text-left last:pr-0 to-480:px-[3px]'
 </script>
 
 <template>
@@ -161,40 +165,42 @@ const td = 'border-b border-border px-2.5 py-2.5 text-right first:pl-0 first:tex
       <p :class="copy" class="mt-2 max-w-[740px]">
         {{ messages.fees.intro }} <a :href="GOMINING_DOCS.about" :class="link">{{ messages.fees.formulas }}</a> · <a href="https://gomining.com/faq" :class="link">{{ messages.fees.payoutFaq }}</a>
       </p>
-      <table class="mt-3 w-full border-collapse text-[13px] tabular-nums" aria-labelledby="fees-title">
-        <thead>
-          <tr>
-            <th scope="col" :class="th">
-              W/TH
-            </th>
-            <th scope="col" :class="th">
-              {{ messages.fees.electricity }}
-            </th>
-            <th scope="col" :class="th">
-              {{ messages.fees.total }}
-            </th>
-            <th scope="col" :class="th">
-              {{ messages.fees.net }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in rows" :key="row.efficiency">
-            <th scope="row" :class="td" class="font-medium text-label">
-              {{ row.efficiency }}
-            </th>
-            <td :class="td" class="text-muted">
-              {{ usd(row.electricityUsd, 4) }}
-            </td>
-            <td :class="td" class="text-muted">
-              {{ usd(row.feesUsd, 4) }}
-            </td>
-            <td :class="td">
-              {{ row.netPayoutUsd > 0 && row.netPayoutUsd < 0.0001 ? `<${usd(0.0001, 4)}` : usd(row.netPayoutUsd, 4) }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="focus-ring mt-3 overflow-x-auto" role="region" aria-labelledby="fees-title" tabindex="0">
+        <table class="w-full border-collapse text-[13px] tabular-nums to-480:text-[12px]" aria-labelledby="fees-title">
+          <thead>
+            <tr>
+              <th scope="col" :class="th">
+                W/TH
+              </th>
+              <th scope="col" :class="th">
+                {{ messages.fees.electricity }}
+              </th>
+              <th scope="col" :class="th">
+                {{ messages.fees.total }}
+              </th>
+              <th scope="col" :class="th">
+                {{ messages.fees.net }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in rows" :key="row.efficiency">
+              <th scope="row" :class="td" class="font-medium text-label">
+                {{ row.efficiency }}
+              </th>
+              <td :class="td" class="text-muted">
+                {{ usd(row.electricityUsd, 4) }}
+              </td>
+              <td :class="td" class="text-muted">
+                {{ usd(row.feesUsd, 4) }}
+              </td>
+              <td :class="td">
+                {{ row.netPayoutUsd > 0 && row.netPayoutUsd < 0.0001 ? `<${usd(0.0001, 4)}` : usd(row.netPayoutUsd, 4) }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="mt-6" :class="panel" aria-labelledby="trend-title">

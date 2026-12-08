@@ -2,10 +2,11 @@
 import { buildFaq, faqJsonLd } from '~/data/faq'
 import { marketSnapshot } from '~/data/gomining'
 import { SITE_NAME, SITE_URL } from '~/data/site'
-import { HOME_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
+import { GUIDE_PATHS, HOME_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import { isRecord } from '~/utils/isRecord'
 
 const { copy, formats, locale, languageTag } = useSiteLocale()
+const guideLocale = computed(() => locale.value === 'es' ? 'es' : 'en')
 
 const { market, status: marketStatus, pending: marketPending, refresh: refreshMarket } = useMarketData()
 const btcPrice = ref<number | ''>(Math.round(marketSnapshot.btcPriceUsd))
@@ -163,7 +164,7 @@ onBeforeUnmount(() => priceRequest?.abort())
         <p class="mt-[11px] max-w-[760px] text-[16px] leading-[1.6] text-muted">
           {{ copy.home.intro }} <a href="/upgrade-calculator" hreflang="en" class="focus-ring rounded-sm text-purple underline underline-offset-2">{{ copy.home.upgradeLink }}</a> {{ copy.home.upgradeLead }}
         </p>
-        <a href="/is-gomining-worth-it" hreflang="en" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">{{ copy.home.worthLink }}</a>
+        <a :href="GUIDE_PATHS[guideLocale]" :hreflang="guideLocale" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">{{ copy.home.worthLink }}</a>
       </div>
       <div class="grid h-[67px] w-[67px] place-items-center rounded-[20px] border border-[#9b76f030] bg-[linear-gradient(140deg,#9b76f016,#9b76f002)] to-800:hidden">
         <GoMiningMark class="h-[38px] w-[38px]" role="img" aria-label="GoMining" />

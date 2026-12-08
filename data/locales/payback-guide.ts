@@ -69,6 +69,39 @@ const germanFaq: FaqItem[] = [
   }
 ]
 
+const spanishFaq: FaqItem[] = [
+  {
+    id: 'legit',
+    question: '¿Qué compras al adquirir un minero digital de GoMining?',
+    answer: [{
+      paragraph: [
+        'Según las condiciones de GoMining, BMINE (BVI) Limited emite los mineros digitales. Cada minero da derecho a una capacidad determinada de minado de Bitcoin. Los pagos que mostramos proceden de GoMining y permiten comprobar cuánto habría quedado tras descontar las tarifas de cada ejemplo. ',
+        { text: 'Condiciones de GoMining, apartados 2 y 37', href: GOMINING_TERMS }
+      ]
+    }]
+  },
+  {
+    id: 'withdraw-btc',
+    question: '¿Puedo retirar mis recompensas de GoMining?',
+    answer: [{
+      paragraph: [
+        'Para retirar BTC a un monedero externo, GoMining exige verificar tu identidad y tener al menos un minero creado directamente en la plataforma. El retiro se confirma con la autenticación de dos factores. La comisión es variable y aparece en pantalla antes de confirmar. ',
+        { text: 'Requisitos de GoMining para retirar BTC', href: GOMINING_DOCS.rewards }
+      ]
+    }]
+  },
+  {
+    id: 'reward-change',
+    question: '¿Por qué pueden bajar las recompensas de minado?',
+    answer: [{
+      paragraph: [
+        'Si aumenta la dificultad de minado de Bitcoin, el pool puede pagar menos satoshis por TH. Si baja el precio de Bitcoin, esos mismos satoshis valen menos en dólares y queda menos tras descontar las tarifas, que se calculan en USD. ',
+        { text: 'Documentación de GoMining sobre recompensas y tarifas', href: GOMINING_DOCS.about }
+      ]
+    }]
+  }
+]
+
 const en = {
   title: 'Is GoMining worth it? Payback, fees and reward history',
   description: 'Compare GoMining miners by efficiency and budget using the latest reported payout, fees and prices. See how rewards have changed and what it takes to break even.',
@@ -219,4 +252,79 @@ const de: typeof en = {
   faq: germanFaq
 }
 
-export const paybackGuide = { en, de }
+const es: typeof en = {
+  title: '¿Es rentable GoMining? Plazos de recuperación, tarifas y recompensas',
+  description: 'Compara los mineros de GoMining por presupuesto y eficiencia. Consulta los últimos pagos, las tarifas y el historial para estimar cuándo recuperarías tu inversión.',
+  headingBefore: '¿Es rentable ',
+  headingAfter: '?',
+  intro: 'Recuperas lo que pagaste por un minero digital cuando las recompensas de Bitcoin, una vez descontadas las tarifas, cubren el precio de compra. Compara el último pago publicado por GoMining con el coste de comprar y mantener un minero. Todos los importes se expresan en dólares estadounidenses (USD).',
+  market: {
+    title: 'Últimos datos de mercado',
+    payoutDate: 'Pago del',
+    updated: 'Datos actualizados el',
+    saved: 'Los datos en tiempo real no están disponibles. Las estimaciones usan los datos guardados con la fecha indicada arriba.',
+    unavailable: 'Los datos de GoMining no están disponibles. Las estimaciones de plazos y tarifas aparecerán cuando se puedan consultar de nuevo.',
+    gross: 'Recompensa bruta del pool por TH y día',
+    btcRate: (reward, price) => `${reward} al precio de ${price} por BTC que usa GoMining`,
+    electricity: 'Precio de la electricidad',
+    service: 'Tarifa de servicio',
+    serviceUnit: '/ TH / día',
+    none: 'Con estas tarifas y sin descuentos, el mantenimiento consume toda la recompensa en BTC en todos los niveles de eficiencia de la tabla.',
+    positive: (positive, total) => `Con estas tarifas, ${positive} de los ${total} niveles de eficiencia generan un pago en BTC después de restar el coste íntegro del mantenimiento.`,
+    source: 'Datos de GoMining usados en la estimación'
+  },
+  payback: {
+    title: 'Plazo de recuperación según el presupuesto y la eficiencia',
+    intro: 'Cada ejemplo usa la mayor potencia de minado en TH enteros que permite el presupuesto para ese nivel de eficiencia. El cálculo parte de los precios del mercado primario de GoMining. Si una combinación no figura en el catálogo, se estima su precio a partir de los tramos de precios y los factores de valoración de GoMining.',
+    sources: 'Precios, datos y fórmulas',
+    efficiency: 'Eficiencia',
+    noPayback: 'Sin recuperación',
+    days: days => `${days} días`,
+    belowOne: 'Menos de 1 TH',
+    formula: 'Para estimar el plazo, se divide el precio del minero por la recompensa diaria tras restar el mantenimiento sin descuentos. La calculadora de NFT usa la misma fórmula con la misma recompensa, el mismo precio de BTC y el mismo descuento. El cálculo usa el importe gastado en el minero y supone que los valores diarios se mantienen constantes. Las cifras de la tabla están redondeadas.'
+  },
+  fees: {
+    title: 'Cuánto cuestan la electricidad y el servicio',
+    intro: 'En el modo de minado, cada TH genera la recompensa del pool indicada arriba. Para calcular el coste diario de electricidad por TH, multiplica la tarifa por kWh por el consumo en W/TH y por 24 horas, y divide el resultado entre 1000. A eso se suma la tarifa de servicio por TH. La tabla muestra los importes diarios en USD para 1 TH sin descuentos. Si las tarifas igualan o superan la recompensa, el pago neto del ejemplo es cero.',
+    formulas: 'Fórmulas de GoMining para calcular las tarifas',
+    payoutFaq: 'Preguntas frecuentes de GoMining sobre los pagos',
+    electricity: 'Electricidad',
+    total: 'Tarifas totales',
+    net: 'Pago neto'
+  },
+  trend: {
+    title: 'Cómo ha cambiado la recompensa por TH',
+    intro: 'La tabla compara la recompensa bruta del pool antes de descontar las tarifas. Los importes en USD usan el precio de BTC que aplicó GoMining en cada fecha de pago.',
+    payoutDate: 'Fecha de pago (UTC)',
+    change: 'Variación',
+    archived: 'El último dato del historial corresponde al',
+    later: 'El valor más reciente corresponde a la actualización de mercado indicada arriba.',
+    missing: 'Fechas de pago sin datos (UTC)',
+    within: 'En el historial',
+    after: 'Después del último dato del historial',
+    through: ' al ',
+    unavailable: 'Para calcular la variación hacen falta datos de dos fechas de pago distintas. Ahora mismo hay muy pocos datos para hacer la comparación.',
+    rewards: 'Historial diario de recompensas de GoMining',
+    source: 'Datos de pagos registrados'
+  },
+  risk: {
+    title: '¿Qué tiene que pasar para recuperar la inversión?',
+    exceeds: 'La recompensa tiene que superar las tarifas.',
+    threshold: (efficiency, fees) => `Para un minero de ${efficiency} W/TH, con las tarifas indicadas y sin descuentos, la recompensa bruta debe superar ${fees} por TH y día.`,
+    discounts: 'Una caída del precio de BTC o de la recompensa del pool reduce el margen. Los descuentos reducen el coste de mantenimiento mientras estén vigentes.',
+    discountDocs: 'Tarifas de mantenimiento y descuentos de GoMining',
+    lasts: 'El margen tiene que mantenerse en el tiempo.',
+    costs: 'Cuanto más largo sea el plazo, más pueden variar la dificultad de minado, el precio de BTC y las tarifas. Los ejemplos incluyen el precio del minero y el mantenimiento diario. Las mejoras, la reinversión, los impuestos y las comisiones por pagar o retirar fondos se calculan aparte.',
+    resale: 'La reventa depende de que encuentres comprador.',
+    resaleDetails: 'Los plazos de esta guía se calculan solo con las recompensas de minado. Las condiciones de GoMining indican qué mineros puedes poner a la venta, y el precio final depende de lo que alguien esté dispuesto a pagar.',
+    terms: 'Condiciones de GoMining, apartado 8.7'
+  },
+  check: {
+    title: 'Calcula tu propio caso',
+    intro: 'En la calculadora de inversión, indica tu presupuesto y el descuento de mantenimiento. Si ya tienes un minero, abre la calculadora de NFT e introduce su potencia en TH, su consumo en W/TH y tu descuento. Puedes cambiar el precio de Bitcoin y la recompensa diaria por TH en la parte superior de la página. Esos valores se aplican a ambas calculadoras.',
+    calculator: 'Abrir la calculadora de GoMining'
+  },
+  faq: spanishFaq
+}
+
+export const paybackGuide = { en, de, es }
