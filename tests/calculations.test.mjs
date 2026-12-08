@@ -136,9 +136,12 @@ test('a worse efficiency costs less up front at every size', () => {
 test('efficiency upgrade costs match GoMinings own quotes for a 128 TH miner at 20 W/TH', () => {
   // Measured in the GoMining app on 2026-09-09, upgrade dialog on miner #3876.
   const quoted = { 19: 140.8, 18: 281.6, 17: 422.4, 16: 563.2, 15: 704, 14: 1045.376, 13: 1386.752, 12: 1728.128 }
-  for (const [target, total] of Object.entries(quoted)) {
-    assert.ok(Math.abs(efficiencyUpgradeCost(20, Number(target), 128) - total) < 0.01,
-      `20 -> ${target} W/TH should cost ${total}, got ${efficiencyUpgradeCost(20, Number(target), 128)}`)
+  // Both calculators use these rows. The standalone example uses a 10% maintenance discount.
+  for (const discount of [0, 10]) {
+    for (const { efficiency, cost } of upgradeOptions(20, 128, discount)) {
+      assert.equal(cost, efficiencyUpgradeCost(20, efficiency, 128))
+      assert.equal(cost, round(quoted[efficiency]), `20 -> ${efficiency} W/TH at ${discount}% discount`)
+    }
   }
   assert.equal(efficiencyUpgradeCost(20, 20, 128), 0)
 })
@@ -151,7 +154,8 @@ test('upgrade options list every better level with a payback', () => {
   for (const option of options) {
     assert.ok(option.cost > 0)
     assert.ok(option.savingPerDay > 0, 'a better efficiency must save electricity')
-    assert.ok(option.paybackDays > 0)
+    assert.equal(option.paybackDays, Math.ceil(option.cost / option.savingPerDay))
+    assert.equal(option.minerValue, minerPrice(128, option.efficiency))
   }
   // Cost and saving both grow as the target improves.
   for (let i = 1; i < options.length; i++) {
@@ -160,6 +164,20 @@ test('upgrade options list every better level with a payback', () => {
   }
   // A miner already at the best level has nothing to upgrade to.
   assert.equal(upgradeOptions(12, 128, 0).length, 0)
+})
+
+test('upgrade savings follow the electricity discount', () => {
+  for (const discount of [10, 100]) {
+    const before = nftProfitCalculator(20, 128, discount, REWARD, BTC_PRICE)
+    for (const option of upgradeOptions(20, 128, discount)) {
+      const after = nftProfitCalculator(option.efficiency, 128, discount, REWARD, BTC_PRICE)
+      assert.equal(option.savingPerDay, round(before.powerCostC1 - after.powerCostC1))
+      if (discount === 100) {
+        assert.equal(option.savingPerDay, 0)
+        assert.equal(option.paybackDays, null)
+      }
+    }
+  }
 })
 
 test('daily fees follow the live electricity and service rates', () => {
@@ -298,6 +316,7 @@ test('the sitemap lists every page once, dated by the build or by the latest pay
   }
   assert.equal(xml.match(/<url>/g).length, SITE_PAGES.length)
   assert.ok(xml.includes('<loc>https://gmt.guru/</loc>\n    <lastmod>2026-12-01</lastmod>'))
+  assert.ok(xml.includes('<loc>https://gmt.guru/upgrade-calculator</loc>\n    <lastmod>2026-12-01</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/rewards</loc>\n    <lastmod>2026-12-07</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/maintenance-fee-calculator</loc>\n    <lastmod>2026-12-07</lastmod>'))
   const payoutPage = SITE_PAGES.find(page => page.changesWith === 'payout')

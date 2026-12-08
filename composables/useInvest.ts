@@ -11,6 +11,8 @@ export interface UpgradeOption {
   savingPerDay: number
   // Days for the saving to repay the upgrade, or null when it never does.
   paybackDays: number | null
+  // GoMining-based value of this miner at the target efficiency, USD.
+  minerValue: number
 }
 
 export interface MiningEstimate {
@@ -52,6 +54,19 @@ export const useInvest = (getMarket: () => MarketData) => {
 
   function maxPower () {
     return Math.max(...ladders().map(ladder => ladder.presets[ladder.presets.length - 1].power))
+  }
+
+  function readMinerInputs (efficiency: number | '', power: number | '', discount: number | '') {
+    if (efficiency === '' || !Number.isInteger(efficiency) || efficiency < minEfficiency() || efficiency > maxEfficiency()) {
+      return null
+    }
+    if (power === '' || !Number.isInteger(power) || power < 1 || power > maxPower()) {
+      return null
+    }
+    if (discount === '' || !Number.isFinite(discount) || discount < 0 || discount > 100) {
+      return null
+    }
+    return { efficiency, power, discount }
   }
 
   // Price of `power` TH on one published ladder, interpolated between the sizes GoMining lists so that every
@@ -144,7 +159,8 @@ export const useInvest = (getMarket: () => MarketData) => {
         efficiency: target,
         cost,
         savingPerDay,
-        paybackDays: savingPerDay > 0 && cost > 0 ? Math.ceil(cost / savingPerDay) : null
+        paybackDays: savingPerDay > 0 && cost > 0 ? Math.ceil(cost / savingPerDay) : null,
+        minerValue: minerPrice(power, target)
       })
     }
     return options
@@ -230,5 +246,5 @@ export const useInvest = (getMarket: () => MarketData) => {
     }
   }
 
-  return { nftProfitCalculator, bestOption, cheapestTerahash, minerPrice, priceAt, energyBonus, efficiencyUpgradeCost, upgradeOptions, publishedEfficiencies, minEfficiency, maxEfficiency, maxPower }
+  return { nftProfitCalculator, bestOption, cheapestTerahash, minerPrice, priceAt, energyBonus, efficiencyUpgradeCost, upgradeOptions, readMinerInputs, publishedEfficiencies, minEfficiency, maxEfficiency, maxPower }
 }

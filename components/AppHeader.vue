@@ -14,7 +14,7 @@ const route = useRoute()
         <span class="whitespace-nowrap font-display text-[17px] font-bold tracking-[-.3px] to-480:text-[15px]">GMT <span class="font-medium text-muted">Calculator</span></span>
       </a>
       <!-- Beside the logo on wide screens; on tablets and phones a row of its own under the logo and the GoMining badge. -->
-      <nav class="mr-auto flex gap-7 self-stretch pl-6 to-800:order-last to-800:mr-0 to-800:w-full to-800:gap-6 to-800:border-t to-800:border-border to-800:pl-0 to-480:gap-4" aria-label="Pages">
+      <nav class="mr-auto flex gap-7 self-stretch pl-6 to-800:order-last to-800:mr-0 to-800:w-full to-800:flex-wrap to-800:gap-x-6 to-800:gap-y-0 to-800:border-t to-800:border-border to-800:pl-0 to-480:gap-x-4" aria-label="Pages">
         <a
           v-for="page in SITE_PAGES"
           :key="page.path"
