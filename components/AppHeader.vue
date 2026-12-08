@@ -14,12 +14,12 @@ const route = useRoute()
         <span class="whitespace-nowrap font-display text-[17px] font-bold tracking-[-.3px] to-480:text-[15px]">GMT <span class="font-medium text-muted">Calculator</span></span>
       </a>
       <!-- Beside the logo on wide screens; on tablets and phones a row of its own under the logo and the GoMining badge. -->
-      <nav class="mr-auto flex gap-7 self-stretch pl-6 to-800:order-last to-800:mr-0 to-800:w-full to-800:gap-6 to-800:border-t to-800:border-border to-800:pl-0" aria-label="Pages">
+      <nav class="mr-auto flex gap-7 self-stretch pl-6 to-800:order-last to-800:mr-0 to-800:w-full to-800:flex-wrap to-800:gap-x-6 to-800:gap-y-0 to-800:border-t to-800:border-border to-800:pl-0 to-480:gap-x-4" aria-label="Pages">
         <a
           v-for="page in SITE_PAGES"
           :key="page.path"
           :href="page.path"
-          class="transition-control focus-ring relative flex items-center whitespace-nowrap text-[14px] no-underline hover:text-text to-800:py-3"
+          class="transition-control focus-ring relative flex items-center whitespace-nowrap text-[14px] no-underline hover:text-text to-800:py-3 to-480:text-[13px]"
           :class="route.path === page.path ? 'text-text after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-purple' : 'text-muted'"
           :aria-current="route.path === page.path ? 'page' : undefined"
         >

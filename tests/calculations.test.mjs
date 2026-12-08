@@ -318,6 +318,7 @@ test('the sitemap lists every page once, dated by the build or by the latest pay
   assert.ok(xml.includes('<loc>https://gmt.guru/</loc>\n    <lastmod>2026-12-01</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/upgrade-calculator</loc>\n    <lastmod>2026-12-01</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/rewards</loc>\n    <lastmod>2026-12-07</lastmod>'))
+  assert.ok(xml.includes('<loc>https://gmt.guru/maintenance-fee-calculator</loc>\n    <lastmod>2026-12-07</lastmod>'))
   const payoutPage = SITE_PAGES.find(page => page.changesWith === 'payout')
   // A deploy newer than the payout dates the page by the deploy, and without a payout the build stands.
   assert.equal(lastModified(payoutPage, '2026-12-08T01:00:00.000Z', '2026-12-07'), '2026-12-08')

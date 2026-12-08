@@ -7,6 +7,9 @@
 // Facts about GoMining come from its own documentation, linked from the answers. Figures come from `market`,
 // so they always carry the date of the payout they describe and change whenever the page's data does.
 import type { MarketData } from './gomining'
+import { TOKEN_DISCOUNT_MAX } from '~/utils/maintenance'
+
+export { TOKEN_DISCOUNT_MAX }
 
 export const GOMINING_DOCS = {
   maintenance: 'https://docs.gomining.com/en/product/miners/maintenance-fees-and-discounts',
@@ -14,9 +17,6 @@ export const GOMINING_DOCS = {
   efficiency: 'https://docs.gomining.com/en/product/miners/energy-efficiency',
   rewards: 'https://docs.gomining.com/en/product/miners/rewards'
 }
-
-// The largest discount GoMining gives for paying maintenance in GOMINING tokens, in percent.
-export const TOKEN_DISCOUNT_MAX = 20
 
 export interface FaqLink { text: string, href: string }
 export type FaqText = Array<string | FaqLink>
@@ -134,8 +134,8 @@ export function buildFaq (market: MarketData): FaqItem[] {
         },
         {
           list: [
-            [`Paying maintenance in GOMINING tokens: 1% for about every 18 days of fees your wallet balance and locked tokens cover, up to ${TOKEN_DISCOUNT_MAX}% at more than 360 days.`],
-            ['VIP level: from 0.3% at Bronze II to 6% at Elite, depending on the TH or veGOMINING votes you hold.'],
+            [`Paying maintenance in GOMINING tokens: 1% for every 18 days of fees your wallet balance and eligible locked tokens cover, up to ${TOKEN_DISCOUNT_MAX}% at 360 days.`],
+            ['VIP level: up to 6% at Elite. Your level can come from mining power, veGOMINING votes or referral activity.'],
             ['The Service button in the Mining farm: 0.3% for each day in a row you press it, up to 3% after 10 days. Missing a day starts it again.'],
             ['Mining mode: an extra discount for everyone in Mining mode, outside the trial period. GoMining does not publish its size.']
           ]
