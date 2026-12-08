@@ -9,10 +9,18 @@ const frenchSources = {
   faq: 'https://gomining.com/fr/faq',
   terms: 'https://gomining.com/fr/terms-eu'
 }
+const italianSources = {
+  about: 'https://docs.gomining.com/it/product/miners/about',
+  maintenance: 'https://docs.gomining.com/it/product/miners/maintenance-fees-and-discounts',
+  rewards: 'https://docs.gomining.com/it/product/miners/rewards',
+  faq: 'https://gomining.com/it/faq',
+  terms: 'https://gomining.com/it/terms-eu'
+}
 
 export const paybackSources = {
   en: { ...GOMINING_DOCS, faq: 'https://gomining.com/faq', terms: GOMINING_TERMS },
-  fr: frenchSources
+  fr: frenchSources,
+  it: italianSources
 }
 
 const englishFaq: FaqItem[] = [
@@ -551,4 +559,110 @@ const fr: typeof en = {
   ]
 }
 
-export const paybackGuide = { en, de, es, pt, fr }
+const it: typeof en = {
+  title: 'Quanto si guadagna con GoMining? Ricompense, costi e tempi di recupero',
+  description: 'Scopri quanto resta delle ricompense GoMining dopo i costi giornalieri. Confronta i tempi di recupero del prezzo di acquisto per budget ed efficienza.',
+  headingBefore: 'Quanto si guadagna con ',
+  headingAfter: '?',
+  intro: 'Il guadagno giornaliero dipende da quanto resta della ricompensa in Bitcoin dopo aver pagato elettricità e servizio. Recuperi il prezzo del miner quando la somma di queste ricompense nette raggiunge quanto hai speso. Qui puoi confrontare l’ultima ricompensa pubblicata da GoMining con i costi di acquisto e manutenzione. Gli importi sono in dollari statunitensi (USD).',
+  market: {
+    title: 'Ultimi dati di mercato disponibili',
+    payoutDate: 'Pagamento del',
+    updated: 'Dati di mercato aggiornati il',
+    saved: 'I dati in tempo reale non sono disponibili. Le stime si basano sui dati salvati alla data indicata qui sopra.',
+    unavailable: 'I dati di mercato di GoMining non sono disponibili. Le stime dei costi e dei tempi di recupero compariranno quando i dati saranno disponibili.',
+    gross: 'Ricompensa lorda del pool per TH al giorno',
+    btcRate: (reward, price) => `${reward} al cambio GoMining di ${price} per BTC`,
+    electricity: 'Prezzo dell’elettricità',
+    service: 'Commissione di servizio',
+    serviceUnit: '/ TH / giorno',
+    none: 'Ai costi indicati, senza sconti, l’intera ricompensa in BTC viene assorbita dalla manutenzione a tutti i livelli di efficienza mostrati.',
+    positive: (positive, total) => `Senza sconti, la ricompensa netta in BTC è positiva in ${positive} dei ${total} livelli di efficienza mostrati.`,
+    source: 'Dati GoMining usati per il calcolo'
+  },
+  payback: {
+    title: 'Tempo di recupero per budget ed efficienza',
+    intro: 'Per ogni livello di efficienza, la tabella mostra il miner con più TH interi che rientra nel budget. I prezzi si basano sul catalogo GoMining. Per le configurazioni non presenti in catalogo, il calcolatore stima il prezzo a partire dalle fasce di prezzo e dai valori per TH di GoMining.',
+    sources: 'Fonti dei prezzi e formule',
+    efficiency: 'Efficienza',
+    noPayback: 'Non stimabile',
+    days: days => days === '1' ? '1 giorno' : `${days} giorni`,
+    belowOne: 'Meno di 1 TH',
+    formula: 'Per stimare quanti giorni servono, dividi il prezzo del miner per la ricompensa netta giornaliera. Se la ricompensa netta è zero, il prezzo di acquisto non si recupera a queste condizioni. Le stime usano i costi di manutenzione senza sconti e assumono che ricompensa lorda, cambio BTC e costi restino costanti. La scheda Miner NFT applica lo stesso calcolo a parità di dati. I valori in tabella sono arrotondati.'
+  },
+  fees: {
+    title: 'Quanto costano elettricità e servizio',
+    intro: 'In modalità Mining, moltiplica la ricompensa lorda per TH per la potenza del tuo miner. Per calcolare il costo giornaliero dell’elettricità per TH, moltiplica il prezzo al kWh per il valore in W/TH e per 24 ore, poi dividi per 1.000. Aggiungi la commissione di servizio per TH. La tabella mostra i valori giornalieri in USD per 1 TH senza sconti. Se i costi raggiungono o superano la ricompensa lorda, il pagamento netto è zero.',
+    formulas: 'Formule GoMining per i costi di manutenzione',
+    payoutFaq: 'FAQ GoMining sulle ricompense',
+    electricity: 'Elettricità',
+    total: 'Costi totali',
+    net: 'Netto'
+  },
+  trend: {
+    title: 'Come è cambiata la ricompensa per TH',
+    intro: 'La tabella confronta le ricompense lorde del pool, prima di sottrarre i costi. Gli importi in USD usano il cambio BTC applicato da GoMining alla data di ciascun pagamento.',
+    payoutDate: 'Data del pagamento (UTC)',
+    change: 'Variazione',
+    archived: 'L’ultimo dato dello storico risale al',
+    later: 'Il valore più recente proviene dai dati di mercato mostrati qui sopra.',
+    missing: 'Date senza dati registrati (UTC)',
+    within: 'Nello storico',
+    after: 'Dopo l’ultimo dato registrato',
+    through: ' al ',
+    unavailable: 'Per misurare la variazione servono dati di almeno due giorni diversi. Al momento i dati disponibili non bastano.',
+    rewards: 'Storico delle ricompense giornaliere GoMining',
+    source: 'Dati dei pagamenti registrati'
+  },
+  risk: {
+    title: 'Da cosa dipende il recupero del prezzo di acquisto?',
+    exceeds: 'La ricompensa deve superare i costi.',
+    threshold: (efficiency, fees) => `A ${efficiency} W/TH e con i costi indicati, la ricompensa lorda deve superare ${fees} per TH al giorno perché resti un guadagno senza sconti.`,
+    discounts: 'Un calo del prezzo del BTC o della ricompensa del pool riduce il margine. Gli sconti riducono i costi di manutenzione finché si applicano.',
+    discountDocs: 'Costi di manutenzione e sconti GoMining',
+    lasts: 'Il guadagno netto deve durare nel tempo.',
+    costs: 'La difficoltà di mining, il prezzo del Bitcoin e i costi possono cambiare prima che il miner si ripaghi. Le stime includono il prezzo del miner e la manutenzione giornaliera. Escludono gli upgrade, il reinvestimento, le imposte e i costi di pagamento o prelievo.',
+    resale: 'Per rivendere il miner serve un acquirente.',
+    resaleDetails: 'Il calcolo del recupero conta solo le ricompense del mining. I termini di GoMining stabiliscono quali miner si possono mettere in vendita. Il prezzo dell’annuncio è quello chiesto dal venditore. La vendita si conclude se un acquirente accetta quel prezzo.',
+    terms: 'Termini GoMining per l’UE, sezione 8.7 (in inglese)'
+  },
+  check: {
+    title: 'Prova il calcolo con i tuoi dati',
+    intro: 'Nella scheda Investimento, inserisci il tuo budget e lo sconto sui costi di manutenzione. Se hai già un miner, usa la scheda Miner NFT e indica la potenza in TH, l’efficienza in W/TH e lo sconto. Modifica il prezzo del Bitcoin e la ricompensa giornaliera nella parte alta del calcolatore per vedere come cambia la stima in entrambe le schede.',
+    calculator: 'Apri il calcolatore GoMining'
+  },
+  faq: [
+    {
+      id: 'legit',
+      question: 'Che cosa acquisti con un miner digitale GoMining?',
+      answer: [{
+        paragraph: [
+          'Secondo i termini di GoMining, BMINE (BVI) Limited emette i miner digitali. Ciascun miner dà diritto a una quota definita della potenza di calcolo usata per il mining di Bitcoin. ',
+          { text: 'Termini GoMining per l’UE, sezione 2 (in inglese)', href: italianSources.terms, hreflang: 'en' }
+        ]
+      }]
+    },
+    {
+      id: 'withdraw-btc',
+      question: 'Puoi prelevare le ricompense di GoMining?',
+      answer: [{
+        paragraph: [
+          'Per prelevare BTC verso un portafoglio esterno devi verificare la tua identità e avere almeno un miner creato direttamente su GoMining. Il prelievo richiede l’autenticazione a due fattori. La commissione varia e viene mostrata prima della conferma. ',
+          { text: 'Istruzioni GoMining per il prelievo di BTC', href: italianSources.rewards, hreflang: 'it' }
+        ]
+      }]
+    },
+    {
+      id: 'reward-change',
+      question: 'Perché le ricompense del mining possono diminuire?',
+      answer: [{
+        paragraph: [
+          'Quando aumenta la difficoltà di mining della rete Bitcoin, il pool può distribuire meno satoshi per TH. Quando scende il prezzo del Bitcoin, gli stessi satoshi valgono meno in dollari. Per coprire i costi di manutenzione, calcolati in USD, serve quindi una quota maggiore della ricompensa in BTC. ',
+          { text: 'Documentazione GoMining su ricompense e costi', href: italianSources.about, hreflang: 'it' }
+        ]
+      }]
+    }
+  ]
+}
+
+export const paybackGuide = { en, de, es, pt, fr, it }
