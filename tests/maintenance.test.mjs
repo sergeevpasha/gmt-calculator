@@ -19,7 +19,6 @@ const defaults = {
 
 const estimate = (overrides = {}, rates = marketSnapshot) =>
   estimateMaintenance(rates, { ...defaults, ...overrides })
-const roundedUsd = value => Number(value.toFixed(2))
 
 test('maintenance electricity and service match the existing calculators at the same rates', () => {
   const markets = [marketSnapshot, {
@@ -37,8 +36,8 @@ test('maintenance electricity and service match the existing calculators at the 
         const nft = nftProfitCalculator(efficiency, 128, discount, market.rewardSatPerThDay, market.btcPriceUsd)
         const investment = bestOption(100, market.btcPriceUsd, market.rewardSatPerThDay, discount, efficiency)
         for (const result of [nft, investment]) {
-          assert.equal(roundedUsd(fees.netElectricity * result.power), result.powerCostC1)
-          assert.equal(roundedUsd(fees.netService * result.power), result.serviceCostC2)
+          assert.equal(result.powerCostC1, fees.netElectricity * result.power)
+          assert.equal(result.serviceCostC2, fees.netService * result.power)
         }
       }
     }

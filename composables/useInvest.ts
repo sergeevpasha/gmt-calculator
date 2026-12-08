@@ -1,6 +1,8 @@
-import { EFFICIENCY_RANGE } from '~/data/gomining'
+import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import type { EfficiencyLadder, MarketData, MinerPreset } from '~/data/gomining'
 import { electricityUsdPerThDay, minerFeeUsd } from '~/utils/minerFees'
+
+export const INVESTMENT_BUDGETS = [500, 1000, 5000, 10000] as const
 
 export interface UpgradeOption {
   // Target W/TH level.
@@ -18,7 +20,7 @@ export interface UpgradeOption {
 export interface MiningEstimate {
   // Satoshi per day.
   reward: number
-  // USD per day after electricity and service fees.
+  // USD per day after electricity and service fees, before display rounding.
   profit: number
   // Electricity, USD per day.
   powerCostC1: number
@@ -30,6 +32,40 @@ export interface MiningEstimate {
   rateOfInvestment: number
   power: number
   efficiency: number
+}
+
+export function estimatePaybackDays (price: number, dailyProfit: number) {
+  return price > 0 && dailyProfit > 0 ? Math.ceil(price / dailyProfit) : null
+}
+
+const DECIMAL_BASE = BigInt(10)
+
+function decimalProduct (exponent: number, ...factors: number[]) {
+  // Represent the product as an integer times 10 to the given exponent.
+  let coefficient = BigInt(1)
+  for (const factor of factors) {
+    const [mantissa, power = '0'] = String(factor).split('e')
+    const [integer, fraction = ''] = mantissa.split('.')
+    coefficient *= BigInt(integer + fraction)
+    exponent += Number(power) - fraction.length
+  }
+  return { coefficient, exponent }
+}
+
+function exactMargin (reward: number, btcPrice: number, kwhPrice: number, efficiency: number, service: number, discount: number) {
+  const gross = decimalProduct(-8, reward, btcPrice)
+  const electricity = decimalProduct(-3, kwhPrice, 24, efficiency)
+  const serviceFee = decimalProduct(0, service)
+  const discountRate = decimalProduct(-2, discount)
+  const discountExponent = Math.min(0, discountRate.exponent)
+  const remaining = DECIMAL_BASE ** BigInt(-discountExponent) -
+    discountRate.coefficient * DECIMAL_BASE ** BigInt(discountRate.exponent - discountExponent)
+  // Align gross revenue and discounted fees before subtracting their integer coefficients.
+  const exponent = Math.min(gross.exponent, electricity.exponent + discountExponent, serviceFee.exponent + discountExponent)
+  const scale = (value: ReturnType<typeof decimalProduct>, shift = 0) =>
+    value.coefficient * DECIMAL_BASE ** BigInt(value.exponent + shift - exponent)
+  const net = scale(gross) - (scale(electricity, discountExponent) + scale(serviceFee, discountExponent)) * remaining
+  return Number(`${net}e${exponent}`)
 }
 
 export const useInvest = (getMarket: () => MarketData) => {
@@ -152,9 +188,10 @@ export const useInvest = (getMarket: () => MarketData) => {
   // Every efficiency upgrade open to this miner, what GoMining charges, and what it saves each day.
   function upgradeOptions (efficiency: number, power: number, userDiscount: number) {
     const options: UpgradeOption[] = []
+    const currentCost = round(powerCost(efficiency, power, userDiscount))
     for (let target = efficiency - 1; target >= minEfficiency(); target--) {
       const cost = efficiencyUpgradeCost(efficiency, target, power)
-      const savingPerDay = round(powerCost(efficiency, power, userDiscount) - powerCost(target, power, userDiscount))
+      const savingPerDay = round(currentCost - round(powerCost(target, power, userDiscount)))
       options.push({
         efficiency: target,
         cost,
@@ -168,16 +205,7 @@ export const useInvest = (getMarket: () => MarketData) => {
 
   function powerCost (energyEfficiency: number, power: number, userDiscount: number) {
     const perTerahash = electricityUsdPerThDay(getMarket().kwhPriceUsd, energyEfficiency)
-    return round(minerFeeUsd(perTerahash, power, userDiscount))
-  }
-
-  function serviceCost (userDiscount: number, power: number) {
-    return round(minerFeeUsd(getMarket().serviceUsdPerThDay, power, userDiscount))
-  }
-
-  function profit (satoshiReward: number, btcPrice: number, powerCost: number, serviceCost: number) {
-    const usdReward = round(satoshiReward / 100000000 * btcPrice)
-    return round(usdReward - powerCost - serviceCost)
+    return minerFeeUsd(perTerahash, power, userDiscount)
   }
 
   function rateOfInvestment (moneyToSpend: number, potentialProfit: number) {
@@ -186,15 +214,28 @@ export const useInvest = (getMarket: () => MarketData) => {
 
   function estimate (efficiency: number, power: number, userDiscount: number, satoshiReward: number, btcPrice: number, investment?: number): MiningEstimate {
     const price = minerPrice(power, efficiency)
-    const potentialProfit = profit(satoshiReward * power, btcPrice, powerCost(efficiency, power, userDiscount), serviceCost(userDiscount, power))
+    const { kwhPriceUsd, serviceUsdPerThDay } = getMarket()
+    const rewardUsd = satoshiReward / 100000000 * btcPrice
+    const electricityPerTh = electricityUsdPerThDay(kwhPriceUsd, efficiency)
+    const electricityUsd = minerFeeUsd(electricityPerTh, 1, userDiscount)
+    const serviceUsd = minerFeeUsd(serviceUsdPerThDay, 1, userDiscount)
+    const feesUsd = electricityUsd + serviceUsd
+    let margin = rewardUsd - feesUsd
+    // Near break-even, resolve the sign using the original decimal inputs. The error budget
+    // includes fees before discount because subtracting the discount can magnify relative error.
+    const roundingScale = Math.max(Math.abs(rewardUsd), electricityPerTh + serviceUsdPerThDay)
+    if (Number.isFinite(roundingScale) && Math.abs(margin) <= 8 * Number.EPSILON * roundingScale) {
+      margin = exactMargin(satoshiReward, btcPrice, kwhPriceUsd, efficiency, serviceUsdPerThDay, userDiscount)
+    }
+    const profit = margin * power
 
     return {
       reward: satoshiReward * power,
-      profit: potentialProfit,
-      powerCostC1: powerCost(efficiency, power, userDiscount),
-      serviceCostC2: serviceCost(userDiscount, power),
+      profit,
+      powerCostC1: electricityUsd * power,
+      serviceCostC2: serviceUsd * power,
       price,
-      rateOfInvestment: rateOfInvestment(investment ?? price, potentialProfit),
+      rateOfInvestment: rateOfInvestment(investment ?? price, profit),
       power,
       efficiency
     }
