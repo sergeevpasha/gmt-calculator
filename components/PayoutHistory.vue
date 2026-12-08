@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { HistoryPoint } from '~/data/gomining'
 
+const { copy, formats } = useSiteLocale()
+
 // `points` comes from a page that already rendered the series on the server; without it the section loads
 // the series itself. `moreLink` points to the page with the full history, from where this is a summary.
 const props = defineProps<{ points?: HistoryPoint[], moreLink?: string }>()
@@ -20,9 +22,9 @@ onMounted(async () => {
   }
 })
 
-const money = (value: number, digits = 4) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
-const number = (value: number, digits = 2) => new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }).format(value)
-const day = (value: string) => new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const money = (value: number, digits = 4) => formats.value.money(value, digits)
+const number = (value: number) => formats.value.number(value)
+const day = (value: string) => formats.value.date(value)
 
 const latest = computed(() => points.value[points.value.length - 1])
 const lowest = computed(() => points.value.reduce((low, point) => point.rewardUsdPerThDay < low.rewardUsdPerThDay ? point : low, points.value[0]))
@@ -63,47 +65,47 @@ const tdRest = 'border-b border-[#22252f] px-0 py-[5px] text-right text-muted'
       <span class="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[11px] bg-[#202030] text-[#ada1cc]"><AppIcon name="clock" class="h-5 w-5" /></span>
       <div class="min-w-0 flex-1">
         <h2 id="history-title" class="text-[14px] font-[550]">
-          Payout history
+          {{ copy.history.title }}
         </h2>
         <p class="mt-1 text-[12px] text-dim">
-          GoMining's daily pool payout per TH, recorded once a day after it publishes.
+          {{ copy.history.intro }}
           <a v-if="moreLink" :href="moreLink" class="transition-control focus-ring text-purple underline decoration-[#a68aff66] underline-offset-[3px] hover:text-text">
-            Changes over time and what one TH nets
+            {{ copy.history.more }}
           </a>
         </p>
       </div>
-      <span v-if="points.length" class="flex shrink-0 items-center gap-1.5 text-[12px] text-green to-800:w-full"><span class="inline-block h-[5px] w-[5px] shrink-0 rounded-[50%] bg-green" />{{ points.length }} {{ points.length === 1 ? 'day' : 'days' }} since {{ day(points[0].date) }}</span>
+      <span v-if="points.length" class="flex shrink-0 items-center gap-1.5 text-[12px] text-green to-800:w-full"><span class="inline-block h-[5px] w-[5px] shrink-0 rounded-[50%] bg-green" />{{ copy.history.since(points.length, day(points[0].date)) }}</span>
     </div>
 
     <p v-if="status === 'loading'" class="mt-[18px] text-[12px] leading-[1.6] text-dim">
-      Loading the recorded payouts…
+      {{ copy.history.loading }}
     </p>
     <p v-else-if="status === 'error'" class="mt-[18px] text-[12px] leading-[1.6] text-dim">
-      The payout history is unavailable right now. The calculators above are unaffected.
+      {{ copy.history.error }}
     </p>
     <p v-else-if="!points.length" class="mt-[18px] text-[12px] leading-[1.6] text-dim">
-      Nothing recorded yet. The first day is added after GoMining's next payout, between 04:00 and 05:00 UTC.
+      {{ copy.history.empty }}
     </p>
 
     <template v-else>
       <div class="mt-5 grid gap-3 to-800:grid-cols-[minmax(0,1fr)]" :class="points.length === 1 ? 'max-w-[420px] grid-cols-[minmax(0,1fr)]' : 'grid-cols-3'">
         <article class="min-w-0 rounded-xl border border-border bg-[#0f111a80] px-[17px] py-[15px]">
-          <span class="block text-[12px] text-muted">Latest payout</span>
-          <strong :class="tileValue">{{ money(latest.rewardUsdPerThDay) }} <small class="font-sans text-[12px] font-normal tracking-normal text-dim">/ TH / day</small></strong>
+          <span class="block text-[12px] text-muted">{{ copy.history.latest }}</span>
+          <strong :class="tileValue">{{ money(latest.rewardUsdPerThDay) }} <small class="font-sans text-[12px] font-normal tracking-normal text-dim">{{ copy.history.perDay }}</small></strong>
           <p class="text-[12px] leading-[1.6] text-dim">
-            {{ day(latest.date) }} · {{ number(latest.rewardSatPerThDay) }} sat / TH at {{ money(latest.btcPriceUsd, 0) }} BTC
+            {{ copy.history.dailyDetails(day(latest.date), number(latest.rewardSatPerThDay), money(latest.btcPriceUsd, 0)) }}
           </p>
         </article>
         <template v-if="points.length > 1">
           <article class="min-w-0 rounded-xl border border-border bg-[#0f111a80] px-[17px] py-[15px]">
-            <span class="block text-[12px] text-muted">Lowest recorded</span>
+            <span class="block text-[12px] text-muted">{{ copy.history.lowest }}</span>
             <strong :class="tileValue">{{ money(lowest.rewardUsdPerThDay) }}</strong>
             <p class="text-[12px] leading-[1.6] text-dim">
               {{ day(lowest.date) }}
             </p>
           </article>
           <article class="min-w-0 rounded-xl border border-border bg-[#0f111a80] px-[17px] py-[15px]">
-            <span class="block text-[12px] text-muted">Highest recorded</span>
+            <span class="block text-[12px] text-muted">{{ copy.history.highest }}</span>
             <strong :class="tileValue">{{ money(highest.rewardUsdPerThDay) }}</strong>
             <p class="text-[12px] leading-[1.6] text-dim">
               {{ day(highest.date) }}
@@ -117,7 +119,7 @@ const tdRest = 'border-b border-[#22252f] px-0 py-[5px] text-right text-muted'
           <span v-for="(tick, index) in ticks" :key="index">{{ tick }}</span>
         </div>
         <div class="min-w-0 flex-1">
-          <svg class="block h-[170px] w-full overflow-visible text-green" viewBox="0 0 600 170" preserveAspectRatio="none" role="img" :aria-label="`Daily payout per TH over ${points.length} recorded days, from ${money(points[0].rewardUsdPerThDay)} on ${day(points[0].date)} to ${money(latest.rewardUsdPerThDay)} on ${day(latest.date)}.`">
+          <svg class="block h-[170px] w-full overflow-visible text-green" viewBox="0 0 600 170" preserveAspectRatio="none" role="img" :aria-label="copy.history.chartLabel(points.length, money(points[0].rewardUsdPerThDay), day(points[0].date), money(latest.rewardUsdPerThDay), day(latest.date))">
             <defs><linearGradient id="history-chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity=".18" /><stop offset="100%" stop-color="currentColor" stop-opacity="0" /></linearGradient></defs>
             <path
               v-for="line in [28, 58.75, 89.5, 120.25, 151]"
@@ -144,28 +146,28 @@ const tdRest = 'border-b border-[#22252f] px-0 py-[5px] text-right text-muted'
         </div>
       </div>
       <p v-else class="mt-[18px] text-[12px] leading-[1.6] text-dim">
-        One day recorded so far; the chart appears after the second. GoMining doesn't publish past daily payouts, so the history starts here.
+        {{ copy.history.oneDay }}
       </p>
 
       <details class="group mt-[18px] border-t border-border pt-[15px]">
         <summary class="focus-ring flex cursor-pointer list-none items-center gap-2 text-[12px] text-muted hover:text-text [&::-webkit-details-marker]:hidden">
-          <AppIcon name="chevron" class="h-[15px] w-[15px] [transition:transform_.2s] group-open:rotate-180 motion-reduce:transition-none" />Every recorded day
+          <AppIcon name="chevron" class="h-[15px] w-[15px] [transition:transform_.2s] group-open:rotate-180 motion-reduce:transition-none" />{{ copy.history.allDays }}
         </summary>
         <div class="mt-3.5 max-h-[260px] overflow-auto">
           <table class="w-full min-w-[360px] border-collapse text-[12px] tabular-nums">
             <thead>
               <tr>
                 <th scope="col" :class="thFirst">
-                  Payout date
+                  {{ copy.history.date }}
                 </th>
                 <th scope="col" :class="thRest">
-                  Per TH
+                  {{ copy.history.perTh }}
                 </th>
                 <th scope="col" :class="thRest">
                   sat / TH
                 </th>
                 <th scope="col" :class="thRest">
-                  BTC price
+                  {{ copy.history.btc }}
                 </th>
               </tr>
             </thead>

@@ -1,4 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { LOCALIZED_PATHS } from './data/locales/routes'
 import { SHARE_IMAGE_ALT, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from './data/site'
 
 export default defineNuxtConfig({
@@ -7,6 +8,14 @@ export default defineNuxtConfig({
   // build point somewhere else instead. .cache is already ignored by the dev
   // watcher and by git, so a build there does not disturb a running server.
   buildDir: process.env.NUXT_BUILD_DIR || '.nuxt',
+  hooks: {
+    'pages:extend' (pages) {
+      for (const { en, ...aliases } of LOCALIZED_PATHS) {
+        const page = pages.find(page => page.path === en)
+        if (page) { page.alias = Object.values(aliases) }
+      }
+    }
+  },
   devtools: { enabled: true },
   runtimeConfig: {
     // When this build was made: the sitemap's lastmod for pages that change only with a deploy.
@@ -33,7 +42,7 @@ export default defineNuxtConfig({
         { name: 'description', content: SITE_DESCRIPTION },
         { name: 'theme-color', content: '#0c0e15' },
         // What a link to the site looks like when it is shared. og:url and the canonical link differ
-        // per page, so app.vue adds those two; everything here is the same on every page.
+        // per page, so app.vue adds those two and applies the locale. These are the site-wide defaults.
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: SITE_NAME },
         { property: 'og:locale', content: 'en_US' },

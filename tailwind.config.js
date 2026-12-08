@@ -15,6 +15,7 @@ export default {
     // Desktop-first, matching the breakpoints the design was built on. Declared from widest to narrowest
     // so a narrower breakpoint overrides a wider one; from-1600 is the only min-width query.
     screens: {
+      'to-1340': { raw: '(max-width: 1340px)' },
       'to-1100': { raw: '(max-width: 1100px)' },
       'to-1000': { raw: '(max-width: 1000px)' },
       'to-800': { raw: '(max-width: 800px)' },

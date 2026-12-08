@@ -1,5 +1,5 @@
 import { CDN_CACHE_CONTROL } from '~/data/cache'
-import { SITE_PAGES } from '~/data/pages'
+import { SITEMAP_PAGES } from '~/data/pages'
 import { SITE_URL } from '~/data/site'
 
 // List every page in data/pages.ts and date market pages by the latest recorded figures.
@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', CDN_CACHE_CONTROL)
   return renderSitemap({
     siteUrl: SITE_URL,
-    pages: SITE_PAGES,
+    pages: SITEMAP_PAGES,
     builtAt: useRuntimeConfig().builtAt,
     latestPayout: points[points.length - 1]?.date,
     latestPrice: market?.fetchedAt.slice(0, 10)

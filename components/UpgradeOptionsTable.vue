@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { UpgradeOption } from '~/composables/useInvest'
 
+const { copy, formats } = useSiteLocale()
+
 defineProps<{ options: UpgradeOption[], showMinerValue?: boolean }>()
 
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 const heading = 'sticky top-0 border-b border-border bg-panel pb-2 pl-2 text-right align-bottom font-normal text-dim first:pl-0 first:text-left'
 const cell = 'whitespace-nowrap border-b border-[#22252f] py-2 pl-2 text-right text-muted'
 </script>
@@ -13,19 +14,19 @@ const cell = 'whitespace-nowrap border-b border-[#22252f] py-2 pl-2 text-right t
     <thead>
       <tr>
         <th scope="col" :class="heading">
-          Target
+          {{ copy.upgradeTable.target }}
         </th>
         <th scope="col" :class="heading">
-          Upgrade cost
+          {{ copy.upgradeTable.cost }}
         </th>
         <th scope="col" :class="heading">
-          Saves / day
+          {{ copy.upgradeTable.saving }}
         </th>
         <th scope="col" :class="heading">
-          Payback
+          {{ copy.upgradeTable.payback }}
         </th>
         <th v-if="showMinerValue" scope="col" :class="heading">
-          Miner value
+          {{ copy.upgradeTable.minerValue }}
         </th>
       </tr>
     </thead>
@@ -35,16 +36,16 @@ const cell = 'whitespace-nowrap border-b border-[#22252f] py-2 pl-2 text-right t
           {{ option.efficiency }} W/TH
         </th>
         <td :class="cell">
-          {{ usd.format(option.cost) }}
+          {{ formats.money(option.cost) }}
         </td>
         <td :class="cell">
-          {{ usd.format(option.savingPerDay) }}
+          {{ formats.money(option.savingPerDay) }}
         </td>
         <td :class="cell">
-          {{ option.paybackDays === null ? '—' : `${option.paybackDays.toLocaleString('en-US')} days` }}
+          {{ option.paybackDays === null ? '—' : `${formats.number(option.paybackDays, 0)} ${copy.results.days}` }}
         </td>
         <td v-if="showMinerValue" :class="cell">
-          {{ usd.format(option.minerValue) }}
+          {{ formats.money(option.minerValue) }}
         </td>
       </tr>
     </tbody>
