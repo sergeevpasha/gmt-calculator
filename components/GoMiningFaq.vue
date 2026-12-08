@@ -21,7 +21,7 @@ const RichText: FunctionalComponent<{ text: FaqText }> = ({ text }) => {
         children.push(part)
       }
     } else {
-      children.push(h('a', { href: part.href, class: linkClass, target: '_blank', rel: 'noopener', hreflang: 'en' }, part.text))
+      children.push(h('a', { href: part.href, class: linkClass, target: '_blank', rel: 'noopener', hreflang: part.hreflang ?? 'en' }, part.text))
     }
   }
   return children

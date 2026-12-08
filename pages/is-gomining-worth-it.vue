@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { INVESTMENT_BUDGETS } from '~/composables/useInvest'
-import { GOMINING_DOCS, faqJsonLd } from '~/data/faq'
-import { GOMINING_TERMS, paybackGuide } from '~/data/locales/payback-guide'
+import { faqJsonLd } from '~/data/faq'
+import { paybackGuide, paybackSources } from '~/data/locales/payback-guide'
 import { GUIDE_PATHS, HOME_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import { SITE_URL } from '~/data/site'
 import { comparePayoutHistory, paybackRows } from '~/utils/worthIt'
 
 const { locale, languageTag, formats } = useSiteLocale()
-const guideLocale = computed(() => locale.value === 'es' || locale.value === 'de' || locale.value === 'pt' ? locale.value : 'en')
+const guideLocale = computed(() => locale.value === 'es' || locale.value === 'de' || locale.value === 'pt' || locale.value === 'fr' ? locale.value : 'en')
 const messages = computed(() => paybackGuide[guideLocale.value])
+const sourceLanguage = computed(() => guideLocale.value === 'fr' ? 'fr' : 'en')
+const sources = computed(() => paybackSources[sourceLanguage.value])
 const calculatorPath = computed(() => HOME_PATHS[guideLocale.value])
 const rewardsPath = computed(() => REWARDS_PATHS[guideLocale.value])
 
@@ -163,7 +165,7 @@ const td = 'border-b border-border px-2.5 py-2.5 text-right first:pl-0 first:tex
         {{ messages.fees.title }}
       </h2>
       <p :class="copy" class="mt-2 max-w-[740px]">
-        {{ messages.fees.intro }} <a :href="GOMINING_DOCS.about" :class="link">{{ messages.fees.formulas }}</a> · <a href="https://gomining.com/faq" :class="link">{{ messages.fees.payoutFaq }}</a>
+        {{ messages.fees.intro }} <a :href="sources.about" :hreflang="sourceLanguage" :class="link">{{ messages.fees.formulas }}</a> · <a :href="sources.faq" :hreflang="sourceLanguage" :class="link">{{ messages.fees.payoutFaq }}</a>
       </p>
       <div class="focus-ring mt-3 overflow-x-auto" role="region" aria-labelledby="fees-title" tabindex="0">
         <table class="w-full border-collapse text-[13px] tabular-nums to-480:text-[12px]" aria-labelledby="fees-title">
@@ -288,13 +290,13 @@ const td = 'border-b border-border px-2.5 py-2.5 text-right first:pl-0 first:tex
           <strong class="font-[650] text-label">{{ messages.risk.exceeds }}</strong>{{ ' ' }}<template v-if="rows[0]">
             {{ messages.risk.threshold(rows[0].efficiency, usd(rows[0].feesUsd, 4)) }}{{ ' ' }}
           </template>
-          {{ messages.risk.discounts }} <a :href="GOMINING_DOCS.maintenance" :class="link">{{ messages.risk.discountDocs }}</a>
+          {{ messages.risk.discounts }} <a :href="sources.maintenance" :hreflang="sourceLanguage" :class="link">{{ messages.risk.discountDocs }}</a>
         </p>
         <p>
           <strong class="font-[650] text-label">{{ messages.risk.lasts }}</strong> {{ messages.risk.costs }}
         </p>
         <p>
-          <strong class="font-[650] text-label">{{ messages.risk.resale }}</strong> {{ messages.risk.resaleDetails }} <a :href="GOMINING_TERMS" :class="link">{{ messages.risk.terms }}</a>
+          <strong class="font-[650] text-label">{{ messages.risk.resale }}</strong> {{ messages.risk.resaleDetails }} <a :href="sources.terms" hreflang="en" :class="link">{{ messages.risk.terms }}</a>
         </p>
       </div>
     </section>
