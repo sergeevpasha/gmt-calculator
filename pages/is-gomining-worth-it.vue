@@ -7,9 +7,9 @@ import { SITE_URL } from '~/data/site'
 import { comparePayoutHistory, paybackRows } from '~/utils/worthIt'
 
 const { locale, languageTag, formats } = useSiteLocale()
-const guideLocale = computed(() => locale.value === 'es' || locale.value === 'de' || locale.value === 'pt' || locale.value === 'fr' ? locale.value : 'en')
+const guideLocale = computed(() => locale.value === 'pl' ? 'en' : locale.value)
 const messages = computed(() => paybackGuide[guideLocale.value])
-const sourceLanguage = computed(() => guideLocale.value === 'fr' ? 'fr' : 'en')
+const sourceLanguage = computed(() => guideLocale.value === 'fr' || guideLocale.value === 'it' ? guideLocale.value : 'en')
 const sources = computed(() => paybackSources[sourceLanguage.value])
 const calculatorPath = computed(() => HOME_PATHS[guideLocale.value])
 const rewardsPath = computed(() => REWARDS_PATHS[guideLocale.value])

@@ -6,7 +6,7 @@ import { GUIDE_PATHS, HOME_PATHS, LOCALES, REWARDS_PATHS } from '~/data/locales/
 import { isRecord } from '~/utils/isRecord'
 
 const { copy, formats, locale, languageTag } = useSiteLocale()
-const guideLocale = computed(() => locale.value === 'es' || locale.value === 'pt' || locale.value === 'fr' ? locale.value : 'en')
+const guideLocale = computed(() => locale.value === 'es' || locale.value === 'pt' || locale.value === 'fr' || locale.value === 'it' ? locale.value : 'en')
 
 const { market, status: marketStatus, pending: marketPending, refresh: refreshMarket } = useMarketData()
 const btcPrice = ref<number | ''>(Math.round(marketSnapshot.btcPriceUsd))

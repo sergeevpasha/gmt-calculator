@@ -108,7 +108,7 @@ const wideOnly = 'to-480:hidden'
       <p class="mt-[11px] max-w-[760px] text-[16px] leading-[1.6] text-muted">
         {{ copy.rewards.intro }}
       </p>
-      <a v-if="locale === 'fr'" :href="GUIDE_PATHS.fr" hreflang="fr" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">{{ copy.home.worthLink }}</a>
+      <a v-if="locale === 'fr' || locale === 'it'" :href="GUIDE_PATHS[locale]" :hreflang="locale" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">{{ copy.home.worthLink }}</a>
     </section>
 
     <p v-if="!latest" :class="panel" class="text-[14px] leading-[1.7] text-muted">
