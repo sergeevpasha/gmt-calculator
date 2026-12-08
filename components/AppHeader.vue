@@ -37,8 +37,8 @@ const hasLongLabels = computed(() => locale.value !== 'en')
           <span v-if="page.language !== locale" class="ml-1 text-[11px] text-dim" :title="copy.navigation.englishLink">(EN)</span>
         </a>
       </nav>
-      <div class="flex shrink-0 items-center gap-4 to-480:gap-2">
-        <nav v-if="otherLanguages.length" :aria-label="copy.navigation.language" class="flex gap-2">
+      <div class="flex max-w-full shrink-0 items-center gap-4 to-480:gap-2">
+        <nav v-if="otherLanguages.length" :aria-label="copy.navigation.language" class="flex flex-wrap gap-2">
           <a
             v-for="language in otherLanguages"
             :key="language.tag"

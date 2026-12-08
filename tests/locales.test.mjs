@@ -7,7 +7,7 @@ const { localeFormats, parseDecimalInput } = loadModule('data/locales/format')
 const { navigationPages, SITEMAP_PAGES } = loadModule('data/pages')
 
 test('each localized route serves either spelling and has one canonical sitemap entry', () => {
-  for (const paths of [{ en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/' }, { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards' }]) {
+  for (const paths of [{ en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/', it: '/it/' }, { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards' }]) {
     for (const [locale, path] of Object.entries(paths)) {
       const page = findLocalizedPage(path)
       assert.equal(page.locale, locale)
@@ -18,7 +18,7 @@ test('each localized route serves either spelling and has one canonical sitemap 
     }
   }
   assert.equal(findLocalizedPage('/upgrade-calculator'), undefined)
-  for (const locale of ['de', 'es', 'pt', 'fr']) {
+  for (const locale of ['de', 'es', 'pt', 'fr', 'it']) {
     assert.equal(findLocalizedPage(`/${locale}/upgrade-calculator`), undefined)
     const nav = navigationPages(locale)
     assert.equal(nav.find(page => page.basePath === '/rewards').path, `/${locale}/rewards`)
@@ -77,4 +77,15 @@ test('French formatting and input support decimal commas and space grouping', ()
   for (const raw of ['12 34,56', '1.234,56', '1,2 34', '10,5,0']) {
     assert.equal(parseDecimalInput(raw, 'fr'), '')
   }
+})
+
+test('Italian formatting uses USD and UTC dates and accepts Italian decimal input', () => {
+  const it = localeFormats('it')
+  assert.match(it.money(12345.67), /^12\.345,67\sUSD$/)
+  assert.equal(it.number(0.04, 4, 4), '0,0400')
+  assert.equal(it.percent(0.125), '12,5%')
+  assert.equal(it.date('2026-09-09T23:30:00Z'), '9 set 2026')
+  assert.equal(parseDecimalInput('1.234,56', 'it'), 1234.56)
+  assert.equal(parseDecimalInput('10,5', 'it'), 10.5)
+  assert.equal(parseDecimalInput('1,234.56', 'it'), '')
 })

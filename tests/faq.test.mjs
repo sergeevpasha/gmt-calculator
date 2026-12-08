@@ -135,3 +135,19 @@ test('the French FAQ shares the payout and presents the same answers in structur
     assert.equal(stripTags(question.acceptedAnswer.text), answerText(items[index].answer))
   })
 })
+
+test('the Italian FAQ localizes shared payout figures in visible and structured answers', () => {
+  const items = buildFaq(marketSnapshot, 'it')
+  assert.deepEqual(Array.from(items, item => item.id), Array.from(buildFaq(marketSnapshot), item => item.id))
+  const text = Object.fromEntries(items.map(item => [item.id, answerText(item.answer)]))
+  assert.equal(items[0].question, 'Quanto si guadagna con GoMining?')
+  assert.match(text.profitable, /9 settembre 2026/)
+  assert.match(text.profitable, /0,0390\sUSD per TH/)
+  assert.match(text['maintenance-fees'], /0,050\sUSD per kWh/)
+  assert.match(answerText(buildFaq({ ...marketSnapshot, rewardUsdPerThDay: 0.02 }, 'it')[0].answer), /una perdita di 0,0033\sUSD/)
+  const data = faqJsonLd(items, 'https://gmt.guru/it/')
+  assert.equal(data['@id'], 'https://gmt.guru/it/#faq')
+  data.mainEntity.forEach((question, index) => {
+    assert.equal(stripTags(question.acceptedAnswer.text), answerText(items[index].answer))
+  })
+})
