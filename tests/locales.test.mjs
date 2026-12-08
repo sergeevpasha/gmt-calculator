@@ -7,10 +7,11 @@ const { localeFormats, parseDecimalInput } = loadModule('data/locales/format')
 const { navigationPages, SITEMAP_PAGES } = loadModule('data/pages')
 
 test('each localized route serves either spelling and has one canonical sitemap entry', () => {
+  const guides = { en: '/is-gomining-worth-it', de: '/de/lohnt-sich-gomining', es: '/es/es-rentable-gomining' }
   for (const paths of [
     { en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/', it: '/it/', pl: '/pl/' },
     { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards', pl: '/pl/rewards' },
-    { en: '/is-gomining-worth-it', de: '/de/lohnt-sich-gomining' }
+    guides
   ]) {
     for (const [locale, path] of Object.entries(paths)) {
       const page = findLocalizedPage(path)
@@ -28,8 +29,8 @@ test('each localized route serves either spelling and has one canonical sitemap 
     const nav = navigationPages(locale)
     assert.equal(nav.find(page => page.basePath === '/rewards').path, `/${locale}/rewards`)
     const guide = nav.find(page => page.basePath === '/is-gomining-worth-it')
-    assert.equal(guide.path, locale === 'de' ? '/de/lohnt-sich-gomining' : '/is-gomining-worth-it')
-    assert.equal(guide.language, locale === 'de' ? 'de' : 'en')
+    assert.equal(guide.path, guides[locale] ?? guides.en)
+    assert.equal(guide.language, Object.hasOwn(guides, locale) ? locale : 'en')
     const upgrades = nav.find(page => page.basePath === '/upgrade-calculator')
     assert.equal(upgrades.path, '/upgrade-calculator')
     assert.equal(upgrades.language, 'en')

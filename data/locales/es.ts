@@ -22,7 +22,7 @@ export default {
     intro: 'Estima el beneficio diario, la rentabilidad y el tiempo que tardarías en recuperar lo que pagaste por un minero de GoMining. La calculadora de inversión busca el minero más rentable para tu presupuesto y la de NFT estima cuánto rinde un minero que ya tienes. Usa la',
     upgradeLink: 'calculadora de mejoras de eficiencia (en inglés)',
     upgradeLead: 'para comparar cuánto cuesta cada mejora y cuándo recuperarías ese gasto.',
-    worthLink: '¿Es rentable GoMining? Compara los plazos y las tarifas (en inglés)',
+    worthLink: '¿Es rentable GoMining? Compara los plazos de recuperación y las tarifas',
     marketAssumptions: 'Datos de mercado',
     editHint: 'Estos valores se aplican a ambas calculadoras',
     electricity: 'Electricidad',
