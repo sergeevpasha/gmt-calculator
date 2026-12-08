@@ -1,5 +1,6 @@
 import { EFFICIENCY_RANGE } from '~/data/efficiency'
-import type { EfficiencyLadder, MarketData, MinerPreset } from '~/data/gomining'
+import { priceOnLadder } from '~/data/gomining'
+import type { MarketData } from '~/data/gomining'
 import { electricityUsdPerThDay, minerFeeUsd } from '~/utils/minerFees'
 
 export const INVESTMENT_BUDGETS = [500, 1000, 5000, 10000] as const
@@ -83,7 +84,7 @@ export const useInvest = (getMarket: () => MarketData) => {
     return getMarket().ladders
   }
 
-  // Efficiencies GoMining publishes a full price ladder for.
+  // Efficiencies GoMining lists miner prices for.
   function publishedEfficiencies () {
     return ladders().map(ladder => ladder.efficiency)
   }
@@ -105,24 +106,6 @@ export const useInvest = (getMarket: () => MarketData) => {
     return { efficiency, power, discount }
   }
 
-  // Price of `power` TH on one published ladder, interpolated between the sizes GoMining lists so that every
-  // listed size costs exactly what GoMining charges for it.
-  function priceOnLadder (ladder: EfficiencyLadder, power: number) {
-    const presets: MinerPreset[] = ladder.presets
-    const first = presets[0]
-    const last = presets[presets.length - 1]
-    if (power <= first.power) {
-      return first.priceUsd * power / first.power
-    }
-    if (power >= last.power) {
-      return last.priceUsd * power / last.power
-    }
-    const index = presets.findIndex(preset => preset.power >= power)
-    const lower = presets[index - 1]
-    const upper = presets[index]
-    return lower.priceUsd + (upper.priceUsd - lower.priceUsd) * (power - lower.power) / (upper.power - lower.power)
-  }
-
   // Sum of the per-TH valuation steps between two W/TH levels, from GoMining's powerUpgradePriceConfig.
   function stepSum (fromEfficiency: number, toEfficiency: number) {
     const steps = getMarket().powerUpgradeSteps
@@ -133,7 +116,7 @@ export const useInvest = (getMarket: () => MarketData) => {
     return total
   }
 
-  // GoMining publishes ladders for a couple of efficiencies only. A level it publishes is priced from that
+  // GoMining publishes ladders for some efficiencies. A level it publishes is priced from that
   // ladder exactly. A level between two published ones is interpolated between them at the same power. A level
   // worse than every published one steps down from the least efficient ladder using GoMining's valuation steps.
   function priceAt (power: number, efficiency: number) {

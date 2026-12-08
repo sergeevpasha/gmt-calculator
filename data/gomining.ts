@@ -58,7 +58,7 @@ export interface MinerPreset {
   priceUsd: number
 }
 
-// A full price ladder GoMining publishes for one efficiency.
+// The miner sizes and prices GoMining lists at one efficiency.
 export interface EfficiencyLadder {
   efficiency: number
   presets: MinerPreset[]
@@ -87,7 +87,7 @@ export interface MarketData {
   serviceUsdPerThDay: number
   // The efficiency GoMining sells; its listed ladder is in `miners`.
   referenceEfficiency: number
-  // Listed price of 1 TH at the reference efficiency.
+  // Price of 1 TH at the reference efficiency, estimated if the catalog has no 1 TH listing there.
   basePriceUsd: number
   // Full step table that values a TH at each W/TH level; every level matters, not just 12 to 19.
   powerUpgradeSteps: UpgradeStep[]
@@ -156,12 +156,27 @@ export function parseSnapshot (value: unknown): GoMiningSnapshot {
   }
 }
 
+// Interpolate between listed sizes and scale the nearest price per TH outside that range.
+export function priceOnLadder ({ presets }: EfficiencyLadder, power: number) {
+  const first = presets[0]
+  const last = presets[presets.length - 1]
+  if (power <= first.power) {
+    return first.priceUsd * power / first.power
+  }
+  if (power >= last.power) {
+    return last.priceUsd * power / last.power
+  }
+  const index = presets.findIndex(preset => preset.power >= power)
+  const lower = presets[index - 1]
+  const upper = presets[index]
+  return lower.priceUsd + (upper.priceUsd - lower.priceUsd) * (power - lower.power) / (upper.power - lower.power)
+}
+
 export function normalizeMarket (snapshot: GoMiningSnapshot, source: MarketData['source']): MarketData {
   const { income, presets, upgrades } = snapshot
   if (!presets.length) {
     throw new Error('GoMining miner presets are empty')
   }
-  const referenceEfficiency = Math.min(...presets.map(preset => preset.energyEfficiency))
   // One ladder per efficiency GoMining publishes; keep the cheapest row if a size is listed twice.
   const byEfficiency = new Map<number, Map<number, number>>()
   for (const preset of presets) {
@@ -177,16 +192,9 @@ export function normalizeMarket (snapshot: GoMiningSnapshot, source: MarketData[
       efficiency,
       presets: [...sizes.entries()].map(([power, priceUsd]) => ({ power, priceUsd })).sort((a, b) => a.power - b.power)
     }))
-    .filter(ladder => ladder.presets.length >= 3)
     .sort((a, b) => a.efficiency - b.efficiency)
-  if (!ladders.length || ladders[0].efficiency !== referenceEfficiency) {
-    throw new Error('GoMining price ladders are missing or too short')
-  }
-  const miners = ladders[0].presets
-  const base = miners.find(miner => miner.power === 1)
-  if (!base) {
-    throw new Error('GoMining does not list a 1 TH miner to anchor prices on')
-  }
+  const reference = ladders[0]
+  const { efficiency: referenceEfficiency, presets: miners } = reference
 
   const powerUpgradeSteps = [...upgrades.powerUpgradePriceConfig].sort((a, b) => a.toLevel - b.toLevel)
   if (!powerUpgradeSteps.some(step => step.toLevel === referenceEfficiency) || !powerUpgradeSteps.some(step => step.toLevel === EFFICIENCY_RANGE.max - 1)) {
@@ -208,7 +216,7 @@ export function normalizeMarket (snapshot: GoMiningSnapshot, source: MarketData[
     kwhPriceUsd: round(income.c1ValuePerThPerWtToday * 1000 / 24, 6),
     serviceUsdPerThDay: round(income.c2ValuePerThToday + (income.c3ValuePerThToday ?? 0) + (income.c4ValuePerThToday ?? 0), 6),
     referenceEfficiency,
-    basePriceUsd: base.priceUsd,
+    basePriceUsd: priceOnLadder(reference, 1),
     powerUpgradeSteps,
     efficiencyUpgradeSteps,
     ladders,

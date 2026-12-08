@@ -96,7 +96,7 @@ const listCode = 'block font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-
         <span class="block text-[12px] text-muted">Base miner price</span>
         <strong :class="tileValue">{{ money(market.basePriceUsd) }} <small class="font-sans text-[12px] font-normal tracking-normal text-dim">/ 1 TH</small></strong>
         <p :class="tileText">
-          GoMining's price for a 1 TH miner at {{ market.referenceEfficiency }} W / TH. It lists prices for set sizes at {{ market.ladders.map(l => l.efficiency).join(' and ') }} W / TH. Those prices are used as listed, and everything else is worked out from them.
+          {{ market.miners.some(miner => miner.power === 1) ? 'Listed' : 'Estimated' }} price for 1 TH at {{ market.referenceEfficiency }} W / TH. GoMining lists sizes at {{ market.ladders.map(l => l.efficiency).join(', ') }} W / TH. The calculator uses those prices to estimate other sizes and efficiencies.
         </p>
       </article>
       <article class="min-w-0 rounded-xl border border-border bg-[#0f111a80] px-[17px] py-[15px]">

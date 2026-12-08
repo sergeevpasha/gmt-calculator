@@ -46,9 +46,20 @@ test('malformed API responses are rejected instead of producing zero prices', ()
   assert.throws(() => read({ ...snapshot, income: { ...snapshot.income, btcCourseInUsd: 0 } }))
   assert.throws(() => read({ ...snapshot, income: { ...snapshot.income, createdAt: undefined } }))
   assert.throws(() => read({ ...snapshot, presets: [] }))
-  assert.throws(() => read({ ...snapshot, presets: snapshot.presets.filter(preset => preset.power !== 1) }))
   assert.throws(() => read({ ...snapshot, upgrades: { ...snapshot.upgrades, powerUpgradePriceConfig: [] } }))
   assert.equal(read(snapshot).source, 'live')
+})
+
+test('a single listing can anchor the market even without a 1 TH miner', () => {
+  const market = normalizeMarket({
+    ...parseSnapshot(rawSnapshot()),
+    presets: [{ power: 3, energyEfficiency: 12, priceUsdt: 30.48 }]
+  }, 'live')
+  const { minerPrice } = useInvest(() => market)
+  assert.equal(market.referenceEfficiency, 12)
+  assert.equal(market.basePriceUsd, 10.16)
+  assert.equal(minerPrice(1, 12), 10.16)
+  assert.equal(minerPrice(3, 12), 30.48)
 })
 
 test('unusable rows are dropped and the rest of a response still reads', () => {
@@ -87,7 +98,7 @@ test('every listed size on every published ladder costs exactly what GoMining ch
   const snapshot = rawSnapshot()
   for (const efficiency of publishedEfficiencies()) {
     const listed = snapshot.presets.filter(preset => preset.energyEfficiency === efficiency)
-    assert.ok(listed.length >= 3, `no listed sizes at ${efficiency} W/TH`)
+    assert.ok(listed.length > 0, `no listed sizes at ${efficiency} W/TH`)
     for (const preset of listed) {
       assert.equal(minerPrice(preset.power, efficiency), round(preset.priceUsdt), `${preset.power} TH at ${efficiency} W/TH`)
     }
@@ -408,8 +419,8 @@ test('the payback page compares the endpoints and identifies missing UTC dates i
   assert.equal(comparePayoutHistory(points, { ...market, incomeDate: '2026-11-08T03:00:00Z' }).afterArchiveGap, undefined)
 })
 
-test('the sitemap lists every page once, dated by the build or by the latest payout', () => {
-  const xml = renderSitemap({ siteUrl: 'https://gmt.guru', pages: SITE_PAGES, builtAt: '2026-12-01T10:00:00.000Z', latestPayout: '2026-12-07' })
+test('the sitemap lists every page once, dated by the build or the latest market reading', () => {
+  const xml = renderSitemap({ siteUrl: 'https://gmt.guru', pages: SITE_PAGES, builtAt: '2026-12-01T10:00:00.000Z', latestPayout: '2026-12-07', latestPrice: '2026-12-08' })
   for (const page of SITE_PAGES) {
     assert.equal(xml.split(`<loc>https://gmt.guru${page.path}</loc>`).length, 2, `${page.path} is listed once`)
   }
@@ -417,6 +428,7 @@ test('the sitemap lists every page once, dated by the build or by the latest pay
   assert.ok(xml.includes('<loc>https://gmt.guru/</loc>\n    <lastmod>2026-12-01</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/upgrade-calculator</loc>\n    <lastmod>2026-12-01</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/rewards</loc>\n    <lastmod>2026-12-07</lastmod>'))
+  assert.ok(xml.includes('<loc>https://gmt.guru/price-per-th</loc>\n    <lastmod>2026-12-08</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/maintenance-fee-calculator</loc>\n    <lastmod>2026-12-07</lastmod>'))
   const payoutPage = SITE_PAGES.find(page => page.changesWith === 'payout')
   // A deploy newer than the payout dates the page by the deploy, and without a payout the build stands.

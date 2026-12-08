@@ -13,6 +13,7 @@ export default defineEventHandler(async (event) => {
 
   const snapshot = await readGoMining()
   const market = await storeGoMining(snapshot)
+  await recordMarketPrices(market)
 
   return {
     stored: true,
