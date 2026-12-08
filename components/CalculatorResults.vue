@@ -2,7 +2,7 @@
 import { estimatePaybackDays } from '~/composables/useInvest'
 import type { MiningEstimate, UpgradeOption } from '~/composables/useInvest'
 
-const { copy, formats, locale } = useSiteLocale()
+const { copy, formats } = useSiteLocale()
 
 const props = defineProps<{ result: MiningEstimate | null, investment: number, btcPrice: number, stale: boolean, idPrefix: string, upgrades?: UpgradeOption[], nft?: boolean }>()
 const period = ref(30)
@@ -18,6 +18,8 @@ const profit = computed(() => props.result?.profit ?? 0)
 const annualProfit = computed(() => profit.value * 365)
 const dailyReward = computed(() => (props.result?.reward ?? 0) / 100000000 * props.btcPrice)
 const payback = computed(() => estimatePaybackDays(props.investment, profit.value))
+const chartViewBoxHeight = 170
+const chartGridlines = [28, 58.75, 89.5, 120.25, 151]
 const graphMaximum = computed(() => Math.max(10, Math.ceil(Math.abs(annualProfit.value) / 4 / 10) * 10 * 4))
 const graphEnd = computed(() => 151 - Math.abs(annualProfit.value) / graphMaximum.value * 123)
 const graphPath = computed(() => annualProfit.value >= 0 ? `M 0 151 L 600 ${graphEnd.value}` : `M 0 28 L 600 ${179 - graphEnd.value}`)
@@ -100,21 +102,26 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
           </h3><span class="flex items-center gap-[7px] text-[12px] text-dim"><i class="inline-block h-1.5 w-1.5 rounded-sm bg-[#ad8aee]" /> {{ copy.results.cumulative }}</span>
         </div>
         <div class="mt-2 flex gap-2.5">
-          <div class="flex h-[170px] shrink-0 flex-col justify-between pb-3 pt-[22px] text-[12px] text-dim to-800:h-[185px]" :class="locale === 'en' ? 'w-[47px]' : 'w-[71px]'">
-            <span v-for="(tick, index) in graphTicks" :key="index">{{ tick }}</span>
+          <div class="grid h-[170px] w-max shrink-0 grid-rows-1 items-start whitespace-nowrap text-[12px] text-dim to-800:h-[185px]">
+            <span
+              v-for="(tick, index) in graphTicks"
+              :key="index"
+              class="relative col-start-1 row-start-1 -translate-y-1/2"
+              :style="{ top: `${chartGridlines[index] / chartViewBoxHeight * 100}%` }"
+            >{{ tick }}</span>
           </div>
           <div class="min-w-0 flex-1">
             <svg
               class="block h-[170px] w-full overflow-visible to-800:h-[185px]"
               :class="negative ? 'text-[#f3a2aa]' : 'text-[#ad8aee]'"
-              viewBox="0 0 600 170"
+              :viewBox="`0 0 600 ${chartViewBoxHeight}`"
               preserveAspectRatio="none"
               role="img"
               :aria-label="copy.results.chartLabel(formatMoney(annualProfit))"
             >
               <defs><linearGradient :id="`${idPrefix}-chart-fill`" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity=".2" /><stop offset="100%" stop-color="currentColor" stop-opacity="0" /></linearGradient></defs>
               <path
-                v-for="line in [28, 58.75, 89.5, 120.25, 151]"
+                v-for="line in chartGridlines"
                 :key="line"
                 :d="`M 0 ${line} H 600`"
                 stroke="#2b2b3d"
