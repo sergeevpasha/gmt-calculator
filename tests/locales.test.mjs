@@ -7,7 +7,7 @@ const { localeFormats, parseDecimalInput } = loadModule('data/locales/format')
 const { navigationPages, SITEMAP_PAGES } = loadModule('data/pages')
 
 test('each localized route serves either spelling and has one canonical sitemap entry', () => {
-  for (const paths of [{ en: '/', de: '/de/', es: '/es/' }, { en: '/rewards', de: '/de/rewards', es: '/es/rewards' }]) {
+  for (const paths of [{ en: '/', de: '/de/', es: '/es/', pt: '/pt/' }, { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards' }]) {
     for (const [locale, path] of Object.entries(paths)) {
       const page = findLocalizedPage(path)
       assert.equal(page.locale, locale)
@@ -18,7 +18,7 @@ test('each localized route serves either spelling and has one canonical sitemap 
     }
   }
   assert.equal(findLocalizedPage('/upgrade-calculator'), undefined)
-  for (const locale of ['de', 'es']) {
+  for (const locale of ['de', 'es', 'pt']) {
     assert.equal(findLocalizedPage(`/${locale}/upgrade-calculator`), undefined)
     const nav = navigationPages(locale)
     assert.equal(nav.find(page => page.basePath === '/rewards').path, `/${locale}/rewards`)
@@ -46,6 +46,14 @@ test('Spanish formatting uses USD, decimal commas and UTC dates', () => {
   assert.equal(es.number(0.04, 4, 4), '0,0400')
   assert.match(es.percent(0.125), /^12,5\s%$/)
   assert.equal(es.date('2026-09-09T23:30:00Z'), '9 sept 2026')
+})
+
+test('Brazilian Portuguese formatting uses USD, decimal commas and UTC dates', () => {
+  const pt = localeFormats('pt')
+  assert.match(pt.money(1234.56), /^US\$\s1\.234,56$/)
+  assert.equal(pt.number(0.04, 4, 4), '0,0400')
+  assert.equal(pt.percent(0.125), '12,5%')
+  assert.equal(pt.date('2026-09-10T00:30:00Z', { day: 'numeric', month: 'long', year: 'numeric' }), '10 de setembro de 2026')
 })
 
 test('decimal-comma inputs preserve fractions, grouping and zero', () => {

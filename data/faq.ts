@@ -9,6 +9,7 @@
 import { localeFormats } from './locales/format'
 import { buildGermanFaq } from './locales/faq-de'
 import { buildSpanishFaq } from './locales/faq-es'
+import { buildPortugueseFaq } from './locales/faq-pt'
 import type { Locale } from './locales/routes'
 import type { MarketData } from './gomining'
 import { estimatePaybackDays } from '~/composables/useInvest'
@@ -67,6 +68,9 @@ export function buildFaq (market: MarketData, locale: Locale = 'en'): FaqItem[] 
   }
   if (locale === 'es') {
     return buildSpanishFaq(market, values, localeFormats(locale), TOKEN_DISCOUNT_MAX, GOMINING_DOCS)
+  }
+  if (locale === 'pt') {
+    return buildPortugueseFaq(market, values, localeFormats(locale), TOKEN_DISCOUNT_MAX, GOMINING_DOCS)
   }
   const date = day(market.incomeDate)
   const { efficiency, perWatt, electricity, maintenance, net, netDiscounted, average, change, paybackDays, discountedPaybackDays } = values

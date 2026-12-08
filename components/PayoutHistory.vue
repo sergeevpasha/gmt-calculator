@@ -53,10 +53,10 @@ const axisDates = computed(() => {
   return [list[0], middle, list[list.length - 1]].map(point => day(point.date))
 })
 const tileValue = 'mb-2 mt-[7px] block font-display text-[20px] font-[650] tracking-[-.5px] tabular-nums [overflow-wrap:anywhere]'
-const thFirst = 'sticky top-0 border-b border-border bg-panel pb-1.5 text-left font-normal text-dim'
-const thRest = 'sticky top-0 border-b border-border bg-panel pb-1.5 text-right font-normal text-dim'
+const thFirst = 'sticky top-0 border-b border-border bg-panel pb-1.5 text-left align-bottom font-normal text-dim to-480:hyphens-auto to-480:[overflow-wrap:anywhere]'
+const thRest = 'sticky top-0 border-b border-border bg-panel pb-1.5 text-right align-bottom font-normal text-dim to-480:pl-1'
 const tdFirst = 'border-b border-[#22252f] px-0 py-[5px] text-label'
-const tdRest = 'border-b border-[#22252f] px-0 py-[5px] text-right text-muted'
+const tdRest = 'border-b border-[#22252f] px-0 py-[5px] text-right text-muted to-480:pl-1'
 </script>
 
 <template>
@@ -154,7 +154,7 @@ const tdRest = 'border-b border-[#22252f] px-0 py-[5px] text-right text-muted'
           <AppIcon name="chevron" class="h-[15px] w-[15px] [transition:transform_.2s] group-open:rotate-180 motion-reduce:transition-none" />{{ copy.history.allDays }}
         </summary>
         <div class="mt-3.5 max-h-[260px] overflow-auto">
-          <table class="w-full min-w-[360px] border-collapse text-[12px] tabular-nums">
+          <table class="w-full border-collapse text-[12px] tabular-nums">
             <thead>
               <tr>
                 <th scope="col" :class="thFirst">

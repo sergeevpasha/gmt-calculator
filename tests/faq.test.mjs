@@ -100,3 +100,24 @@ test('the Spanish FAQ uses the shared payout and matches the answers in its stru
     assert.equal(stripTags(question.acceptedAnswer.text), answerText(items[index].answer))
   })
 })
+
+test('the Brazilian Portuguese FAQ shares payout figures and covers both profit and loss', () => {
+  const items = buildFaq(marketSnapshot, 'pt')
+  assert.equal(JSON.stringify(items.map(item => item.id)), JSON.stringify(buildFaq(marketSnapshot).map(item => item.id)))
+  const text = Object.fromEntries(items.map(item => [item.id, answerText(item.answer)]))
+  assert.equal(items[0].question, 'GoMining vale a pena?')
+  assert.match(text.profitable, /9 de setembro de 2026/)
+  assert.match(text.profitable, /US\$\s0,0390 por TH/)
+  assert.match(text['maintenance-fees'], /US\$\s0,050 por kWh/)
+
+  const lean = { ...marketSnapshot, rewardUsdPerThDay: 0.02 }
+  const loss = Object.fromEntries(buildFaq(lean, 'pt').map(item => [item.id, answerText(item.answer)]))
+  assert.match(loss.profitable, /prejuízo de US\$\s0,0033 sem desconto/)
+  assert.match(loss.payback, /o investimento não se paga/)
+
+  const data = faqJsonLd(items, 'https://gmt.guru/pt/')
+  assert.equal(data['@id'], 'https://gmt.guru/pt/#faq')
+  data.mainEntity.forEach((question, index) => {
+    assert.equal(stripTags(question.acceptedAnswer.text), answerText(items[index].answer))
+  })
+})
