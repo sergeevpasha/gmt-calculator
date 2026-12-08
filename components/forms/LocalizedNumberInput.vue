@@ -1,0 +1,32 @@
+<script setup lang="ts">
+import { parseDecimalInput } from '~/data/locales/format'
+
+defineOptions({ inheritAttrs: false })
+const model = defineModel<number | ''>({ required: true })
+const { locale } = useSiteLocale()
+const draft = ref<string | null>(null)
+const inputFormat = new Intl.NumberFormat('de-DE', { useGrouping: false, maximumSignificantDigits: 21 })
+const value = computed(() => draft.value ?? (model.value === '' ? '' : inputFormat.format(model.value)))
+
+watch(model, (next) => {
+  if (draft.value !== null && parseDecimalInput(draft.value) !== next) {
+    draft.value = null
+  }
+})
+
+function edit (event: Event) {
+  draft.value = (event.target as HTMLInputElement).value
+  model.value = parseDecimalInput(draft.value)
+}
+</script>
+<template>
+  <input v-if="locale === 'en'" v-model="model" v-bind="$attrs" type="number">
+  <input
+    v-else
+    v-bind="$attrs"
+    :value="value"
+    type="text"
+    @input="edit"
+    @blur="draft = null"
+  >
+</template>

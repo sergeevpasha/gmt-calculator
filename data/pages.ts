@@ -1,3 +1,6 @@
+import { LOCALIZED_PATHS } from './locales/routes'
+import type { Locale } from './locales/routes'
+
 // Every page of the site, in the order the header and footer list them. The sitemap is generated from
 // this list too, so a page added here is linked and submitted to search engines in one step.
 //
@@ -19,3 +22,18 @@ export const SITE_PAGES: SitePage[] = [
   { path: '/maintenance-fee-calculator', label: 'Maintenance fees', changesWith: 'payout' },
   { path: '/is-gomining-worth-it', label: 'Worth it?', changesWith: 'payout' }
 ]
+
+export const SITEMAP_PAGES = [
+  ...SITE_PAGES,
+  ...LOCALIZED_PATHS.flatMap(({ en, ...translations }) => {
+    const page = SITE_PAGES.find(page => page.path === en)
+    return page ? Object.values(translations).map(path => ({ ...page, path })) : []
+  })
+]
+
+export function navigationPages (locale: Locale) {
+  return SITE_PAGES.map((page) => {
+    const translation = LOCALIZED_PATHS.find(paths => paths.en === page.path)?.[locale]
+    return { ...page, basePath: page.path, path: translation ?? page.path, language: translation ? locale : 'en' }
+  })
+}

@@ -9,7 +9,7 @@ const { estimatePaybackDays, INVESTMENT_BUDGETS, useInvest } = loadModule('compo
 const { efficiencyLevels, netPerTh, pointBefore, rewardChanges } = loadModule('utils/rewards')
 const { comparePayoutHistory, paybackRows } = loadModule('utils/worthIt')
 const { lastModified, renderSitemap } = loadModule('server/utils/sitemap')
-const { SITE_PAGES } = loadModule('data/pages')
+const { SITE_PAGES, SITEMAP_PAGES } = loadModule('data/pages')
 const { nftProfitCalculator, bestOption, cheapestTerahash, minerPrice, priceAt, energyBonus, efficiencyUpgradeCost, upgradeOptions, publishedEfficiencies, minEfficiency, maxEfficiency, maxPower } = useInvest(() => marketSnapshot)
 const round = number => Number(number.toFixed(2))
 const BTC_PRICE = 78000
@@ -420,14 +420,16 @@ test('the payback page compares the endpoints and identifies missing UTC dates i
 })
 
 test('the sitemap lists every page once, dated by the build or the latest market reading', () => {
-  const xml = renderSitemap({ siteUrl: 'https://gmt.guru', pages: SITE_PAGES, builtAt: '2026-12-01T10:00:00.000Z', latestPayout: '2026-12-07', latestPrice: '2026-12-08' })
-  for (const page of SITE_PAGES) {
+  const xml = renderSitemap({ siteUrl: 'https://gmt.guru', pages: SITEMAP_PAGES, builtAt: '2026-12-01T10:00:00.000Z', latestPayout: '2026-12-07', latestPrice: '2026-12-08' })
+  for (const page of SITEMAP_PAGES) {
     assert.equal(xml.split(`<loc>https://gmt.guru${page.path}</loc>`).length, 2, `${page.path} is listed once`)
   }
-  assert.equal(xml.match(/<url>/g).length, SITE_PAGES.length)
+  assert.equal(xml.match(/<url>/g).length, SITEMAP_PAGES.length)
   assert.ok(xml.includes('<loc>https://gmt.guru/</loc>\n    <lastmod>2026-12-01</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/upgrade-calculator</loc>\n    <lastmod>2026-12-01</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/rewards</loc>\n    <lastmod>2026-12-07</lastmod>'))
+  assert.ok(xml.includes('<loc>https://gmt.guru/de/</loc>\n    <lastmod>2026-12-01</lastmod>'))
+  assert.ok(xml.includes('<loc>https://gmt.guru/de/rewards</loc>\n    <lastmod>2026-12-07</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/price-per-th</loc>\n    <lastmod>2026-12-08</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/maintenance-fee-calculator</loc>\n    <lastmod>2026-12-07</lastmod>'))
   assert.ok(xml.includes('<loc>https://gmt.guru/reinvestment-calculator</loc>\n    <lastmod>2026-12-07</lastmod>'))

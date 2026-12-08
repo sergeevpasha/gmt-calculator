@@ -6,7 +6,11 @@
 //
 // Facts about GoMining come from its own documentation, linked from the answers. Figures come from `market`,
 // so they always carry the date of the payout they describe and change whenever the page's data does.
+import { localeFormats } from './locales/format'
+import { buildGermanFaq } from './locales/faq-de'
+import type { Locale } from './locales/routes'
 import type { MarketData } from './gomining'
+import { estimatePaybackDays } from '~/composables/useInvest'
 import { TOKEN_DISCOUNT_MAX } from '~/utils/maintenance'
 
 export { TOKEN_DISCOUNT_MAX }
@@ -30,16 +34,14 @@ const day = (value: string) => new Date(value).toLocaleDateString('en-US', { day
 // "a profit of $0.0157" or "a loss of $0.0033": the sign in words, so nobody has to spot a minus.
 const result = (value: number) => value >= 0 ? `a profit of ${usd(value, 4)}` : `a loss of ${usd(-value, 4)}`
 
-function payback (price: number, net: number) {
-  if (net <= 0) {
+function payback (days: number | null) {
+  if (days === null) {
     return 'it never pays back, because maintenance costs more than it earns'
   }
-  const days = Math.ceil(price / net)
   return `it pays back in ${whole(days)} days` + (days < 730 ? '' : ` (about ${(days / 365).toFixed(1)} years)`)
 }
 
-export function buildFaq (market: MarketData): FaqItem[] {
-  const date = day(market.incomeDate)
+function faqValues (market: MarketData) {
   const efficiency = market.referenceEfficiency
   const perWatt = market.kwhPriceUsd * 24 / 1000
   const electricity = perWatt * efficiency
@@ -49,6 +51,21 @@ export function buildFaq (market: MarketData): FaqItem[] {
   const netDiscounted = market.rewardUsdPerThDay - discounted
   const average = market.averageRewardUsdPerThDay
   const change = average > 0 && average !== market.rewardUsdPerThDay ? (market.rewardUsdPerThDay / average - 1) * 100 : 0
+
+  const paybackDays = estimatePaybackDays(market.basePriceUsd, net)
+  const discountedPaybackDays = estimatePaybackDays(market.basePriceUsd, netDiscounted)
+  return { efficiency, perWatt, electricity, maintenance, net, netDiscounted, average, change, paybackDays, discountedPaybackDays }
+}
+
+export type FaqValues = ReturnType<typeof faqValues>
+
+export function buildFaq (market: MarketData, locale: Locale = 'en'): FaqItem[] {
+  const values = faqValues(market)
+  if (locale === 'de') {
+    return buildGermanFaq(market, values, localeFormats(locale), TOKEN_DISCOUNT_MAX, GOMINING_DOCS)
+  }
+  const date = day(market.incomeDate)
+  const { efficiency, perWatt, electricity, maintenance, net, netDiscounted, average, change, paybackDays, discountedPaybackDays } = values
 
   return [
     {
@@ -150,8 +167,8 @@ export function buildFaq (market: MarketData): FaqItem[] {
         {
           paragraph: [
             "Payback is the miner's price divided by what it earns each day after maintenance. ",
-            `1 TH at ${efficiency} W/TH ${market.miners.some(miner => miner.power === 1) ? 'costs' : 'is estimated at'} ${usd(market.basePriceUsd, 2)}. At the payout of ${date}, before discounts, ${payback(market.basePriceUsd, net)}; `,
-            `with a ${TOKEN_DISCOUNT_MAX}% discount, ${payback(market.basePriceUsd, netDiscounted)}. `,
+            `1 TH at ${efficiency} W/TH ${market.miners.some(miner => miner.power === 1) ? 'costs' : 'is estimated at'} ${usd(market.basePriceUsd, 2)}. At the payout of ${date}, before discounts, ${payback(paybackDays)}; `,
+            `with a ${TOKEN_DISCOUNT_MAX}% discount, ${payback(discountedPaybackDays)}. `,
             'That assumes the Bitcoin price and the payout stay where they are, which they will not. The investment calculator above works it out for your budget.'
           ]
         }

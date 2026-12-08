@@ -69,3 +69,18 @@ test('answers name the token GOMINING and link only to GoMining documentation', 
     }
   }
 })
+
+test('the German FAQ keeps the same topics and uses localized figures from the same payout', () => {
+  const items = buildFaq(marketSnapshot, 'de')
+  assert.equal(JSON.stringify(items.map(item => item.id)), JSON.stringify(buildFaq(marketSnapshot).map(item => item.id)))
+  const text = Object.fromEntries(items.map(item => [item.id, answerText(item.answer)]))
+  assert.match(text.profitable, /9\. September 2026/)
+  assert.match(text.profitable, /0,0390\s\$ pro TH/)
+  assert.match(text['maintenance-fees'], /0,050\s\$ pro kWh/)
+  assert.match(text.payback, /18,99\s\$/)
+  const data = faqJsonLd(items, 'https://gmt.guru/de/')
+  assert.equal(data['@id'], 'https://gmt.guru/de/#faq')
+  data.mainEntity.forEach((question, index) => {
+    assert.equal(stripTags(question.acceptedAnswer.text), answerText(items[index].answer))
+  })
+})

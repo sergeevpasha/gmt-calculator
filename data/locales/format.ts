@@ -1,0 +1,23 @@
+import { LOCALES } from './routes'
+import type { Locale } from './routes'
+
+export function localeFormats (locale: Locale) {
+  const language = LOCALES[locale].format
+  const number = (value: number, maximumFractionDigits = 2, minimumFractionDigits = 0) =>
+    new Intl.NumberFormat(language, { maximumFractionDigits, minimumFractionDigits }).format(value)
+  const money = (value: number, minimumFractionDigits = 2, maximumFractionDigits = minimumFractionDigits) =>
+    new Intl.NumberFormat(language, { style: 'currency', currency: 'USD', minimumFractionDigits, maximumFractionDigits }).format(value)
+  const date = (value: string, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) =>
+    new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' }).format(new Date(value))
+  const percent = (value: number) =>
+    new Intl.NumberFormat(language, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)
+
+  return { language, number, money, date, percent }
+}
+
+export function parseDecimalInput (value: string): number | '' {
+  const trimmed = value.trim()
+  if (!/^[+-]?(?:(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d*)?|,\d+)$/.test(trimmed)) { return '' }
+  const number = Number(trimmed.replace(/\./g, '').replace(',', '.'))
+  return Number.isFinite(number) ? number : ''
+}

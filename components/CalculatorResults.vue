@@ -2,13 +2,15 @@
 import { estimatePaybackDays } from '~/composables/useInvest'
 import type { MiningEstimate, UpgradeOption } from '~/composables/useInvest'
 
+const { copy, formats, locale } = useSiteLocale()
+
 const props = defineProps<{ result: MiningEstimate | null, investment: number, btcPrice: number, stale: boolean, idPrefix: string, upgrades?: UpgradeOption[], nft?: boolean }>()
 const period = ref(30)
-const periods = [{ label: 'Day', days: 1 }, { label: 'Month', days: 30 }, { label: 'Year', days: 365 }]
-const formatMoney = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(value)
+const periods = computed(() => [{ label: copy.value.results.day, days: 1 }, { label: copy.value.results.month, days: 30 }, { label: copy.value.results.year, days: 365 }])
+const formatMoney = (value: number) => formats.value.money(value)
 const formatProfit = (value: number) => {
   if (value !== 0 && Math.abs(value) < 0.01) {
-    return value < 0 ? '<$0.01 loss' : '<$0.01'
+    return value < 0 ? copy.value.results.smallLoss : copy.value.results.smallProfit
   }
   return formatMoney(value)
 }
@@ -23,8 +25,10 @@ const graphArea = computed(() => `${graphPath.value} L 600 160 L 0 160 Z`)
 // Compact labels are built by hand because Node and browsers format compact currency differently, which breaks hydration.
 const formatTick = (value: number) => {
   const magnitude = Math.abs(value)
-  const compact = magnitude >= 1000000 ? `${(magnitude / 1000000).toFixed(1)}M` : magnitude >= 1000 ? `${(magnitude / 1000).toFixed(1)}K` : String(Math.round(magnitude))
-  return `${value < 0 ? '-' : ''}$${compact.replace(/\.0(?=[KM]$)/, '')}`
+  const scale = magnitude >= 1000000 ? 1000000 : magnitude >= 1000 ? 1000 : 1
+  const label = formats.value.number(magnitude / scale, scale === 1 ? 0 : 1)
+  const unit = scale === 1000000 ? copy.value.results.millions : scale === 1000 ? copy.value.results.thousands : ''
+  return copy.value.results.chartTick(value < 0 ? '-' : '', label, unit)
 }
 const graphTicks = computed(() => [1, 0.75, 0.5, 0.25, 0].map((fraction) => {
   const value = annualProfit.value < 0 ? -graphMaximum.value * (1 - fraction) : graphMaximum.value * fraction
@@ -42,16 +46,16 @@ const detailValue = 'whitespace-nowrap font-[550] tabular-nums'
 const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
 </script>
 <template>
-  <section class="to-800:mt-2" :aria-label="nft ? 'NFT profitability results' : 'Investment results'">
+  <section class="to-800:mt-2" :aria-label="nft ? copy.results.nftResults : copy.results.investmentResults">
     <div class="mb-[15px] flex items-center justify-between gap-3 to-480:flex-wrap to-480:gap-1.5">
       <h2 class="text-[16px] font-medium to-480:text-[14px]">
-        Your estimated returns
-      </h2><span v-if="stale" class="flex items-center gap-1.5 text-[12px] text-dim"><span class="inline-block h-[5px] w-[5px] shrink-0 rounded-[50%] bg-[#9d8fc1]" />Previous estimate</span>
+        {{ copy.results.heading }}
+      </h2><span v-if="stale" class="flex items-center gap-1.5 text-[12px] text-dim"><span class="inline-block h-[5px] w-[5px] shrink-0 rounded-[50%] bg-[#9d8fc1]" />{{ copy.results.stale }}</span>
     </div>
     <template v-if="result">
       <div class="rounded-[14px] border border-[#423155] bg-[radial-gradient(ellipse_at_88%_4%,#7950ad28,transparent_66%),linear-gradient(110deg,#201b32,#191827)] px-[25px] pb-[23px] pt-[21px] to-1100:p-5 to-480:p-[18px]">
         <div class="flex items-center justify-between gap-3.5 text-[14px] text-[#d5cce9] to-480:flex-wrap to-480:gap-2.5">
-          <span>Net mining profit</span><div class="flex rounded-[7px] border border-[#41334f] bg-[#17132090] p-[3px]" role="group" aria-label="Profit period">
+          <span>{{ copy.results.netProfit }}</span><div class="flex rounded-[7px] border border-[#41334f] bg-[#17132090] p-[3px]" role="group" :aria-label="copy.results.profitPeriod">
             <button
               v-for="item in periods"
               :key="item.days"
@@ -68,9 +72,9 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
         <div class="mt-[15px] flex items-center justify-between gap-2.5">
           <div>
             <div class="font-display text-[length:clamp(30px,3.6vw,45px)] font-[650] leading-[1.2] tracking-[-1.9px] tabular-nums [overflow-wrap:anywhere] to-800:text-[44px] to-480:text-[38px]" :class="{ 'text-[#f3a2aa]': negative }">
-              {{ formatProfit(profit * period) }}<span class="ml-[9px] font-sans text-[14px] font-normal tracking-normal text-[#ac9fbf] to-480:ml-[7px] to-480:text-[12px]">/ {{ period === 1 ? 'day' : period === 30 ? 'month' : 'year' }}</span>
+              {{ formatProfit(profit * period) }}<span class="ml-[9px] font-sans text-[14px] font-normal tracking-normal text-[#ac9fbf] to-480:ml-[7px] to-480:text-[12px]">/ {{ period === 1 ? copy.results.dayUnit : period === 30 ? copy.results.monthUnit : copy.results.yearUnit }}</span>
             </div><p class="mt-2 text-[12px] text-[#a698b9]">
-              After electricity and service costs
+              {{ copy.results.afterCosts }}
             </p>
           </div><div class="grid h-[53px] w-[53px] shrink-0 place-items-center rounded-[15px] border border-[#a37bf032] bg-[#a37bf017] text-[#c4a0ff] to-1100:hidden to-800:grid to-480:hidden" aria-hidden="true">
             <AppIcon name="chart" class="h-[26px] w-[26px]" />
@@ -79,24 +83,24 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
         <div class="mb-[18px] mt-[23px] h-px bg-[#9a78bd26]" />
         <div class="grid grid-cols-[1fr_1fr_1.1fr] gap-3.5 to-480:grid-cols-[1fr_1fr] to-480:gap-x-[9px] to-480:gap-y-4">
           <div class="min-w-0">
-            <span :class="metricLabel">Annual ROI <AppIcon name="chart" :class="metricIcon" /></span><strong :class="[metricValue, 'to-480:text-[18px]', { 'text-green': result.rateOfInvestment > 0 }]">{{ result.rateOfInvestment.toLocaleString('en-US', { maximumFractionDigits: 2 }) }}<small :class="[metricUnit, result.rateOfInvestment > 0 ? 'text-green' : 'text-[#b5a8c4]']">%</small></strong>
+            <span :class="metricLabel">{{ copy.results.roi }} <AppIcon name="chart" :class="metricIcon" /></span><strong :class="[metricValue, 'to-480:text-[18px]', { 'text-green': result.rateOfInvestment > 0 }]">{{ formats.number(result.rateOfInvestment) }}<small :class="[metricUnit, result.rateOfInvestment > 0 ? 'text-green' : 'text-[#b5a8c4]']">%</small></strong>
           </div>
           <div class="min-w-0 border-l border-[#9a78bd26] pl-[22px] to-1100:pl-[13px] to-480:pl-2.5">
-            <span :class="metricLabel">Est. payback <AppIcon name="clock" :class="metricIcon" /></span><strong :class="[metricValue, 'to-480:text-[18px]']">{{ payback ? payback.toLocaleString('en-US') : '—' }}<small v-if="payback" :class="[metricUnit, 'text-[#b5a8c4]']">days</small></strong>
+            <span :class="metricLabel">{{ copy.results.payback }} <AppIcon name="clock" :class="metricIcon" /></span><strong :class="[metricValue, 'to-480:text-[18px]']">{{ payback ? formats.number(payback, 0) : '—' }}<small v-if="payback" :class="[metricUnit, 'text-[#b5a8c4]']">{{ copy.results.days }}</small></strong>
           </div>
           <div class="min-w-0 border-l border-[#9a78bd26] pl-[22px] to-1100:pl-[13px] to-480:col-span-full to-480:border-l-0 to-480:border-t to-480:pb-0 to-480:pl-0 to-480:pr-0 to-480:pt-3">
-            <span :class="metricLabel">{{ nft ? 'Est. miner value' : 'Investment' }} <AppIcon name="chip" :class="metricIcon" /></span><strong :class="[metricValue, 'to-480:text-[20px]']">{{ formatMoney(investment) }}</strong>
+            <span :class="metricLabel">{{ nft ? copy.results.minerValue : copy.results.investment }} <AppIcon name="chip" :class="metricIcon" /></span><strong :class="[metricValue, 'to-480:text-[20px]']">{{ formatMoney(investment) }}</strong>
           </div>
         </div>
       </div>
       <div class="mt-[17px] overflow-hidden rounded-[14px] border border-border bg-panel px-[23px] pb-0 pt-5 to-480:px-4 to-480:pt-[19px]">
         <div class="flex items-center justify-between gap-3 to-480:flex-col to-480:items-start to-480:gap-2">
           <h3 class="text-[14px] font-medium">
-            Next 12 months
-          </h3><span class="flex items-center gap-[7px] text-[12px] text-dim"><i class="inline-block h-1.5 w-1.5 rounded-sm bg-[#ad8aee]" /> Cumulative net profit</span>
+            {{ copy.results.yearChart }}
+          </h3><span class="flex items-center gap-[7px] text-[12px] text-dim"><i class="inline-block h-1.5 w-1.5 rounded-sm bg-[#ad8aee]" /> {{ copy.results.cumulative }}</span>
         </div>
         <div class="mt-2 flex gap-2.5">
-          <div class="flex h-[170px] w-[47px] shrink-0 flex-col justify-between pb-3 pt-[22px] text-[12px] text-dim to-800:h-[185px]">
+          <div class="flex h-[170px] shrink-0 flex-col justify-between pb-3 pt-[22px] text-[12px] text-dim to-800:h-[185px]" :class="locale === 'de' ? 'w-[71px]' : 'w-[47px]'">
             <span v-for="(tick, index) in graphTicks" :key="index">{{ tick }}</span>
           </div>
           <div class="min-w-0 flex-1">
@@ -106,7 +110,7 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
               viewBox="0 0 600 170"
               preserveAspectRatio="none"
               role="img"
-              :aria-label="`Estimated cumulative net profit over 12 months: ${formatMoney(annualProfit)}. Assumes constant daily returns.`"
+              :aria-label="copy.results.chartLabel(formatMoney(annualProfit))"
             >
               <defs><linearGradient :id="`${idPrefix}-chart-fill`" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity=".2" /><stop offset="100%" stop-color="currentColor" stop-opacity="0" /></linearGradient></defs>
               <path
@@ -122,50 +126,50 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
               <circle cx="599" :cy="annualProfit >= 0 ? graphEnd : 179 - graphEnd" r="4" fill="currentColor" />
             </svg>
             <div class="flex justify-between pb-[18px] text-[12px] text-dim">
-              <span>Today</span><span>3 mo</span><span>6 mo</span><span>9 mo</span><span>12 mo</span>
+              <span>{{ copy.results.today }}</span><span v-for="month in [3, 6, 9, 12]" :key="month">{{ copy.results.chartMonth(month) }}</span>
             </div>
           </div>
         </div>
         <div class="-mx-[23px] flex items-center justify-between gap-3 border-t border-border px-[23px] py-[13px] to-480:-mx-4 to-480:flex-wrap to-480:px-4">
-          <span class="text-[12px] text-muted">Total after 12 months</span><strong class="flex items-center gap-2 text-[14px] font-medium" :class="negative ? 'text-[#f3a2aa]' : 'text-[#c3a4ff]'">{{ formatMoney(annualProfit) }} <AppIcon name="arrow" class="h-3.5 w-3.5 -rotate-[40deg]" /></strong>
+          <span class="text-[12px] text-muted">{{ copy.results.yearTotal }}</span><strong class="flex items-center gap-2 text-[14px] font-medium" :class="negative ? 'text-[#f3a2aa]' : 'text-[#c3a4ff]'">{{ formatMoney(annualProfit) }} <AppIcon name="arrow" class="h-3.5 w-3.5 -rotate-[40deg]" /></strong>
         </div>
       </div>
       <div class="mt-[17px] grid grid-cols-[1fr_1fr] gap-4 to-1100:gap-3 to-480:grid-cols-[1fr]">
         <div class="min-w-0 rounded-[14px] border border-border bg-panel px-5 py-[17px] to-1100:p-4">
           <div :class="detailHeading">
             <span class="text-[#ae93e8]"><AppIcon name="chip" class="h-4 w-4" /></span><h3 :class="detailTitle">
-              {{ nft ? 'Your miner' : 'Best miner for this budget' }}
+              {{ nft ? copy.results.yourMiner : copy.results.bestMiner }}
             </h3>
           </div><div :class="detailLine">
-            <span class="text-muted">Mining power</span><strong :class="detailValue">{{ result.power.toLocaleString('en-US') }} <small :class="detailUnit">TH</small></strong>
+            <span class="text-muted">{{ copy.nft.power }}</span><strong :class="detailValue">{{ formats.number(result.power, 3) }} <small :class="detailUnit">TH</small></strong>
           </div><div :class="detailLine">
-            <span class="text-muted">Energy efficiency</span><strong :class="detailValue">{{ result.efficiency }} <small :class="detailUnit">W / TH</small></strong>
+            <span class="text-muted">{{ copy.nft.efficiency }}</span><strong :class="detailValue">{{ result.efficiency }} <small :class="detailUnit">W / TH</small></strong>
           </div><div class="mt-[13px] flex flex-wrap items-baseline justify-between gap-1 border-t border-border pt-2.5 text-[12px] text-muted">
-            <span class="text-muted">Miner price</span><strong :class="detailValue">{{ formatMoney(result.price) }}</strong>
+            <span class="text-muted">{{ copy.results.minerPrice }}</span><strong :class="detailValue">{{ formatMoney(result.price) }}</strong>
           </div>
         </div>
         <div class="min-w-0 rounded-[14px] border border-border bg-panel px-5 py-[17px] to-1100:p-4">
           <div :class="detailHeading">
             <span class="text-[#8bbfaf]"><AppIcon name="bolt" class="h-4 w-4" /></span><h3 :class="detailTitle">
-              Daily breakdown
+              {{ copy.results.dailyBreakdown }}
             </h3>
           </div><div :class="detailLine">
-            <span class="text-muted">Mining reward</span><strong :class="detailValue">{{ formatMoney(dailyReward) }}</strong>
+            <span class="text-muted">{{ copy.results.reward }}</span><strong :class="detailValue">{{ formatMoney(dailyReward) }}</strong>
           </div><div :class="detailLine">
-            <span class="text-muted">Electricity <small :class="detailUnit">C1</small></span><span class="tabular-nums">−{{ formatMoney(result.powerCostC1) }}</span>
+            <span class="text-muted">{{ copy.results.electricity }} <small :class="detailUnit">C1</small></span><span class="tabular-nums">−{{ formatMoney(result.powerCostC1) }}</span>
           </div><div :class="detailLine">
-            <span class="text-muted">Service fee <small :class="detailUnit">C2</small></span><span class="tabular-nums">−{{ formatMoney(result.serviceCostC2) }}</span>
+            <span class="text-muted">{{ copy.results.serviceFee }} <small :class="detailUnit">C2</small></span><span class="tabular-nums">−{{ formatMoney(result.serviceCostC2) }}</span>
           </div>
         </div>
       </div>
       <div v-if="upgrades?.length" class="mt-[17px] rounded-[14px] border border-border bg-panel px-5 py-[17px]">
         <div :class="detailHeading">
           <span class="text-[#ae93e8]"><AppIcon name="bolt" class="h-4 w-4" /></span><h3 :class="detailTitle">
-            Worth upgrading?
+            {{ copy.results.upgrade }}
           </h3>
         </div>
         <p class="mb-[13px] text-[12px] leading-[1.6] text-dim">
-          GoMining's price to improve this miner's efficiency, and how long the electricity saving takes to repay it.
+          {{ copy.results.upgradeDetails }}
         </p>
         <div class="max-h-[220px] overflow-auto">
           <UpgradeOptionsTable :options="upgrades" />
@@ -173,14 +177,14 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
       </div>
 
       <p class="mt-3 text-[12px] text-dim">
-        {{ period === 30 ? 'Monthly estimates use 30 days. ' : '' }}Annual estimates use 365 days, without reinvestment.
+        {{ period === 30 ? copy.results.monthNote : '' }}{{ copy.results.yearNote }}
       </p>
     </template>
     <div v-else class="flex flex-col items-center rounded-[14px] border border-border bg-panel px-[30px] py-[90px] text-center">
       <span class="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[11px] bg-[#202030] text-[#ada1cc]"><AppIcon name="chart" class="h-5 w-5" /></span><h3 class="mb-2 mt-5 text-[18px]">
-        No estimate yet
+        {{ copy.results.empty }}
       </h3><p class="max-w-[320px] text-[14px] leading-[1.7] text-muted">
-        Fix the inputs in the form to see one.
+        {{ copy.results.fixInputs }}
       </p>
     </div>
   </section>

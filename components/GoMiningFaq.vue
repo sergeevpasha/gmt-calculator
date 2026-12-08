@@ -1,17 +1,31 @@
 <script setup lang="ts">
-import type { FunctionalComponent } from 'vue'
+import type { FunctionalComponent, VNode } from 'vue'
 import type { FaqItem, FaqText } from '~/data/faq'
+
+const { copy } = useSiteLocale()
 
 // The answers come from buildFaq, the same list the page's FAQPage structured data is made from, so this only
 // lays them out: paragraphs, lists and links, and no words of its own inside an answer.
 defineProps<{ items: FaqItem[] }>()
 
 const linkClass = 'focus-ring rounded-sm text-[#b9a6f5] underline decoration-[#b9a6f566] underline-offset-2 hover:text-text hover:decoration-current'
-// Text and links rendered back to back. In a template, the line breaks the linter wants around each piece would
-// turn into spaces before full stops and commas.
-const RichText: FunctionalComponent<{ text: FaqText }> = props => props.text.map(part => typeof part === 'string'
-  ? part
-  : h('a', { href: part.href, class: linkClass, target: '_blank', rel: 'noopener' }, part.text))
+// The browser merges adjacent text in server HTML. Merge the same runs in Vue so hydration matches.
+const RichText: FunctionalComponent<{ text: FaqText }> = ({ text }) => {
+  const children: Array<string | VNode> = []
+  for (const part of text) {
+    if (typeof part === 'string') {
+      const last = children[children.length - 1]
+      if (typeof last === 'string') {
+        children[children.length - 1] = last + part
+      } else {
+        children.push(part)
+      }
+    } else {
+      children.push(h('a', { href: part.href, class: linkClass, target: '_blank', rel: 'noopener', hreflang: 'en' }, part.text))
+    }
+  }
+  return children
+}
 </script>
 <template>
   <section class="mt-6 rounded-2xl border border-border bg-panel px-[26px] py-[23px] to-800:p-5 to-480:p-[17px]" aria-labelledby="faq-title">
@@ -19,10 +33,10 @@ const RichText: FunctionalComponent<{ text: FaqText }> = props => props.text.map
       <span class="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[11px] bg-[#202030] text-[#ada1cc] to-480:hidden"><AppIcon name="info" class="h-5 w-5" /></span>
       <div class="min-w-0 flex-1">
         <h2 id="faq-title" class="text-[14px] font-[550]">
-          GoMining questions, answered
+          {{ copy.faq.title }}
         </h2>
         <p class="mt-1 text-[12px] text-dim">
-          Short answers, using the payout and fees shown above. GoMining's own documentation is linked for the rules it sets.
+          {{ copy.faq.intro }}
         </p>
       </div>
     </div>
