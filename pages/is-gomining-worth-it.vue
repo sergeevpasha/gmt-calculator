@@ -2,7 +2,7 @@
 import { INVESTMENT_BUDGETS } from '~/composables/useInvest'
 import { faqJsonLd } from '~/data/faq'
 import { paybackGuide, paybackSources } from '~/data/locales/payback-guide'
-import { GUIDE_PATHS, HOME_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
+import { GUIDE_PATHS, HOME_PATHS, MAINTENANCE_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import { SITE_URL } from '~/data/site'
 import { comparePayoutHistory, paybackRows } from '~/utils/worthIt'
 
@@ -290,6 +290,9 @@ const td = 'border-b border-border px-2.5 py-2.5 text-right first:pl-0 first:tex
             {{ messages.risk.threshold(rows[0].efficiency, usd(rows[0].feesUsd, 4)) }}{{ ' ' }}
           </template>
           {{ messages.risk.discounts }} <a :href="sources.maintenance" :hreflang="sourceLanguage" :class="link">{{ messages.risk.discountDocs }}</a>
+          <template v-if="locale === 'de'">
+            <br><a :href="MAINTENANCE_PATHS.de" hreflang="de" :class="link">Wartungskosten mit Ihren Rabatten berechnen</a>
+          </template>
         </p>
         <p>
           <strong class="font-[650] text-label">{{ messages.risk.lasts }}</strong> {{ messages.risk.costs }}

@@ -1,4 +1,4 @@
-import { GUIDE_PATHS, LOCALIZED_PATHS } from './locales/routes'
+import { GUIDE_PATHS, LOCALIZED_PATHS, MAINTENANCE_PATHS } from './locales/routes'
 import type { Locale } from './locales/routes'
 
 // Every page of the site, in the order the header and footer list them. The sitemap is generated from
@@ -19,7 +19,7 @@ export const SITE_PAGES: SitePage[] = [
   { path: '/reinvestment-calculator', label: 'Reinvestment', changesWith: 'payout' },
   { path: '/rewards', label: 'Daily rewards', changesWith: 'payout' },
   { path: '/price-per-th', label: 'Price per TH', changesWith: 'prices' },
-  { path: '/maintenance-fee-calculator', label: 'Maintenance fees', changesWith: 'payout' },
+  { path: MAINTENANCE_PATHS.en, label: 'Maintenance fees', changesWith: 'payout' },
   { path: GUIDE_PATHS.en, label: 'Worth it?', changesWith: 'payout' }
 ]
 

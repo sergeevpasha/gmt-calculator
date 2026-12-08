@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CDN_CACHE_CONTROL, SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { EFFICIENCY_RANGE } from '~/data/efficiency'
-import { GUIDE_PATHS, HOME_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
+import { GUIDE_PATHS, HOME_PATHS, MAINTENANCE_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import { SITE_NAME, SITE_URL } from '~/data/site'
 import { efficiencyLevels, netPerTh, rewardChanges } from '~/utils/rewards'
 
@@ -109,6 +109,7 @@ const wideOnly = 'to-480:hidden'
         {{ copy.rewards.intro }}
       </p>
       <a v-if="locale === 'fr' || locale === 'it' || locale === 'pl'" :href="GUIDE_PATHS[locale]" :hreflang="locale" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">{{ copy.home.worthLink }}</a>
+      <a v-if="locale === 'de'" :href="MAINTENANCE_PATHS.de" hreflang="de" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Wartungskosten nach Rabatt berechnen</a>
     </section>
 
     <p v-if="!latest" :class="panel" class="text-[14px] leading-[1.7] text-muted">
