@@ -3,12 +3,13 @@ import en from '~/data/locales/en'
 import es from '~/data/locales/es'
 import fr from '~/data/locales/fr'
 import it from '~/data/locales/it'
+import pl from '~/data/locales/pl'
 import pt from '~/data/locales/pt'
 import { localeFormats } from '~/data/locales/format'
 import { findLocalizedPage, LOCALES } from '~/data/locales/routes'
 import type { Locale } from '~/data/locales/routes'
 
-const messages = { en, de, es, pt, fr, it }
+const messages = { en, de, es, pt, fr, it, pl }
 
 export function useSiteLocale () {
   const route = useRoute()
