@@ -150,7 +150,7 @@ export function buildFaq (market: MarketData): FaqItem[] {
         {
           paragraph: [
             "Payback is the miner's price divided by what it earns each day after maintenance. ",
-            `1 TH at ${efficiency} W/TH costs ${usd(market.basePriceUsd, 2)}. At the payout of ${date}, before discounts, ${payback(market.basePriceUsd, net)}; `,
+            `1 TH at ${efficiency} W/TH ${market.miners.some(miner => miner.power === 1) ? 'costs' : 'is estimated at'} ${usd(market.basePriceUsd, 2)}. At the payout of ${date}, before discounts, ${payback(market.basePriceUsd, net)}; `,
             `with a ${TOKEN_DISCOUNT_MAX}% discount, ${payback(market.basePriceUsd, netDiscounted)}. `,
             'That assumes the Bitcoin price and the payout stay where they are, which they will not. The investment calculator above works it out for your budget.'
           ]
