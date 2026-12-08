@@ -15,9 +15,13 @@ export function localeFormats (locale: Locale) {
   return { language, number, money, date, percent }
 }
 
-export function parseDecimalInput (value: string): number | '' {
+export function parseDecimalInput (value: string, locale: Locale = 'de'): number | '' {
   const trimmed = value.trim()
-  if (!/^[+-]?(?:(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d*)?|,\d+)$/.test(trimmed)) { return '' }
-  const number = Number(trimmed.replace(/\./g, '').replace(',', '.'))
+  const french = locale === 'fr'
+  const valid = french
+    ? /^[+-]?(?:(?:\d+|\d{1,3}(?:[ \u00A0\u202F]\d{3})+)(?:,\d*)?|,\d+)$/
+    : /^[+-]?(?:(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d*)?|,\d+)$/
+  if (!valid.test(trimmed)) { return '' }
+  const number = Number(trimmed.replace(french ? /[ \u00A0\u202F]/g : /\./g, '').replace(',', '.'))
   return Number.isFinite(number) ? number : ''
 }

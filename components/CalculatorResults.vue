@@ -110,7 +110,7 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
               :style="{ top: `${chartGridlines[index] / chartViewBoxHeight * 100}%` }"
             >{{ tick }}</span>
           </div>
-          <div class="min-w-0 flex-1">
+          <div class="min-w-0 flex-1 [container-type:inline-size]">
             <svg
               class="block h-[170px] w-full overflow-visible to-800:h-[185px]"
               :class="negative ? 'text-[#f3a2aa]' : 'text-[#ad8aee]'"
@@ -132,7 +132,7 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
               <path :d="graphPath" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke" />
               <circle cx="599" :cy="annualProfit >= 0 ? graphEnd : 179 - graphEnd" r="4" fill="currentColor" />
             </svg>
-            <div class="flex justify-between pb-[18px] text-[12px] text-dim">
+            <div class="projection-labels flex justify-between gap-1 whitespace-nowrap pb-[18px] text-[12px] text-dim">
               <span>{{ copy.results.today }}</span><span v-for="month in [3, 6, 9, 12]" :key="month">{{ copy.results.chartMonth(month) }}</span>
             </div>
           </div>
@@ -196,3 +196,21 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
     </div>
   </section>
 </template>
+
+<style scoped>
+/* Currency ticks take up a variable amount of space beside the plot. */
+@container (width < 15rem) {
+  .projection-labels {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    justify-items: center;
+    /* Use the space below the gutter beside the currency scale. */
+    margin-inline-start: -0.5rem;
+  }
+
+  .projection-labels > :first-child { justify-self: start; }
+  .projection-labels > :last-child { justify-self: end; }
+  .projection-labels > :nth-child(even) { margin-top: 1.5em; }
+}
+</style>
