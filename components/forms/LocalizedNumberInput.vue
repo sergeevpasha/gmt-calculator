@@ -3,10 +3,10 @@ import { parseDecimalInput } from '~/data/locales/format'
 
 defineOptions({ inheritAttrs: false })
 const model = defineModel<number | ''>({ required: true })
-const { locale } = useSiteLocale()
+const { locale, formats } = useSiteLocale()
 const draft = ref<string | null>(null)
-const inputFormat = new Intl.NumberFormat('de-DE', { useGrouping: false, maximumSignificantDigits: 21 })
-const value = computed(() => draft.value ?? (model.value === '' ? '' : inputFormat.format(model.value)))
+const inputFormat = computed(() => new Intl.NumberFormat(formats.value.language, { useGrouping: false, maximumSignificantDigits: 21 }))
+const value = computed(() => draft.value ?? (model.value === '' ? '' : inputFormat.value.format(model.value)))
 
 watch(model, (next) => {
   if (draft.value !== null && parseDecimalInput(draft.value) !== next) {

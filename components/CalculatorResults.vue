@@ -100,7 +100,7 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
           </h3><span class="flex items-center gap-[7px] text-[12px] text-dim"><i class="inline-block h-1.5 w-1.5 rounded-sm bg-[#ad8aee]" /> {{ copy.results.cumulative }}</span>
         </div>
         <div class="mt-2 flex gap-2.5">
-          <div class="flex h-[170px] shrink-0 flex-col justify-between pb-3 pt-[22px] text-[12px] text-dim to-800:h-[185px]" :class="locale === 'de' ? 'w-[71px]' : 'w-[47px]'">
+          <div class="flex h-[170px] shrink-0 flex-col justify-between pb-3 pt-[22px] text-[12px] text-dim to-800:h-[185px]" :class="locale === 'en' ? 'w-[47px]' : 'w-[71px]'">
             <span v-for="(tick, index) in graphTicks" :key="index">{{ tick }}</span>
           </div>
           <div class="min-w-0 flex-1">
