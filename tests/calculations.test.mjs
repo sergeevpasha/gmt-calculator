@@ -5,8 +5,9 @@ import { test } from 'node:test'
 import { loadModule, root } from './load-module.mjs'
 
 const { EFFICIENCY_RANGE, marketSnapshot, normalizeMarket, parseSnapshot } = loadModule('data/gomining')
-const { useInvest } = loadModule('composables/useInvest')
+const { INVESTMENT_BUDGETS, useInvest } = loadModule('composables/useInvest')
 const { efficiencyLevels, netPerTh, pointBefore, rewardChanges } = loadModule('utils/rewards')
+const { comparePayoutHistory, paybackRows } = loadModule('utils/worthIt')
 const { lastModified, renderSitemap } = loadModule('server/utils/sitemap')
 const { SITE_PAGES } = loadModule('data/pages')
 const { nftProfitCalculator, bestOption, cheapestTerahash, minerPrice, priceAt, energyBonus, efficiencyUpgradeCost, upgradeOptions, publishedEfficiencies, minEfficiency, maxEfficiency, maxPower } = useInvest(() => marketSnapshot)
@@ -307,6 +308,43 @@ test('net per TH uses the same accounting as the calculators, at every supported
   // Less efficient miners net less, and the electricity grows by the same step for each W/TH.
   const nets = levels.map(efficiency => netPerTh(day, efficiency).netUsd)
   nets.slice(1).forEach((net, index) => assert.ok(net < nets[index]))
+})
+
+test('the payback comparison uses the largest affordable size and its actual modeled price', () => {
+  const rows = paybackRows(marketSnapshot)
+  assert.deepEqual([...rows.map(row => row.efficiency)], [...efficiencyLevels(EFFICIENCY_RANGE)])
+  for (const { efficiency, netPayoutUsd, estimates } of rows) {
+    assert.equal(estimates.length, INVESTMENT_BUDGETS.length)
+    estimates.forEach(({ power, price, days }, index) => {
+      assert.equal(price, minerPrice(power, efficiency))
+      assert.ok(price <= INVESTMENT_BUDGETS[index])
+      assert.ok(minerPrice(power + 1, efficiency) > INVESTMENT_BUDGETS[index])
+      assert.equal(days, Math.ceil(price / (power * netPayoutUsd)))
+    })
+  }
+})
+
+test('fees at or above the pool reward give zero payout and no payback at any budget', () => {
+  const baseline = paybackRows(marketSnapshot)[0].feesUsd
+  for (const rewardUsdPerThDay of [baseline, baseline / 2, 0]) {
+    const rows = paybackRows({ ...marketSnapshot, rewardUsdPerThDay })
+    assert.ok(rows.every(row => row.netPayoutUsd === 0 && row.estimates.every(estimate => estimate.days === null)))
+  }
+})
+
+test('the payback page compares a new payout with the start of the archive and keeps the archive end date', () => {
+  const points = [recorded('2026-09-10', 50, 80000), recorded('2026-11-06', 42, 76000)]
+  const market = { ...marketSnapshot, incomeDate: '2026-12-07T03:00:00Z', rewardSatPerThDay: 40, rewardUsdPerThDay: 0.02 }
+  const trend = comparePayoutHistory(points, market)
+  assert.equal(trend.latest.date, '2026-12-07')
+  assert.equal(trend.recordedThrough, points[1])
+  assert.equal(trend.hasGap, true)
+  assert.equal(trend.change.from, points[0])
+  assert.equal(trend.change.satChange, -0.2)
+  assert.equal(trend.change.usdChange, -0.5)
+  assert.equal(comparePayoutHistory([], market).change, undefined)
+  assert.equal(comparePayoutHistory(points, marketSnapshot).latest, points[1])
+  assert.equal(comparePayoutHistory(points, { ...market, incomeDate: '2026-11-07T03:00:00Z' }).hasGap, false)
 })
 
 test('the sitemap lists every page once, dated by the build or by the latest payout', () => {

@@ -13,5 +13,6 @@ export interface SitePage {
 export const SITE_PAGES: SitePage[] = [
   { path: '/', label: 'Calculator', changesWith: 'deploy' },
   { path: '/upgrade-calculator', label: 'Upgrades', changesWith: 'deploy' },
-  { path: '/rewards', label: 'Daily rewards', changesWith: 'payout' }
+  { path: '/rewards', label: 'Daily rewards', changesWith: 'payout' },
+  { path: '/is-gomining-worth-it', label: 'Worth it?', changesWith: 'payout' }
 ]

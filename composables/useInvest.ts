@@ -1,5 +1,7 @@
-import { EFFICIENCY_RANGE } from '~/data/gomining'
+import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import type { EfficiencyLadder, MarketData, MinerPreset } from '~/data/gomining'
+
+export const INVESTMENT_BUDGETS = [500, 1000, 5000, 10000] as const
 
 export interface UpgradeOption {
   // Target W/TH level.

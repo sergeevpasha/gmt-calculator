@@ -1,6 +1,6 @@
 import type { HistoryPoint } from '~/data/gomining'
 
-const DAY = 24 * 60 * 60 * 1000
+export const DAY_MS = 24 * 60 * 60 * 1000
 const SATS_PER_BTC = 100000000
 
 const dayTime = (date: string) => Date.parse(`${date}T00:00:00Z`)
@@ -30,7 +30,7 @@ const relative = (now: number, then: number) => then > 0 ? (now - then) / then :
 export function pointBefore (points: HistoryPoint[], days: number): HistoryPoint | undefined {
   const latest = points[points.length - 1]
   if (!latest) { return undefined }
-  const target = dayTime(latest.date) - days * DAY
+  const target = dayTime(latest.date) - days * DAY_MS
   for (let index = points.length - 1; index >= 0; index--) {
     if (dayTime(points[index].date) <= target) { return points[index] }
   }
@@ -59,7 +59,7 @@ export function rewardChanges (points: HistoryPoint[], periods: number[] = [7, 3
 // rates GoMining applied that day and before any discount: the same accounting as the calculators.
 export function netPerTh (point: HistoryPoint, efficiency: number): NetPerTh {
   const electricityUsd = point.kwhPriceUsd * 24 * efficiency / 1000
-  const netUsd = point.rewardUsdPerThDay - electricityUsd - point.serviceUsdPerThDay
+  const netUsd = point.rewardUsdPerThDay - (electricityUsd + point.serviceUsdPerThDay)
   return { efficiency, electricityUsd, netUsd, netSat: netUsd / point.btcPriceUsd * SATS_PER_BTC }
 }
 

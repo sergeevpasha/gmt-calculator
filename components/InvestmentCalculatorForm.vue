@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useInvest } from '~/composables/useInvest'
+import { INVESTMENT_BUDGETS, useInvest } from '~/composables/useInvest'
 import type { MiningEstimate } from '~/composables/useInvest'
 import type { MarketData } from '~/data/gomining'
 
@@ -75,7 +75,7 @@ watchEffect(calculate)
           </BaseInput>
           <div class="mt-2.5 grid grid-cols-[repeat(4,1fr)] gap-[7px]" aria-label="Investment presets">
             <button
-              v-for="amount in [500, 1000, 5000, 10000]"
+              v-for="amount in INVESTMENT_BUDGETS"
               :key="amount"
               type="button"
               class="transition-control focus-ring min-h-[34px] rounded-md border py-[7px] text-[12px] hover:border-[#684d9c] hover:bg-[#27203b] hover:text-[#c2acff]"
