@@ -27,7 +27,7 @@ export const GOMINING_DOCS = {
   rewards: 'https://docs.gomining.com/en/product/miners/rewards'
 }
 
-export interface FaqLink { text: string, href: string }
+export interface FaqLink { text: string, href: string, hreflang?: string }
 export type FaqText = Array<string | FaqLink>
 export type FaqBlock = { paragraph: FaqText } | { list: FaqText[] }
 export interface FaqItem { id: string, question: string, answer: FaqBlock[] }

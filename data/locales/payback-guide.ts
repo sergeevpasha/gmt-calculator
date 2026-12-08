@@ -1,7 +1,19 @@
 import { GOMINING_DOCS } from '../faq'
 import type { FaqItem } from '../faq'
 
-export const GOMINING_TERMS = 'https://gomining.com/terms'
+const GOMINING_TERMS = 'https://gomining.com/terms'
+const frenchSources = {
+  about: 'https://docs.gomining.com/fr/product/miners/about',
+  maintenance: 'https://docs.gomining.com/fr/product/miners/maintenance-fees-and-discounts',
+  rewards: 'https://docs.gomining.com/fr/product/miners/rewards',
+  faq: 'https://gomining.com/fr/faq',
+  terms: 'https://gomining.com/fr/terms-eu'
+}
+
+export const paybackSources = {
+  en: { ...GOMINING_DOCS, faq: 'https://gomining.com/faq', terms: GOMINING_TERMS },
+  fr: frenchSources
+}
 
 const englishFaq: FaqItem[] = [
   {
@@ -433,4 +445,110 @@ const pt: typeof en = {
   ]
 }
 
-export const paybackGuide = { en, de, es, pt }
+const fr: typeof en = {
+  title: 'GoMining est-il rentable\u202F? Frais, récompenses et délai de récupération',
+  description: 'Comparez les mineurs GoMining selon votre budget et leur efficacité. Voyez comment les frais et les variations des récompenses influent sur le délai de récupération.',
+  headingBefore: '',
+  headingAfter: ' est-il rentable\u202F?',
+  intro: 'Pour récupérer le prix d’achat d’un mineur numérique GoMining, il faut que les récompenses en Bitcoin, après déduction des frais, atteignent ce montant. Comparez le dernier versement publié par GoMining avec le coût d’achat et de fonctionnement d’un mineur. Les montants sont exprimés en dollars américains (USD).',
+  market: {
+    title: 'Dernières données de marché disponibles',
+    payoutDate: 'Versement du',
+    updated: 'Données de marché mises à jour le',
+    saved: 'Les données en direct sont indisponibles. Les estimations reposent sur le relevé enregistré à la date indiquée ci-dessus.',
+    unavailable: 'Les données de marché de GoMining sont indisponibles. Les estimations de frais et de délai de récupération s’afficheront dès qu’elles seront disponibles.',
+    gross: 'Récompense brute du pool par TH et par jour',
+    btcRate: (reward, price) => `${reward} au cours de ${price} par BTC utilisé par GoMining`,
+    electricity: 'Prix de l’électricité',
+    service: 'Frais de service',
+    serviceUnit: '/ TH / jour',
+    none: 'À ces tarifs et sans réduction, les frais de maintenance absorbent toute la récompense en BTC à chaque niveau d’efficacité du tableau.',
+    positive: (positive, total) => `Sans réduction, le versement net en BTC est positif pour ${positive} des ${total} niveaux d’efficacité du tableau.`,
+    source: 'Données de GoMining utilisées pour le calcul'
+  },
+  payback: {
+    title: 'Délai de récupération selon le budget et l’efficacité',
+    intro: 'Pour chaque niveau d’efficacité, le tableau indique la puissance maximale que le budget permet d’acheter, en TH entiers. Les prix proviennent du catalogue GoMining. Pour les configurations qui n’y figurent pas, le calculateur estime le prix à partir des paliers tarifaires et des coefficients de valorisation de GoMining.',
+    sources: 'Prix, données et formules',
+    efficiency: 'Efficacité',
+    noPayback: 'Non estimable',
+    days: days => `${days} jours`,
+    belowOne: 'Moins de 1 TH',
+    formula: 'Pour estimer le délai en jours, divisez le prix du mineur par le versement net quotidien après déduction de la totalité des frais de maintenance. Si le versement net est nul, aucun délai de récupération ne peut être calculé. L’onglet Mineur NFT applique la même formule à récompense, cours du BTC et réduction identiques. Le calcul suppose que ces valeurs restent constantes. Les chiffres du tableau sont arrondis.'
+  },
+  fees: {
+    title: 'Ce que coûtent l’électricité et le service',
+    intro: 'En mode Minage, chaque TH rapporte la récompense brute indiquée plus haut. Pour obtenir le coût quotidien de l’électricité par TH, multipliez le prix du kWh par la valeur en W/TH et par 24 heures, puis divisez par 1\u202F000. Ajoutez les frais de service par TH. Le tableau présente les montants quotidiens en USD pour 1 TH sans réduction. Lorsque les frais atteignent ou dépassent la récompense brute, le versement net est nul.',
+    formulas: 'Formules de calcul des frais de GoMining',
+    payoutFaq: 'FAQ de GoMining sur les récompenses',
+    electricity: 'Électricité',
+    total: 'Frais totaux',
+    net: 'Versement net'
+  },
+  trend: {
+    title: 'Évolution de la récompense par TH',
+    intro: 'Le tableau compare la récompense brute du pool avant déduction des frais. Les montants en USD sont calculés au cours du BTC utilisé par GoMining à la date de chaque versement.',
+    payoutDate: 'Date du versement (UTC)',
+    change: 'Variation',
+    archived: 'Le dernier relevé de l’historique date du',
+    later: 'Le chiffre le plus récent provient du relevé de marché présenté plus haut.',
+    missing: 'Dates sans relevé (UTC)',
+    within: 'Dans l’historique',
+    after: 'Après le dernier relevé',
+    through: ' au ',
+    unavailable: 'Il faut des relevés de deux dates différentes pour mesurer l’évolution. Les données disponibles ne permettent pas encore de faire cette comparaison.',
+    rewards: 'Historique des récompenses quotidiennes GoMining',
+    source: 'Données des versements enregistrés'
+  },
+  risk: {
+    title: 'À quelles conditions peut-on récupérer le prix d’achat\u202F?',
+    exceeds: 'La récompense doit dépasser les frais.',
+    threshold: (efficiency, fees) => `À ${efficiency} W/TH et aux tarifs indiqués, la récompense brute doit dépasser ${fees} par TH et par jour pour dégager un revenu net sans réduction.`,
+    discounts: 'Une baisse du cours du BTC ou de la récompense du pool réduit ce revenu. Les réductions diminuent les frais de maintenance tant qu’elles s’appliquent.',
+    discountDocs: 'Frais de maintenance et réductions chez GoMining',
+    lasts: 'Le revenu net doit se maintenir dans le temps.',
+    costs: 'Sur une période plus longue, les variations de la difficulté de minage, du cours du BTC et des frais peuvent faire évoluer le délai estimé. Le calcul tient compte du prix du mineur et des frais de maintenance quotidiens. Il exclut les améliorations, le réinvestissement, les impôts et les frais de paiement ou de retrait.',
+    resale: 'La revente dépend de la présence d’un acheteur.',
+    resaleDetails: 'Le délai de récupération repose uniquement sur les récompenses de minage. Les conditions de GoMining précisent quels mineurs peuvent être mis en vente. Le prix affiché est celui que demande le vendeur. La vente dépend de l’acceptation de ce prix par un acheteur.',
+    terms: 'Conditions d’utilisation de GoMining pour l’UE, section 8.7 (en anglais)'
+  },
+  check: {
+    title: 'Faites le calcul avec vos propres chiffres',
+    intro: 'Dans l’onglet Investissement, indiquez votre budget et votre réduction sur les frais de maintenance. Si vous avez déjà un mineur, ouvrez l’onglet Mineur NFT et renseignez sa puissance en TH, son efficacité en W/TH et votre réduction. Les deux onglets utilisent le cours du Bitcoin et la récompense quotidienne par TH indiqués en haut de la page. Modifiez ces valeurs pour voir comment le délai évolue.',
+    calculator: 'Ouvrir le calculateur GoMining'
+  },
+  faq: [
+    {
+      id: 'legit',
+      question: 'Qu’achète-t-on avec un mineur numérique GoMining\u202F?',
+      answer: [{
+        paragraph: [
+          'Selon les conditions de GoMining, les mineurs numériques sont émis par BMINE (BVI) Limited. Chaque mineur donne accès à une puissance de minage de Bitcoin définie. Les chiffres de versement présentés ici proviennent de GoMining. ',
+          { text: 'Conditions d’utilisation de GoMining pour l’UE (en anglais)', href: frenchSources.terms }
+        ]
+      }]
+    },
+    {
+      id: 'withdraw-btc',
+      question: 'Peut-on retirer ses récompenses GoMining\u202F?',
+      answer: [{
+        paragraph: [
+          'Pour retirer des BTC vers un portefeuille externe, GoMining demande de vérifier votre identité et de détenir au moins un mineur créé directement sur la plateforme. Le retrait se confirme par authentification à deux facteurs. Les frais varient et s’affichent avant la confirmation. ',
+          { text: 'Modalités de retrait des BTC chez GoMining', href: frenchSources.rewards, hreflang: 'fr' }
+        ]
+      }]
+    },
+    {
+      id: 'reward-change',
+      question: 'Pourquoi les récompenses de minage peuvent-elles baisser\u202F?',
+      answer: [{
+        paragraph: [
+          'Quand la difficulté de minage du Bitcoin augmente, la récompense du pool par TH peut baisser en satoshis. Si le cours du Bitcoin baisse, le même nombre de satoshis vaut moins en dollars. Il reste alors moins de BTC après déduction des frais calculés en USD. ',
+          { text: 'Documentation GoMining sur les récompenses et les frais', href: frenchSources.about, hreflang: 'fr' }
+        ]
+      }]
+    }
+  ]
+}
+
+export const paybackGuide = { en, de, es, pt, fr }
