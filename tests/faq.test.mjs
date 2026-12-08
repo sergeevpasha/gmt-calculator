@@ -84,3 +84,19 @@ test('the German FAQ keeps the same topics and uses localized figures from the s
     assert.equal(stripTags(question.acceptedAnswer.text), answerText(items[index].answer))
   })
 })
+
+test('the Spanish FAQ uses the shared payout and matches the answers in its structured data', () => {
+  const items = buildFaq(marketSnapshot, 'es')
+  assert.equal(JSON.stringify(items.map(item => item.id)), JSON.stringify(buildFaq(marketSnapshot).map(item => item.id)))
+  const text = Object.fromEntries(items.map(item => [item.id, answerText(item.answer)]))
+  assert.equal(items[0].question, '¿Es rentable GoMining?')
+  assert.match(text.profitable, /9 de septiembre de 2026/)
+  assert.match(text.profitable, /0,0390\sUS\$ por TH/)
+  assert.match(text['maintenance-fees'], /0,050\sUS\$ por kWh/)
+  assert.match(text.payback, /18,99\sUS\$/)
+  const data = faqJsonLd(items, 'https://gmt.guru/es/')
+  assert.equal(data['@id'], 'https://gmt.guru/es/#faq')
+  data.mainEntity.forEach((question, index) => {
+    assert.equal(stripTags(question.acceptedAnswer.text), answerText(items[index].answer))
+  })
+})

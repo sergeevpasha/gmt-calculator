@@ -103,7 +103,7 @@ const wideOnly = 'to-480:hidden'
   <div class="pb-[34px] pt-[43px] from-1600:pt-[60px] to-800:pt-[30px]">
     <section class="mb-8 from-1600:mb-10 to-480:mb-[25px]" aria-labelledby="page-title">
       <h1 id="page-title" class="font-display text-[length:clamp(28px,3vw,39px)] font-[650] leading-[1.25] tracking-[-1.5px] to-480:text-[28px] to-480:tracking-[-1.2px]">
-        GoMining<span v-if="locale === 'de'">:</span> <span class="text-purple">{{ copy.rewards.heading }}</span> {{ copy.rewards.perTh }}
+        GoMining<span v-if="locale !== 'en'">:</span> <span class="text-purple">{{ copy.rewards.heading }}</span> {{ copy.rewards.perTh }}
       </h1>
       <p class="mt-[11px] max-w-[760px] text-[16px] leading-[1.6] text-muted">
         {{ copy.rewards.intro }}

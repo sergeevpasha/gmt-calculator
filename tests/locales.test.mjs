@@ -4,25 +4,28 @@ import { loadModule } from './load-module.mjs'
 
 const { findLocalizedPage } = loadModule('data/locales/routes')
 const { localeFormats, parseDecimalInput } = loadModule('data/locales/format')
-const { navigationPages } = loadModule('data/pages')
+const { navigationPages, SITEMAP_PAGES } = loadModule('data/pages')
 
-test('the same locale pair serves either spelling of a page with a trailing slash', () => {
-  for (const [en, de] of [['/', '/de/'], ['/rewards', '/de/rewards']]) {
-    for (const [path, locale] of [[en, 'en'], [de, 'de']]) {
+test('each localized route serves either spelling and has one canonical sitemap entry', () => {
+  for (const paths of [{ en: '/', de: '/de/', es: '/es/' }, { en: '/rewards', de: '/de/rewards', es: '/es/rewards' }]) {
+    for (const [locale, path] of Object.entries(paths)) {
       const page = findLocalizedPage(path)
       assert.equal(page.locale, locale)
-      assert.equal(page.paths.en, en)
-      assert.equal(page.paths.de, de)
+      assert.equal(JSON.stringify(page.paths), JSON.stringify(paths))
+      assert.equal(findLocalizedPage(path.replace(/\/$/, '')).locale, locale)
       assert.equal(findLocalizedPage(path.replace(/\/$/, '') + '/').locale, locale)
+      assert.equal(SITEMAP_PAGES.filter(page => page.path === path).length, 1)
     }
   }
   assert.equal(findLocalizedPage('/upgrade-calculator'), undefined)
-  assert.equal(findLocalizedPage('/de/upgrade-calculator'), undefined)
-  const german = navigationPages('de')
-  assert.equal(german.find(page => page.basePath === '/rewards').path, '/de/rewards')
-  const upgrades = german.find(page => page.basePath === '/upgrade-calculator')
-  assert.equal(upgrades.path, '/upgrade-calculator')
-  assert.equal(upgrades.language, 'en')
+  for (const locale of ['de', 'es']) {
+    assert.equal(findLocalizedPage(`/${locale}/upgrade-calculator`), undefined)
+    const nav = navigationPages(locale)
+    assert.equal(nav.find(page => page.basePath === '/rewards').path, `/${locale}/rewards`)
+    const upgrades = nav.find(page => page.basePath === '/upgrade-calculator')
+    assert.equal(upgrades.path, '/upgrade-calculator')
+    assert.equal(upgrades.language, 'en')
+  }
 })
 
 test('German formatting uses USD, decimal commas and UTC dates', () => {
@@ -37,7 +40,15 @@ test('German formatting uses USD, decimal commas and UTC dates', () => {
   assert.equal(en.date(payout), 'Sep 9, 2026')
 })
 
-test('German decimal inputs preserve fractions, grouping and zero', () => {
+test('Spanish formatting uses USD, decimal commas and UTC dates', () => {
+  const es = localeFormats('es')
+  assert.match(es.money(12345.67), /^12\.345,67\sUS\$$/)
+  assert.equal(es.number(0.04, 4, 4), '0,0400')
+  assert.match(es.percent(0.125), /^12,5\s%$/)
+  assert.equal(es.date('2026-09-09T23:30:00Z'), '9 sept 2026')
+})
+
+test('decimal-comma inputs preserve fractions, grouping and zero', () => {
   for (const [raw, expected] of [['1.234,56', 1234.56], ['1.000', 1000], ['10,5', 10.5], [',5', 0.5], ['-2,5', -2.5], ['0', 0], ['0,', 0]]) {
     assert.equal(parseDecimalInput(raw), expected)
   }

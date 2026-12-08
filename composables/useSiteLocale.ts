@@ -1,10 +1,11 @@
 import de from '~/data/locales/de'
 import en from '~/data/locales/en'
+import es from '~/data/locales/es'
 import { localeFormats } from '~/data/locales/format'
 import { findLocalizedPage, LOCALES } from '~/data/locales/routes'
 import type { Locale } from '~/data/locales/routes'
 
-const messages = { en, de }
+const messages = { en, de, es }
 
 export function useSiteLocale () {
   const route = useRoute()
