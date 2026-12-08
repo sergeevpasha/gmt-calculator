@@ -170,7 +170,7 @@ export default {
     why: 'Perché la ricompensa cambia',
     whyHashrate: 'GoMining distribuisce ai miner ciò che produce il pool, in proporzione ai TH. In satoshi la ricompensa dipende soprattutto dalla difficoltà di mining del Bitcoin. La rete la ricalibra circa ogni due settimane per mantenere una media di dieci minuti per blocco. Quando la potenza di mining della rete sale, a ogni TH spetta una quota minore e la ricompensa scende. Quando la potenza scende, accade il contrario. Nei giorni di maggiore attività incidono anche le commissioni sulle transazioni.',
     whyBitcoinPrice: 'Il valore in dollari dipende anche dal prezzo del Bitcoin. GoMining converte il pagamento giornaliero al proprio cambio BTC. L’importo in USD può quindi cambiare molto da un giorno all’altro anche se quello in satoshi resta quasi uguale.',
-    whyFees: 'L’elettricità e la commissione di servizio si pagano in dollari. Se la ricompensa in dollari scende, resta meno dopo i costi. I miner meno efficienti sono i primi a perdere il margine.'
+    whyFees: 'L’elettricità e la commissione di servizio sono calcolate in USD. Se la ricompensa in dollari scende, resta meno dopo i costi. I miner meno efficienti sono i primi a perdere il margine.'
   },
   history: {
     since: (count: number, date: string) => `${count} ${count === 1 ? 'giorno registrato' : 'giorni registrati'} dal ${date}`,
