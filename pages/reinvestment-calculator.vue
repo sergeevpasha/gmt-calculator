@@ -8,7 +8,10 @@ import { efficiencyLevels } from '~/utils/rewards'
 import { projectReinvestment } from '~/utils/reinvestment'
 
 const { locale, formats } = useSiteLocale()
-const copy = computed(() => reinvestmentCopy[locale.value === 'de' ? 'de' : 'en'])
+const copy = computed(() => reinvestmentCopy[locale.value === 'de' || locale.value === 'es' ? locale.value : 'en'])
+const rulesUrl = computed(() => locale.value === 'es'
+  ? 'https://docs.gomining.com/es/product/miners/rewards#reinversi%C3%B3n-de-recompensas'
+  : GOMINING_DOCS.rewards + '#reward-reinvestment')
 usePageMeta(() => copy.value.title, () => copy.value.description)
 
 const { data } = await useFetch('/api/market', { deep: false, timeout: 10000 })
@@ -78,7 +81,7 @@ const link = 'focus-ring rounded-sm text-purple underline decoration-[#a68aff80]
   <div class="pb-[34px] pt-[43px] from-1600:pt-[60px] to-800:pt-[30px]">
     <header class="mb-7">
       <h1 class="font-display text-[length:clamp(28px,3vw,39px)] font-[650] leading-[1.25] tracking-[-1.5px] to-480:tracking-[-1.2px]">
-        GoMining <span class="text-purple">{{ copy.headingHighlight }}</span>{{ copy.headingSuffix }}
+        {{ copy.headingPrefix }}<span class="text-purple">{{ copy.headingHighlight }}</span>{{ copy.headingSuffix }}
       </h1>
       <p class="mt-3 max-w-[670px] text-[16px] leading-[1.65] text-muted">
         {{ copy.intro }}
@@ -104,6 +107,7 @@ const link = 'focus-ring rounded-sm text-purple underline decoration-[#a68aff80]
             preserve-invalid
             step="any"
             unit="TH"
+            class="!pr-10"
           />
           <BaseInput
             v-else
@@ -114,8 +118,16 @@ const link = 'focus-ring rounded-sm text-purple underline decoration-[#a68aff80]
             preserve-invalid
             step="any"
             unit="USD"
+            class="!pr-12"
           />
-          <BaseSelect id="reinvestment-efficiency" v-model="efficiency" :label="copy.efficiency" :options="efficiencies" unit="W/TH" />
+          <BaseSelect
+            id="reinvestment-efficiency"
+            v-model="efficiency"
+            :label="copy.efficiency"
+            :options="efficiencies"
+            unit="W/TH"
+            class="!pr-9"
+          />
           <BaseInput
             id="reinvestment-discount"
             v-model="discount"
@@ -125,6 +137,7 @@ const link = 'focus-ring rounded-sm text-purple underline decoration-[#a68aff80]
             preserve-invalid
             step="any"
             unit="%"
+            class="!pr-9"
           />
           <BaseInput
             id="reinvestment-share"
@@ -135,6 +148,7 @@ const link = 'focus-ring rounded-sm text-purple underline decoration-[#a68aff80]
             preserve-invalid
             step="any"
             unit="%"
+            class="!pr-9"
           />
           <div class="col-span-full grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-x-2 gap-y-4">
             <BaseSelect id="reinvestment-frequency" v-model="intervalDays" :label="copy.frequency" :options="intervalOptions" />
@@ -219,15 +233,15 @@ const link = 'focus-ring rounded-sm text-purple underline decoration-[#a68aff80]
       </section>
     </div>
 
-    <section v-if="locale === 'de'" :class="[panel, 'mt-6']" aria-labelledby="reinvestment-example">
+    <section v-if="copy.example" :class="[panel, 'mt-6']" aria-labelledby="reinvestment-example">
       <h2 id="reinvestment-example" class="mb-2 text-[17px] font-medium">
-        Rechenbeispiel für den ersten TH-Kauf
+        {{ copy.example.title }}
       </h2>
       <p :class="note">
-        Angenommen, dein Miner bringt nach Wartungsgebühren 2,00 $ am Tag ein. Bei 50 % Reinvestition und einem Kauf alle 7 Tage werden in der ersten Woche 7,00 $ ausgezahlt und 7,00 $ für den Kauf zurückgelegt. Ohne Reinvestition werden die vollen 14,00 $ ausgezahlt.
+        {{ copy.example.rewards }}
       </p>
       <p :class="['mt-2', note]">
-        Bei einem Listenpreis von 20,00 $ pro TH kaufst du am Ende von Tag 7 zusätzlich 0,35 TH. Diese Leistung bringt ab Tag 8 Belohnungen. Endet die Betrachtung vor dem Kauf, bleibt der zurückgelegte Betrag für den nächsten Kauf vorgemerkt.
+        {{ copy.example.purchase }}
       </p>
     </section>
 
@@ -240,7 +254,7 @@ const link = 'focus-ring rounded-sm text-purple underline decoration-[#a68aff80]
       </p>
       <p :class="['mt-2', note]">
         {{ copy.purchaseModel }}
-        <a :href="GOMINING_DOCS.rewards + '#reward-reinvestment'" :class="link">{{ copy.rules }}</a>
+        <a :href="rulesUrl" :class="link">{{ copy.rules }}</a>
       </p>
     </section>
   </div>
