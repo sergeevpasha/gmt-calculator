@@ -8,7 +8,8 @@ usePageMeta(
 )
 
 const rewardsDocs = 'https://docs.gomining.com/en/product/miners/rewards'
-const gameRules = 'https://storage.googleapis.com/gmt-public-prod/legal/Miner_Wars_game_rules_Terms.pdf#page=8'
+const gameRulesPdf = 'https://storage.googleapis.com/gmt-public-prod/legal/Miner_Wars_game_rules_Terms.pdf'
+const gameRules = `${gameRulesPdf}#page=8`
 const satsPerBtc = 100_000_000
 const fund = 40_000_000
 const multiplierSum = 2_000
@@ -63,14 +64,18 @@ const link = 'transition-control focus-ring rounded-sm text-purple underline und
       </h2>
       <ol class="mt-3 list-decimal space-y-2 pl-5">
         <li>Open <strong class="text-text">Rewards</strong> in GoMining. Select Miner Wars, find the completed cycle by week or cycle number, and open its BTC payout breakdown.</li>
-        <li>Compare the cycle total with your GoMining wallet history. Cycles run Tuesday to Tuesday on a 00:00 UTC schedule. GoMining starts processing at the close and says it credits rewards automatically by 18:00 UTC on Tuesday.</li>
-        <li>Check the cycle’s Leaderboard for your clan’s wins. Include the rounds your clan won while you were a member. If the payout is missing from your BTC wallet, check your reward settings for reinvestment in TH or GOMINING.</li>
+        <li>Check the cycle’s Leaderboard for your clan’s wins. The first round to close after Tuesday 00:00 UTC is the last round of the outgoing cycle. The next round starts the new cycle. Count a win only if you were eligible in the winning clan when the round opened.</li>
+        <li>Compare the cycle total with your GoMining wallet history. Processing starts after the cycle closes, and GoMining says it credits rewards automatically by 18:00 UTC on Tuesday. If the payout is missing from your BTC wallet, check your reward settings for reinvestment in TH or GOMINING.</li>
       </ol>
+      <p class="mt-3">
+        <strong class="text-text">Tuesday example.</strong> If the first round to close after midnight UTC opens Monday at 23:58 UTC and closes Tuesday at 00:04 UTC, it belongs to the outgoing cycle. If you joined the winning clan at 00:02 UTC, you were ineligible for that win and could take part from the following round.
+      </p>
       <p class="mt-3">
         BTC goes to members of the winning clan in proportion to their mining power (TH). GOMINING goes to the personal winner from a separate prize pool weighted by round multipliers. The clan owner takes a 5% share of that token prize.
       </p>
       <p class="mt-3 text-[14px]">
-        <a :href="`${rewardsDocs}#miner-wars-rewards`" :class="link">GoMining Rewards documentation</a>
+        <a :href="`${rewardsDocs}#miner-wars-rewards`" :class="link">GoMining Rewards documentation</a> ·
+        <a :href="`${gameRulesPdf}#page=1`" :class="link">Miner Wars game rules, section 3</a>
       </p>
     </section>
 
@@ -188,7 +193,7 @@ const link = 'transition-control focus-ring rounded-sm text-purple underline und
       </h2>
       <ul class="mt-3 list-disc space-y-2 pl-5">
         <li><strong class="text-text">From the completed cycle:</strong> the league BTC fund, sum of multipliers, average round power and your clan’s eligible wins.</li>
-        <li><strong class="text-text">For each win:</strong> its multiplier, league power at the time, and your TH and clan TH at the time.</li>
+        <li><strong class="text-text">For each win:</strong> its multiplier, league power, your eligible TH and clan TH for that round, and your clan membership when the round opened.</li>
         <li><strong class="text-text">From settlement:</strong> the electricity and service amounts applied per round, the fee currency and any separate token debit. To reconstruct the fees, you also need the cycle’s Mining-mode threshold, efficiency and discount values, maintenance rates and conversion rates GoMining used.</li>
       </ul>
       <p class="mt-3">
