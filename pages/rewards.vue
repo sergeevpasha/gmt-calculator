@@ -113,6 +113,7 @@ const wideOnly = 'to-480:hidden'
       <a v-else-if="locale === 'pt'" :href="MAINTENANCE_PATHS.pt" hreflang="pt-BR" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Calcular taxas de manutenção com descontos</a>
       <a v-else-if="locale === 'fr'" :href="MAINTENANCE_PATHS.fr" hreflang="fr" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Estimer les frais de maintenance après réductions</a>
       <a v-else-if="locale === 'it'" :href="MAINTENANCE_PATHS.it" hreflang="it" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Stima i costi di manutenzione dopo gli sconti</a>
+      <a v-else-if="locale === 'pl'" :href="MAINTENANCE_PATHS.pl" hreflang="pl" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Oszacuj opłaty za utrzymanie po zniżkach</a>
     </section>
 
     <p v-if="!latest" :class="panel" class="text-[14px] leading-[1.7] text-muted">

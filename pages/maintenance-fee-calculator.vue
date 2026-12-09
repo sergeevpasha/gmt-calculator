@@ -7,12 +7,8 @@ import { estimateLockVotes, estimateMaintenance, estimateVip, MAX_LOCK_YEARS, op
 import type { GoMinerAvatar, VipRatesByTier } from '~/utils/maintenance'
 
 const { locale, formats } = useSiteLocale()
-const maintenanceLocale = computed(() => {
-  const language = locale.value
-  return language === 'de' || language === 'es' || language === 'pt' || language === 'fr' || language === 'it' ? language : 'en'
-})
-const copy = computed(() => maintenanceCopy[maintenanceLocale.value])
-const sourceLocale = computed(() => maintenanceLocale.value === 'de' ? 'en' : maintenanceLocale.value)
+const copy = computed(() => maintenanceCopy[locale.value])
+const sourceLocale = computed(() => locale.value === 'de' || locale.value === 'pl' ? 'en' : locale.value)
 const sourceLanguage = computed(() => LOCALES[sourceLocale.value].tag)
 const sources = computed(() => maintenanceSources[sourceLocale.value])
 
@@ -434,7 +430,7 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
         <li v-for="source in sources" :key="source.url">
           <a :class="link" :hreflang="sourceLanguage" :href="source.url">{{ source.label }}</a>
         </li>
-        <li v-if="locale === 'de'">
+        <li v-if="locale === 'de' || locale === 'pl'">
           <a :class="link" hreflang="en" href="https://docs.gomining.com/en/product/subscriptions/vip-subscription">Platinum+ subscription</a>
         </li>
       </ul>
