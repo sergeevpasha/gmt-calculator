@@ -2,12 +2,12 @@
 import { buildFaq, faqJsonLd } from '~/data/faq'
 import { marketSnapshot } from '~/data/gomining'
 import { SITE_NAME, SITE_URL } from '~/data/site'
-import { GUIDE_PATHS, HOME_PATHS, LOCALES, MAINTENANCE_PATHS, REWARDS_PATHS, UPGRADE_PATHS } from '~/data/locales/routes'
+import { GUIDE_PATHS, HOME_PATHS, LOCALES, MAINTENANCE_PATHS, REWARDS_PATHS, UPGRADE_PATHS, upgradeLocaleFor } from '~/data/locales/routes'
 import { isRecord } from '~/utils/isRecord'
 
 const { copy, formats, locale, languageTag } = useSiteLocale()
 const guideLocale = computed(() => locale.value === 'de' ? 'en' : locale.value)
-const upgradeLocale = computed(() => locale.value === 'de' ? 'de' : 'en')
+const upgradeLocale = computed(() => upgradeLocaleFor(locale.value))
 
 const { market, status: marketStatus, pending: marketPending, refresh: refreshMarket } = useMarketData()
 const btcPrice = ref<number | ''>(Math.round(marketSnapshot.btcPriceUsd))

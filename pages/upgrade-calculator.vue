@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { useInvest } from '~/composables/useInvest'
+import { upgradeLocaleFor } from '~/data/locales/routes'
 import { upgradeCopy } from '~/data/locales/upgrade'
 
 const { locale, formats } = useSiteLocale()
-const copy = computed(() => locale.value === 'de' ? upgradeCopy.de : upgradeCopy.en)
+const copy = computed(() => upgradeCopy[upgradeLocaleFor(locale.value)])
 usePageMeta(() => copy.value.title, () => copy.value.description)
 
 const { market, status, refresh } = useMarketData()
@@ -32,7 +33,7 @@ const panel = 'rounded-2xl border border-border bg-panel p-[26px] to-1100:p-[22p
   <div class="pb-[34px] pt-[43px] from-1600:pt-[60px] to-800:pt-[30px]">
     <section class="mb-8 from-1600:mb-10 to-480:mb-[25px]" aria-labelledby="page-title">
       <h1 id="page-title" class="font-display text-[length:clamp(28px,3vw,39px)] font-[650] leading-[1.25] tracking-[-1.5px] to-480:text-[28px] to-480:tracking-[-1.2px]">
-        GoMining <span class="text-purple">{{ copy.heading }}</span>
+        {{ copy.headingPrefix }} <span class="text-purple">{{ copy.heading }}</span>
       </h1>
       <p class="mt-[11px] max-w-[760px] text-[16px] leading-[1.6] text-muted">
         {{ copy.intro }}
