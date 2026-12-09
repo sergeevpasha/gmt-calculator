@@ -10,7 +10,7 @@ const { estimateVip, optionalNumber } = loadModule('utils/maintenance')
 test('each localized route serves either spelling and has one canonical sitemap entry', () => {
   const guides = { en: '/is-gomining-worth-it', de: '/de/lohnt-sich-gomining', es: '/es/es-rentable-gomining', pt: '/pt/gomining-vale-a-pena', fr: '/fr/gomining-est-il-rentable', it: '/it/quanto-si-guadagna-con-gomining', pl: '/pl/czy-warto-gomining' }
   const maintenance = { en: '/maintenance-fee-calculator', de: '/de/wartungskosten-rechner', es: '/es/calculadora-tarifas-mantenimiento', pt: '/pt/calculadora-taxas-de-manutencao', fr: '/fr/calculateur-frais-de-maintenance', it: '/it/calcolatore-costi-di-manutenzione', pl: '/pl/kalkulator-oplat-za-utrzymanie' }
-  const upgrades = { en: '/upgrade-calculator', de: '/de/upgrade-rechner', es: '/es/calculadora-mejoras', pt: '/pt/calculadora-de-melhorias' }
+  const upgrades = { en: '/upgrade-calculator', de: '/de/upgrade-rechner', es: '/es/calculadora-mejoras', pt: '/pt/calculadora-de-melhorias', fr: '/fr/calculateur-ameliorations' }
   for (const paths of [
     { en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/', it: '/it/', pl: '/pl/' },
     { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards', pl: '/pl/rewards' },
