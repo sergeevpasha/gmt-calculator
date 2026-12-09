@@ -293,6 +293,9 @@ const td = 'border-b border-border px-2.5 py-2.5 text-right first:pl-0 first:tex
           <template v-if="locale === 'de'">
             <br><a :href="MAINTENANCE_PATHS.de" hreflang="de" :class="link">Wartungskosten mit Ihren Rabatten berechnen</a>
           </template>
+          <template v-else-if="locale === 'pt'">
+            <br><a :href="MAINTENANCE_PATHS.pt" hreflang="pt-BR" :class="link">Calcular o custo de manutenção com seus descontos</a>
+          </template>
         </p>
         <p>
           <strong class="font-[650] text-label">{{ messages.risk.lasts }}</strong> {{ messages.risk.costs }}

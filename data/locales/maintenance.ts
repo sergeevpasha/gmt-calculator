@@ -241,7 +241,88 @@ const es: typeof en = {
   }
 }
 
-export const maintenanceCopy = { en, de, es }
+const pt: typeof en = {
+  title: 'Calculadora de taxas de manutenção e descontos da GoMining',
+  description: 'Estime as taxas de energia elétrica e serviço da GoMining por TH, dia, mês e ano. Veja quanto você economiza com GOMINING, o botão Serviço e os benefícios VIP.',
+  headingPrefix: 'Calculadora de',
+  heading: 'taxas de manutenção',
+  headingSuffix: 'da GoMining',
+  intro: 'Estime o custo para manter sua fazenda de mineração e veja quanto você pode economizar pagando com GOMINING, usando o botão Serviço todos os dias e aproveitando os benefícios VIP.',
+  farm: 'Sua fazenda de mineração',
+  farmHint: 'Se você tem apenas um minerador, informe a potência e a eficiência energética dele.',
+  power: 'Potência total de mineração',
+  efficiency: 'Eficiência média',
+  efficiencyHint: 'Divida a potência elétrica total em watts pela potência de mineração em TH. Use o valor antes do benefício do Cryptile.',
+  discounts: 'Descontos',
+  tokenPayment: 'Pagar a manutenção com GOMINING',
+  tokenHint: 'A GoMining aplica o desconto quando o pagamento com tokens está ativado e há saldo disponível na carteira virtual para cobrir a taxa do dia.',
+  coveredDays: 'Dias de manutenção cobertos',
+  coverageHint: 'Informe o número de dias exibido na GoMining, incluindo a cobertura de tokens bloqueados elegíveis. A cada 18 dias, o desconto aumenta em 1 ponto percentual, até 20%.',
+  streak: 'Dias seguidos usando o botão Serviço',
+  streakHint: 'Cada dia consecutivo (UTC) acrescenta 0,3 ponto percentual de desconto, até 3% em 10 dias. Se você pular um dia, a contagem recomeça.',
+  daysUnit: 'dias',
+  vip: 'Nível VIP da sua conta',
+  vipRate: tier => `Desconto VIP do nível ${tier}`,
+  vipHint: 'Informe o percentual que a GoMining mostra para esse nível. Se deixar o campo em branco, o cálculo usa 0%.',
+  miningMode: 'Desconto do modo de mineração',
+  miningModeHint: 'Informe o percentual exibido na sua conta da GoMining. Ele varia conforme as votações. Para mineradores em período de teste, deixe o campo em branco.',
+  lock: 'Estimar o nível VIP com tokens bloqueados',
+  lockHint: 'O cálculo compara o nível obtido com seus votos veGOMINING ao nível da sua conta e usa o mais alto.',
+  lockedTokens: 'Tokens GOMINING bloqueados',
+  timeLeft: 'Tempo restante',
+  yearsUnit: 'anos',
+  votes: count => `Cerca de ${count} votos veGOMINING`,
+  avatarDetails: 'Avatar GoMiner e Platinum+',
+  avatar: 'Avatar GoMiner ativo',
+  avatars: {
+    none: { label: 'Nenhum', hint: 'Selecione o avatar que você usa como foto de perfil na GoMining.' },
+    human: { label: 'Human', hint: 'Aplica automaticamente o desconto máximo de 3% do botão Serviço.' },
+    cryptile: { label: 'Cryptile', hint: 'Reduz a média da sua fazenda em até 1 W/TH, com limite de 20 W/TH. Se a média já for de 20 W/TH ou menos, ela permanece igual.' },
+    luminar: { label: 'Luminar', hint: 'Aumenta seu nível VIP em um nível, até o máximo de Elite.' }
+  },
+  platinumPlus: 'Assinatura Platinum+ ativa',
+  platinumHint: 'Aplica o desconto do nível Platinum I se ele for maior que o desconto do seu nível VIP.',
+  cost: 'Custo de manutenção',
+  savedRates: 'Taxas salvas da GoMining',
+  rates: 'Taxas da GoMining',
+  payout: date => `pagamento de ${date} (UTC)`,
+  electricity: 'Energia elétrica',
+  service: 'Serviço',
+  serviceUnit: '/ TH / dia',
+  afterDiscounts: 'por dia com descontos',
+  costTable: 'Tabela de custos de manutenção',
+  period: 'Período',
+  perThDay: 'Por TH por dia',
+  day: 'Dia',
+  month: 'Mês',
+  year: 'Ano',
+  before: 'Antes',
+  after: 'Depois',
+  periodHint: 'As colunas de energia elétrica e serviço mostram os valores em dólares americanos (USD) antes dos descontos. Com as taxas exibidas, o cálculo considera 30 dias por mês e 365 dias por ano.',
+  savings: 'Economia por desconto',
+  savingsTable: 'Tabela de descontos e economia',
+  discount: 'Desconto',
+  tokenSaving: 'Pagamento com GOMINING',
+  humanSaving: 'Serviço (Human)',
+  streakSaving: 'Dias seguidos de Serviço',
+  miningModeSaving: 'Modo de mineração',
+  cryptileSaving: 'Economia de energia com Cryptile',
+  effectiveEfficiency: rate => `Consumo efetivo de ${rate} W/TH`,
+  totalSaving: 'Economia total',
+  savingsHint: 'Os percentuais são somados e aplicados às taxas de energia elétrica e serviço. Com um Cryptile ativo, o cálculo reduz o consumo de energia antes de aplicar os descontos.',
+  method: 'Como a GoMining calcula as taxas de manutenção',
+  formula: 'O custo diário de energia elétrica é TH × W/TH × 24 ÷ 1.000 × o preço do kWh. Para calcular a taxa diária de serviço, multiplique a taxa por TH pela potência de mineração em TH. A calculadora se aplica aos mineradores padrão de Bitcoin no modo de mineração.',
+  sourcesLanguage: '',
+  errors: {
+    farm: 'Informe valores maiores que zero para a potência de mineração e a eficiência energética.',
+    days: 'Informe um valor maior ou igual a zero para os dias cobertos e um número inteiro maior ou igual a zero para os dias seguidos de uso do botão Serviço.',
+    lock: max => `Informe uma quantidade de tokens maior ou igual a zero e um prazo restante entre 0 e ${max} anos.`,
+    discount: 'Informe percentuais de 0 a 100%. Use vírgula para separar as casas decimais.',
+    total: 'A soma dos descontos não pode ultrapassar 100%.'
+  }
+}
+
+export const maintenanceCopy = { en, de, es, pt }
 
 export const maintenanceSources = {
   en: [
@@ -256,5 +337,12 @@ export const maintenanceSources = {
     { label: 'Bloqueos y votos veGOMINING', url: 'https://docs.gomining.com/es/product/gomining-token/tokenomics/vegomining-and-locks' },
     { label: 'Ventajas de los avatares GoMiner', url: 'https://docs.gomining.com/es/product/miners/collections/gominers-avatars' },
     { label: 'Suscripción Platinum+', url: 'https://docs.gomining.com/es/product/subscriptions/vip-subscription' }
+  ],
+  pt: [
+    { label: 'Taxas de manutenção e descontos', url: 'https://docs.gomining.com/pt-BR/product/miners/maintenance-fees-and-discounts' },
+    { label: 'Requisitos dos níveis VIP', url: 'https://gomining.com/br/vip' },
+    { label: 'Bloqueios e votos veGOMINING', url: 'https://docs.gomining.com/pt-BR/product/gomining-token/tokenomics/vegomining-and-locks' },
+    { label: 'Benefícios dos avatares GoMiner', url: 'https://docs.gomining.com/pt-BR/product/miners/collections/gominers-avatars' },
+    { label: 'Assinatura Platinum+', url: 'https://docs.gomining.com/pt-BR/product/subscriptions/vip-subscription' }
   ]
 }

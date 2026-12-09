@@ -2,13 +2,19 @@
 import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { marketSnapshot } from '~/data/gomining'
 import { maintenanceCopy, maintenanceSources } from '~/data/locales/maintenance'
+import { LOCALES } from '~/data/locales/routes'
 import { estimateLockVotes, estimateMaintenance, estimateVip, MAX_LOCK_YEARS, optionalNumber, VIP_LEVELS } from '~/utils/maintenance'
 import type { GoMinerAvatar, VipRatesByTier } from '~/utils/maintenance'
 
 const { locale, formats } = useSiteLocale()
-const copy = computed(() => maintenanceCopy[locale.value === 'de' || locale.value === 'es' ? locale.value : 'en'])
-const sourceLanguage = computed(() => locale.value === 'es' ? 'es' : 'en')
-const sources = computed(() => maintenanceSources[sourceLanguage.value])
+const maintenanceLocale = computed(() => {
+  const language = locale.value
+  return language === 'de' || language === 'es' || language === 'pt' ? language : 'en'
+})
+const copy = computed(() => maintenanceCopy[maintenanceLocale.value])
+const sourceLocale = computed(() => maintenanceLocale.value === 'de' ? 'en' : maintenanceLocale.value)
+const sourceLanguage = computed(() => LOCALES[sourceLocale.value].tag)
+const sources = computed(() => maintenanceSources[sourceLocale.value])
 
 usePageMeta(() => copy.value.title, () => copy.value.description)
 
@@ -116,7 +122,7 @@ const savings = computed(() => {
     .filter(key => key !== 'platinumPlus' || platinumPlus.value)
     .map(key => ({
       label: labels[key],
-      rate: `${number(discounts[key])}${locale.value === 'en' ? '' : '\u00A0'}%`,
+      rate: `${number(discounts[key])}${locale.value === 'de' || locale.value === 'es' ? '\u00A0' : ''}%`,
       dailyUsd: discountBasis * discounts[key] / 100 * Number(power.value)
     }))
   if (avatar.value === 'cryptile') {
