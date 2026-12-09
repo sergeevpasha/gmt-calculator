@@ -130,5 +130,27 @@ export const upgradeCopy = {
     explanation: 'Come funzionano gli upgrade di efficienza',
     steps: 'A parità di potenza di mining, un valore più basso in W/TH indica un consumo elettrico minore. GoMining addebita una tariffa per TH a ogni passaggio. Per passare da 20 a 18 W/TH si sommano i costi dei due passaggi.',
     payback: 'Uno sconto maggiore sui costi di manutenzione riduce la spesa per l’elettricità, quindi l’upgrade fa risparmiare meno ogni giorno. Per calcolare il tempo di recupero, dividi il costo dell’upgrade per il risparmio giornaliero alle tariffe indicate. Il valore del miner è il prezzo stimato di un miner GoMining con la stessa potenza di mining al livello di efficienza desiderato.'
+  },
+  pl: {
+    title: 'Kalkulator ulepszeń GoMining · Koszt, oszczędności i czas zwrotu',
+    description: 'Porównaj koszty ulepszeń GoMining, dzienne oszczędności na prądzie, czas zwrotu i szacowaną wartość koparki po ulepszeniu.',
+    headingPrefix: 'Kalkulator',
+    heading: 'ulepszeń GoMining',
+    intro: 'Sprawdź, ile kosztuje poprawa efektywności energetycznej koparki, ile dziennie zaoszczędzisz na prądzie i kiedy ulepszenie się zwróci.',
+    miner: 'Twoja koparka',
+    efficiency: 'Obecna efektywność energetyczna',
+    efficiencyHint: (min: number, max: number) => `Liczba całkowita od ${min} do ${max}`,
+    power: 'Moc wydobywcza',
+    discount: 'Zniżka na opłaty za utrzymanie',
+    estimates: 'Szacunkowe wyniki ulepszeń',
+    liveRates: 'Bieżące stawki GoMining',
+    savedRates: (date: string) => `Zapisane stawki GoMining z ${date} (UTC)`,
+    electricity: 'Prąd',
+    usd: 'Kwoty w USD',
+    lowestEfficiency: (min: number) => `${min} W/TH to najwyższa efektywność uwzględniona w kalkulatorze.`,
+    validation: (min: number, max: number, powerLimit: string) => `Podaj efektywność od ${min} do ${max} W/TH i moc od 1 do ${powerLimit} TH w liczbach całkowitych oraz zniżkę od 0 do 100%.`,
+    explanation: 'Jak działają ulepszenia efektywności',
+    steps: 'Im mniej W/TH, tym mniej prądu zużywa koparka przy tej samej mocy wydobywczej. GoMining nalicza opłatę za każdy TH na każdym etapie ulepszenia. Przy przejściu z 20 na 18 W/TH sumujemy opłaty za oba etapy.',
+    payback: 'Większa zniżka na utrzymanie obniża koszt prądu, więc ulepszenie daje mniejsze dzienne oszczędności. Aby obliczyć czas zwrotu, podziel koszt ulepszenia przez dzienną oszczędność przy podanych stawkach. Wartość koparki to szacowana cena koparki GoMining o tej samej mocy wydobywczej i docelowej efektywności.'
   }
 }

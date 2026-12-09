@@ -2,12 +2,11 @@
 import { buildFaq, faqJsonLd } from '~/data/faq'
 import { marketSnapshot } from '~/data/gomining'
 import { SITE_NAME, SITE_URL } from '~/data/site'
-import { GUIDE_PATHS, HOME_PATHS, LOCALES, MAINTENANCE_PATHS, REWARDS_PATHS, UPGRADE_PATHS, upgradeLocaleFor } from '~/data/locales/routes'
+import { GUIDE_PATHS, HOME_PATHS, LOCALES, MAINTENANCE_PATHS, REWARDS_PATHS, UPGRADE_PATHS } from '~/data/locales/routes'
 import { isRecord } from '~/utils/isRecord'
 
 const { copy, formats, locale, languageTag } = useSiteLocale()
 const guideLocale = computed(() => locale.value === 'de' ? 'en' : locale.value)
-const upgradeLocale = computed(() => upgradeLocaleFor(locale.value))
 
 const { market, status: marketStatus, pending: marketPending, refresh: refreshMarket } = useMarketData()
 const btcPrice = ref<number | ''>(Math.round(marketSnapshot.btcPriceUsd))
@@ -163,7 +162,7 @@ onBeforeUnmount(() => priceRequest?.abort())
           GoMining<span v-if="locale === 'fr'">&#8239;:</span><span v-else-if="locale === 'es' || locale === 'pt' || locale === 'pl'">:</span> <span class="text-purple">{{ copy.home.heading }}</span>
         </h1>
         <p class="mt-[11px] max-w-[760px] text-[16px] leading-[1.6] text-muted">
-          {{ copy.home.intro }} <a :href="UPGRADE_PATHS[upgradeLocale]" :hreflang="LOCALES[upgradeLocale].tag" class="focus-ring rounded-sm text-purple underline underline-offset-2">{{ copy.home.upgradeLink }}</a> {{ copy.home.upgradeLead }}
+          {{ copy.home.intro }} <a :href="UPGRADE_PATHS[locale]" :hreflang="languageTag" class="focus-ring rounded-sm text-purple underline underline-offset-2">{{ copy.home.upgradeLink }}</a> {{ copy.home.upgradeLead }}
         </p>
         <a :href="GUIDE_PATHS[guideLocale]" :hreflang="LOCALES[guideLocale].tag" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">{{ copy.home.worthLink }}</a>
         <a v-if="locale === 'de'" :href="MAINTENANCE_PATHS.de" hreflang="de" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Wartungskosten und Rabatte berechnen</a>

@@ -20,7 +20,7 @@ export default {
     appName: 'Kalkulator opłacalności GoMining',
     heading: 'kalkulator opłacalności',
     intro: 'Oszacuj dzienny zysk, roczny zwrot i czas zwrotu inwestycji w koparkę GoMining. Karta „Inwestycja” pomaga wybrać najopłacalniejszą koparkę w ramach budżetu. Karta „Koparka NFT” pokazuje, ile dziennie zarabia koparka, którą już masz. Wypróbuj też',
-    upgradeLink: 'kalkulator poprawy efektywności (po angielsku)',
+    upgradeLink: 'kalkulator ulepszeń',
     upgradeLead: 'i porównaj koszty ulepszeń oraz czas ich zwrotu.',
     worthLink: 'Czy warto kupić koparkę GoMining? Porównaj koszty i czas zwrotu',
     marketAssumptions: 'Dane rynkowe',
