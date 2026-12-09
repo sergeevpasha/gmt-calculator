@@ -1,4 +1,4 @@
-import { GUIDE_PATHS, LOCALIZED_PATHS, MAINTENANCE_PATHS, UPGRADE_PATHS } from './locales/routes'
+import { GUIDE_PATHS, LOCALIZED_PATHS, MAINTENANCE_PATHS, REINVESTMENT_PATHS, UPGRADE_PATHS } from './locales/routes'
 import type { Locale } from './locales/routes'
 
 // Every page of the site, in the order the header and footer list them. The sitemap is generated from
@@ -18,7 +18,7 @@ export const MINER_WARS_REWARDS_PATH = '/miner-wars-rewards'
 export const SITE_PAGES: SitePage[] = [
   { path: '/', label: 'Calculator', changesWith: 'deploy' },
   { path: UPGRADE_PATHS.en, label: 'Upgrades', changesWith: 'deploy' },
-  { path: '/reinvestment-calculator', label: 'Reinvestment', changesWith: 'payout' },
+  { path: REINVESTMENT_PATHS.en, label: 'Reinvestment', changesWith: 'payout' },
   { path: '/rewards', label: 'Daily rewards', changesWith: 'payout' },
   { path: MINER_WARS_REWARDS_PATH, label: 'Miner Wars', changesWith: 'deploy' },
   { path: '/price-per-th', label: 'Price per TH', changesWith: 'prices' },

@@ -36,7 +36,7 @@ export default {
     nftTab: 'NFT-Rechner',
     disclaimer: 'Die Schätzungen gehen von einem gleichbleibenden Bitcoin-Kurs und einer konstanten Mining-Belohnung aus. Reinvestitionen sind nicht eingerechnet. Die Mining-Schwierigkeit, die Gebühren und die GoMining-Preise ändern sich im Laufe der Zeit.',
     reinvestLead: 'Wie sich der Kauf zusätzlicher TH auf deine Rendite auswirkt, zeigt der',
-    reinvestLink: 'Reinvestitionsrechner (Englisch)'
+    reinvestLink: 'Reinvestitionsrechner'
   },
   navigation: {
     home: 'GMT Calculator Startseite',
