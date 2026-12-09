@@ -108,5 +108,27 @@ export const upgradeCopy = {
     explanation: 'Comment fonctionnent les améliorations de l’efficacité',
     steps: 'Plus la valeur en W/TH est basse, moins le mineur consomme d’électricité à puissance de minage égale. GoMining facture un prix par TH pour chaque étape. Pour passer de 20 à 18 W/TH, les coûts des deux étapes s’additionnent.',
     payback: 'Une réduction plus élevée sur les frais de maintenance diminue votre facture d’électricité. L’amélioration vous fait donc économiser moins chaque jour. Pour calculer le délai de récupération, divisez le coût de l’amélioration par les économies quotidiennes aux tarifs affichés. La valeur du mineur correspond au prix estimé d’un mineur GoMining de même puissance à l’efficacité visée.'
+  },
+  it: {
+    title: 'Calcolatore upgrade GoMining · Costi, risparmio e tempo di recupero',
+    description: 'Confronta i costi degli upgrade di efficienza GoMining, il risparmio giornaliero sull’elettricità, il tempo di recupero e il valore del miner.',
+    headingPrefix: 'Calcolatore',
+    heading: 'upgrade GoMining',
+    intro: 'Stima quanto costa migliorare l’efficienza energetica del tuo miner, quanto risparmieresti al giorno sull’elettricità e in quanto tempo recupereresti la spesa.',
+    miner: 'Il tuo miner',
+    efficiency: 'Efficienza energetica attuale',
+    efficiencyHint: (min: number, max: number) => `Un numero intero tra ${min} e ${max}`,
+    power: 'Potenza di mining',
+    discount: 'Sconto sui costi di manutenzione',
+    estimates: 'Stime degli upgrade',
+    liveRates: 'Tariffe GoMining aggiornate',
+    savedRates: (date: string) => `Tariffe GoMining salvate il ${date} (UTC)`,
+    electricity: 'Elettricità',
+    usd: 'Importi in USD',
+    lowestEfficiency: (min: number) => `${min} W/TH è il livello di efficienza più alto previsto dal calcolatore.`,
+    validation: (min: number, max: number, powerLimit: string) => `Inserisci valori interi per l’efficienza (da ${min} a ${max} W/TH) e la potenza di mining (da 1 a ${powerLimit} TH), e uno sconto tra lo 0 e il 100%.`,
+    explanation: 'Come funzionano gli upgrade di efficienza',
+    steps: 'A parità di potenza di mining, un valore più basso in W/TH indica un consumo elettrico minore. GoMining addebita una tariffa per TH a ogni passaggio. Per passare da 20 a 18 W/TH si sommano i costi dei due passaggi.',
+    payback: 'Uno sconto maggiore sui costi di manutenzione riduce la spesa per l’elettricità, quindi l’upgrade fa risparmiare meno ogni giorno. Per calcolare il tempo di recupero, dividi il costo dell’upgrade per il risparmio giornaliero alle tariffe indicate. Il valore del miner è il prezzo stimato di un miner GoMining con la stessa potenza di mining al livello di efficienza desiderato.'
   }
 }
