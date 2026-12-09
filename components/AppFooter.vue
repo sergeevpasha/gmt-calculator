@@ -18,7 +18,7 @@ const pages = computed(() => navigationPages(locale.value))
         <ul class="flex flex-wrap gap-x-5 gap-y-2">
           <li v-for="page in pages" :key="page.path">
             <a :href="page.path" :hreflang="LOCALES[page.language].tag" class="transition-control focus-ring text-muted no-underline hover:text-text">
-              {{ locale === 'en' ? page.label : copy.navigation.labels[page.basePath] }}
+              {{ copy.navigation.labels[page.basePath] ?? page.label }}
               <span v-if="page.language !== locale" :title="copy.navigation.englishLink">(EN)</span>
             </a>
           </li>
