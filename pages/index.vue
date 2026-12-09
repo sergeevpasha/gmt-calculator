@@ -168,6 +168,7 @@ onBeforeUnmount(() => priceRequest?.abort())
         <a v-if="locale === 'de'" :href="MAINTENANCE_PATHS.de" hreflang="de" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Wartungskosten und Rabatte berechnen</a>
         <a v-else-if="locale === 'pt'" :href="MAINTENANCE_PATHS.pt" hreflang="pt-BR" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Calcular taxas de manutenção e descontos</a>
         <a v-else-if="locale === 'fr'" :href="MAINTENANCE_PATHS.fr" hreflang="fr" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Calculer les frais de maintenance et les réductions</a>
+        <a v-else-if="locale === 'it'" :href="MAINTENANCE_PATHS.it" hreflang="it" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Calcola i costi di manutenzione e gli sconti</a>
       </div>
       <div class="grid h-[67px] w-[67px] place-items-center rounded-[20px] border border-[#9b76f030] bg-[linear-gradient(140deg,#9b76f016,#9b76f002)] to-800:hidden">
         <GoMiningMark class="h-[38px] w-[38px]" role="img" aria-label="GoMining" />

@@ -9,7 +9,7 @@ import type { GoMinerAvatar, VipRatesByTier } from '~/utils/maintenance'
 const { locale, formats } = useSiteLocale()
 const maintenanceLocale = computed(() => {
   const language = locale.value
-  return language === 'de' || language === 'es' || language === 'pt' || language === 'fr' ? language : 'en'
+  return language === 'de' || language === 'es' || language === 'pt' || language === 'fr' || language === 'it' ? language : 'en'
 })
 const copy = computed(() => maintenanceCopy[maintenanceLocale.value])
 const sourceLocale = computed(() => maintenanceLocale.value === 'de' ? 'en' : maintenanceLocale.value)
