@@ -2,6 +2,7 @@ export const upgradeCopy = {
   en: {
     title: 'GoMining Upgrade Calculator · Costs, Savings and Payback',
     description: 'Compare GoMining efficiency upgrade costs, daily electricity savings, payback and miner value. Enter your W/TH, mining power and maintenance discount.',
+    headingPrefix: 'GoMining',
     heading: 'upgrade calculator',
     intro: "See what it costs to improve your miner's energy efficiency, how much you save on electricity each day, and when the upgrade pays for itself.",
     miner: 'Your miner',
@@ -23,6 +24,7 @@ export const upgradeCopy = {
   de: {
     title: 'GoMining Upgrade-Rechner für Kosten, Stromersparnis und Amortisation',
     description: 'Vergleiche die Kosten eines GoMining-Effizienz-Upgrades, die tägliche Stromersparnis, die Amortisationszeit und den Miner-Wert. Gib W/TH, Mining-Leistung und Wartungsrabatt ein.',
+    headingPrefix: 'GoMining',
     heading: 'Upgrade-Rechner',
     intro: 'Berechne, was ein Effizienz-Upgrade für deinen Miner kostet, wie viel du täglich bei den Stromkosten sparst und wann sich das Upgrade amortisiert.',
     miner: 'Dein Miner',
@@ -40,5 +42,27 @@ export const upgradeCopy = {
     explanation: 'So funktionieren Effizienz-Upgrades',
     steps: 'Je niedriger der Wert in W/TH, desto weniger Strom braucht dein Miner bei gleicher Mining-Leistung. GoMining berechnet für jede Effizienzstufe einen Preis pro TH. Bei einem Upgrade von 20 auf 18 W/TH fallen die Kosten für beide Stufen an.',
     payback: 'Ein höherer Wartungsrabatt senkt deine Stromkosten. Dadurch sparst du mit dem Upgrade pro Tag weniger. Die Amortisationszeit ergibt sich aus den Upgrade-Kosten geteilt durch die tägliche Ersparnis bei den angezeigten Tarifen. Der Miner-Wert entspricht dem geschätzten Preis eines GoMining-Miners mit gleicher Mining-Leistung und der gewählten Zieleffizienz.'
+  },
+  es: {
+    title: 'Calculadora de mejoras de GoMining · Coste, ahorro y recuperación',
+    description: 'Compara el coste de las mejoras de eficiencia en GoMining, el ahorro diario en electricidad, el plazo de recuperación y el valor del minero.',
+    headingPrefix: 'Calculadora de',
+    heading: 'mejoras de GoMining',
+    intro: 'Calcula cuánto cuesta mejorar la eficiencia energética de tu minero, cuánto ahorrarías al día en electricidad y cuándo recuperarías el coste de la mejora.',
+    miner: 'Tu minero',
+    efficiency: 'Eficiencia energética actual',
+    efficiencyHint: (min: number, max: number) => `Número entero entre ${min} y ${max}`,
+    power: 'Potencia de minado',
+    discount: 'Descuento de mantenimiento',
+    estimates: 'Estimaciones de las mejoras',
+    liveRates: 'Tarifas actuales de GoMining',
+    savedRates: (date: string) => `Tarifas guardadas de GoMining del ${date} (UTC)`,
+    electricity: 'Electricidad',
+    usd: 'Importes en USD',
+    lowestEfficiency: (min: number) => `${min} W/TH es el nivel más eficiente que cubre esta calculadora.`,
+    validation: (min: number, max: number, powerLimit: string) => `Introduce una eficiencia entera entre ${min} y ${max} W/TH, una potencia de minado entera entre 1 y ${powerLimit} TH y un descuento entre el 0 y el 100 %.`,
+    explanation: 'Cómo funcionan las mejoras de eficiencia',
+    steps: 'Cuanto menor sea el valor en W/TH, menos electricidad consume el minero para la misma potencia de minado. GoMining cobra un precio por TH por cada nivel de mejora. Al pasar de 20 a 18 W/TH, se suman los costes de ambos niveles.',
+    payback: 'Un descuento de mantenimiento mayor reduce el gasto en electricidad, así que la mejora te ahorra menos cada día. El plazo de recuperación se calcula dividiendo el coste de la mejora entre el ahorro diario con las tarifas indicadas. El valor del minero es el precio estimado de un minero de GoMining con la misma potencia de minado y la eficiencia objetivo.'
   }
 }
