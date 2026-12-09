@@ -8,6 +8,7 @@ import { isRecord } from '~/utils/isRecord'
 
 const { copy, formats, locale, languageTag } = useSiteLocale()
 const guideLocale = computed(() => locale.value === 'de' ? 'en' : locale.value)
+const reinvestmentLocale = computed(() => locale.value === 'de' || locale.value === 'es' ? locale.value : 'en')
 
 const { market, status: marketStatus, pending: marketPending, refresh: refreshMarket } = useMarketData()
 const btcPrice = ref<number | ''>(Math.round(marketSnapshot.btcPriceUsd))
@@ -289,7 +290,7 @@ onBeforeUnmount(() => priceRequest?.abort())
     <div class="mt-6 flex items-start gap-2.5 rounded-[10px] border border-[#242733] bg-[#13162080] px-[18px] py-[15px] to-480:p-[13px]">
       <AppIcon name="info" class="mt-0.5 h-[17px] w-[17px] shrink-0 text-dim" /><p class="text-[12px] leading-[1.7] text-dim">
         {{ copy.home.disclaimer }}
-        {{ copy.home.reinvestLead }} <a :href="REINVESTMENT_PATHS[locale === 'de' ? 'de' : 'en']" :hreflang="locale === 'de' ? 'de' : 'en'" class="focus-ring rounded-sm text-purple underline decoration-[#a68aff80] underline-offset-4 hover:text-text">{{ copy.home.reinvestLink }}</a>.
+        {{ copy.home.reinvestLead }} <a :href="REINVESTMENT_PATHS[reinvestmentLocale]" :hreflang="reinvestmentLocale" class="focus-ring rounded-sm text-purple underline decoration-[#a68aff80] underline-offset-4 hover:text-text">{{ copy.home.reinvestLink }}</a>.
       </p>
     </div>
   </div>

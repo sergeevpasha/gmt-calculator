@@ -2,6 +2,7 @@ export const reinvestmentCopy = {
   en: {
     title: 'GoMining TH reinvestment calculator',
     description: 'Compare reinvesting GoMining Bitcoin rewards into more TH with taking payouts. Estimate your mining power, daily rewards and total payouts over one or two years.',
+    headingPrefix: 'GoMining ',
     headingHighlight: 'TH reinvestment',
     headingSuffix: ' calculator',
     intro: 'See how buying more mining power with your Bitcoin rewards changes what you earn and what you keep.',
@@ -43,11 +44,13 @@ export const reinvestmentCopy = {
     liveReading: 'The latest reward reading is from',
     savedReading: 'The saved reward reading is from',
     purchaseModel: 'Each scheduled purchase buys fractional TH at the starting miner’s catalog price per TH and earns rewards from the following day. The model excludes automatic reinvestment minimums, miner eligibility rules, bonuses and withdrawal fees.',
-    rules: 'GoMining’s reinvestment rules'
+    rules: 'GoMining’s reinvestment rules',
+    example: null
   },
   de: {
     title: 'GoMining Reinvestitionsrechner für TH',
     description: 'Vergleiche die Reinvestition deiner GoMining-Bitcoin-Belohnungen in zusätzliche TH mit der Auszahlung. Schätze Mining-Leistung, Tagesgewinn und Auszahlungen über ein oder zwei Jahre.',
+    headingPrefix: 'GoMining ',
     headingHighlight: 'Reinvestitionsrechner',
     headingSuffix: ' für TH',
     intro: 'Vergleiche, wie sich der Kauf zusätzlicher TH mit deinen Bitcoin-Belohnungen auf deine Mining-Leistung, deinen Tagesgewinn und deine Auszahlungen auswirkt.',
@@ -89,6 +92,63 @@ export const reinvestmentCopy = {
     liveReading: 'Die neueste erfasste Mining-Belohnung stammt vom',
     savedReading: 'Die gespeicherte Mining-Belohnung stammt vom',
     purchaseModel: 'Bei jedem geplanten Kauf fließt der vorgemerkte Betrag zu dem Listenpreis pro TH deines Start-Miners in zusätzliche Mining-Leistung. Dabei werden auch Bruchteile eines TH gekauft, die ab dem Folgetag Belohnungen bringen. Das Modell berücksichtigt weder Mindestbeträge für die automatische Reinvestition noch die Voraussetzungen für berechtigte Miner, Boni oder Auszahlungsgebühren.',
-    rules: 'GoMining-Regeln zur Reinvestition'
+    rules: 'GoMining-Regeln zur Reinvestition',
+    example: {
+      title: 'Rechenbeispiel für den ersten TH-Kauf',
+      rewards: 'Angenommen, dein Miner bringt nach Wartungsgebühren 2,00 $ am Tag ein. Bei 50 % Reinvestition und einem Kauf alle 7 Tage werden in der ersten Woche 7,00 $ ausgezahlt und 7,00 $ für den Kauf zurückgelegt. Ohne Reinvestition werden die vollen 14,00 $ ausgezahlt.',
+      purchase: 'Bei einem Listenpreis von 20,00 $ pro TH kaufst du am Ende von Tag 7 zusätzlich 0,35 TH. Diese Leistung bringt ab Tag 8 Belohnungen. Endet die Betrachtung vor dem Kauf, bleibt der zurückgelegte Betrag für den nächsten Kauf vorgemerkt.'
+    }
+  },
+  es: {
+    title: 'Calculadora de reinversión en TH de GoMining',
+    description: 'Compara reinvertir tus recompensas de BTC de GoMining en más TH con cobrar todos los pagos. Estima tu potencia de minado, tu recompensa neta diaria y tus pagos acumulados en uno o dos años.',
+    headingPrefix: 'Calculadora de ',
+    headingHighlight: 'reinversión en TH',
+    headingSuffix: ' de GoMining',
+    intro: 'Compara cómo cambia tu potencia de minado, tu recompensa neta diaria y lo que cobras si compras más TH con parte de tus recompensas de BTC.',
+    plan: 'Tu plan de reinversión',
+    startWith: 'Punto de partida',
+    startingOptions: ['Potencia de tu minero', 'Presupuesto de compra'],
+    power: 'Potencia inicial',
+    budget: 'Presupuesto inicial',
+    efficiency: 'Eficiencia energética',
+    discount: 'Descuento de mantenimiento',
+    share: 'Recompensa a reinvertir',
+    frequency: 'Frecuencia de compra',
+    intervalOptions: ['Cada día', 'Cada 7 días', 'Cada 30 días'],
+    horizon: 'Periodo',
+    horizonOptions: ['1 año (365 días)', '2 años (730 días)'],
+    powerError: (min: string, max: string) => `Introduce una potencia inicial entre ${min} y ${max} TH.`,
+    budgetError: 'Introduce un presupuesto de compra mayor que cero.',
+    percentError: 'Introduce valores entre el 0 y el 100 % para el descuento y el porcentaje de reinversión.',
+    comparison: 'Comparación de la reinversión',
+    lowBudget: (efficiency: string, cost: string) => `Un minero de 1 TH con una eficiencia de ${efficiency} W/TH cuesta unos ${cost}. Aumenta el presupuesto inicial para ver la comparación.`,
+    startingSummary: (power: string, price: string) => `Partes de ${power} TH a ${price} por TH.`,
+    minerCost: (cost: string) => `El coste estimado del minero es de ${cost}.`,
+    loss: (amount: string, days: string) => `En ${days} días, las tarifas de mantenimiento superan las recompensas en ${amount}. En este caso, el importe disponible para reinvertir es cero.`,
+    withReinvestment: 'Con reinversión',
+    withoutReinvestment: 'Sin reinversión',
+    withLegend: 'Con reinversión (arriba)',
+    withoutLegend: 'Sin reinversión (abajo)',
+    caption: 'Potencia de minado, recompensa neta diaria y pagos acumulados estimados con y sin reinversión',
+    day: 'Día',
+    tablePower: 'Potencia (TH)',
+    tableNet: 'Neto al día',
+    tablePayout: 'Pagos acumulados',
+    start: 'Inicio',
+    payoutNote: 'La recompensa neta diaria se calcula con la potencia indicada, tras descontar las tarifas de mantenimiento. Las recompensas reservadas se convierten en potencia en la siguiente compra y quedan fuera de los pagos acumulados.',
+    pending: (day: string, amount: string) => `Al final del día ${day}, quedan ${amount} reservados para la siguiente compra.`,
+    subcentLoss: (cent: string) => `Pérdida inferior a ${cent}`,
+    assumptionsHeading: 'Supuestos de la estimación',
+    assumptions: 'La estimación mantiene fijos los últimos datos disponibles de recompensa de minería, precio del Bitcoin, precio de catálogo por TH y tarifas de mantenimiento durante todo el periodo. Las recompensas, los precios y las tarifas pueden variar. Todos los importes están en dólares estadounidenses (USD).',
+    liveReading: 'La última recompensa registrada corresponde al',
+    savedReading: 'La recompensa guardada corresponde al',
+    purchaseModel: 'En cada compra programada, el importe reservado se usa para comprar fracciones de TH al precio de catálogo por TH del minero inicial. La potencia adicional genera recompensas a partir del día siguiente. El modelo excluye los mínimos de reinversión automática, los requisitos de los mineros, las bonificaciones y las tarifas de retiro.',
+    rules: 'Reglas de reinversión de GoMining',
+    example: {
+      title: 'Ejemplo de la primera compra de TH',
+      rewards: 'Supón que tu minero genera 2,00 US$ al día tras descontar las tarifas de mantenimiento. Si reinviertes el 50 % y compras cada 7 días, en la primera semana cobras 7,00 US$ y reservas otros 7,00 US$ para la compra. Sin reinversión, cobras los 14,00 US$.',
+      purchase: 'Con un precio de catálogo de 20,00 US$ por TH, al final del día 7 adquieres 0,35 TH adicionales. Esa potencia genera recompensas a partir del día 8. Si la estimación termina antes de la compra, el importe reservado queda pendiente para la siguiente compra.'
+    }
   }
 }

@@ -36,7 +36,7 @@ export default {
     nftTab: 'Calculadora de NFT',
     disclaimer: 'Estas estimaciones suponen que el precio de Bitcoin y la recompensa de minería se mantienen constantes y que no reinviertes. La dificultad de minado, las tarifas y los precios de GoMining cambian con el tiempo.',
     reinvestLead: 'Para ver cómo cambia tu rentabilidad al comprar más TH, usa la',
-    reinvestLink: 'calculadora de reinversión (en inglés)'
+    reinvestLink: 'calculadora de reinversión'
   },
   navigation: {
     home: 'Inicio de GMT Calculator',
