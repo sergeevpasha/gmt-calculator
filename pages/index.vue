@@ -163,7 +163,7 @@ onBeforeUnmount(() => priceRequest?.abort())
           GoMining<span v-if="locale === 'fr'">&#8239;:</span><span v-else-if="locale === 'es' || locale === 'pt' || locale === 'pl'">:</span> <span class="text-purple">{{ copy.home.heading }}</span>
         </h1>
         <p class="mt-[11px] max-w-[760px] text-[16px] leading-[1.6] text-muted">
-          {{ copy.home.intro }} <a :href="UPGRADE_PATHS[upgradeLocale]" :hreflang="upgradeLocale" class="focus-ring rounded-sm text-purple underline underline-offset-2">{{ copy.home.upgradeLink }}</a> {{ copy.home.upgradeLead }}
+          {{ copy.home.intro }} <a :href="UPGRADE_PATHS[upgradeLocale]" :hreflang="LOCALES[upgradeLocale].tag" class="focus-ring rounded-sm text-purple underline underline-offset-2">{{ copy.home.upgradeLink }}</a> {{ copy.home.upgradeLead }}
         </p>
         <a :href="GUIDE_PATHS[guideLocale]" :hreflang="LOCALES[guideLocale].tag" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">{{ copy.home.worthLink }}</a>
         <a v-if="locale === 'de'" :href="MAINTENANCE_PATHS.de" hreflang="de" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Wartungskosten und Rabatte berechnen</a>
