@@ -20,7 +20,7 @@ export default {
     appName: 'Calculadora de rentabilidade da GoMining',
     heading: 'calculadora de rentabilidade',
     intro: 'Estime o lucro diário, o retorno e o tempo para recuperar o investimento em um minerador da GoMining. A calculadora de investimento encontra o minerador mais rentável para o seu orçamento. A calculadora de NFT estima quanto rende um minerador que você já tem. Use a',
-    upgradeLink: 'calculadora de melhorias de eficiência (em inglês)',
+    upgradeLink: 'calculadora de melhorias de eficiência',
     upgradeLead: 'para comparar custos e prazos de retorno.',
     worthLink: 'GoMining vale a pena? Compare prazos de retorno e taxas',
     marketAssumptions: 'Dados de mercado',
