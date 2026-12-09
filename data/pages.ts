@@ -13,11 +13,14 @@ export interface SitePage {
   changesWith: 'deploy' | 'payout' | 'prices'
 }
 
+export const MINER_WARS_REWARDS_PATH = '/miner-wars-rewards'
+
 export const SITE_PAGES: SitePage[] = [
   { path: '/', label: 'Calculator', changesWith: 'deploy' },
   { path: UPGRADE_PATHS.en, label: 'Upgrades', changesWith: 'deploy' },
   { path: '/reinvestment-calculator', label: 'Reinvestment', changesWith: 'payout' },
   { path: '/rewards', label: 'Daily rewards', changesWith: 'payout' },
+  { path: MINER_WARS_REWARDS_PATH, label: 'Miner Wars', changesWith: 'deploy' },
   { path: '/price-per-th', label: 'Price per TH', changesWith: 'prices' },
   { path: MAINTENANCE_PATHS.en, label: 'Maintenance fees', changesWith: 'payout' },
   { path: GUIDE_PATHS.en, label: 'Worth it?', changesWith: 'payout' }

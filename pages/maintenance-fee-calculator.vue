@@ -3,6 +3,7 @@ import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { marketSnapshot } from '~/data/gomining'
 import { maintenanceCopy, maintenanceSources } from '~/data/locales/maintenance'
 import { LOCALES } from '~/data/locales/routes'
+import { MINER_WARS_REWARDS_PATH } from '~/data/pages'
 import { estimateLockVotes, estimateMaintenance, estimateVip, MAX_LOCK_YEARS, optionalNumber, VIP_LEVELS } from '~/utils/maintenance'
 import type { GoMinerAvatar, VipRatesByTier } from '~/utils/maintenance'
 
@@ -422,6 +423,9 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
       </h2>
       <p class="mt-2 max-w-[820px] text-[14px] leading-[1.7] text-muted">
         {{ copy.formula }}
+      </p>
+      <p v-if="locale === 'en'" class="mt-3 text-[14px]">
+        <a :href="MINER_WARS_REWARDS_PATH" :class="link">See how maintenance fees affect Miner Wars payouts</a>
       </p>
       <p v-if="copy.sourcesLanguage" class="mt-3" :class="lead">
         {{ copy.sourcesLanguage }}

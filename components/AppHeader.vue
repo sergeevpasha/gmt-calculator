@@ -20,7 +20,7 @@ const hasLongLabels = computed(() => locale.value !== 'en')
         <span class="whitespace-nowrap font-display text-[17px] font-bold tracking-[-.3px] to-480:text-[15px]">GMT <span class="font-medium text-muted">Calculator</span></span>
       </a>
       <!-- Beside the logo on wide screens; on tablets and phones a row of its own under the logo and the GoMining badge. -->
-      <nav class="flex gap-6 self-stretch to-1340:order-last to-1340:mr-0 to-1340:w-full to-1340:flex-wrap to-1340:gap-y-0 to-1340:border-t to-1340:border-border to-1340:pl-0 to-480:gap-x-4" :class="hasLongLabels ? 'order-last w-full flex-wrap gap-y-0 border-t border-border' : 'mr-auto pl-3'" :aria-label="copy.navigation.pages">
+      <nav class="flex gap-5 self-stretch to-1340:order-last to-1340:mr-0 to-1340:w-full to-1340:flex-wrap to-1340:gap-y-0 to-1340:border-t to-1340:border-border to-1340:pl-0 to-480:gap-x-4" :class="hasLongLabels ? 'order-last w-full flex-wrap gap-y-0 border-t border-border' : 'mr-auto pl-3'" :aria-label="copy.navigation.pages">
         <a
           v-for="page in pages"
           :key="page.path"
@@ -33,7 +33,7 @@ const hasLongLabels = computed(() => locale.value !== 'en')
           ]"
           :aria-current="currentPath === page.path ? 'page' : undefined"
         >
-          {{ locale === 'en' ? page.label : copy.navigation.labels[page.basePath] }}
+          {{ copy.navigation.labels[page.basePath] ?? page.label }}
           <span v-if="page.language !== locale" class="ml-1 text-[11px] text-dim" :title="copy.navigation.englishLink">(EN)</span>
         </a>
       </nav>
