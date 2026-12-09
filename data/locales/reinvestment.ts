@@ -53,7 +53,7 @@ export const reinvestmentCopy = {
     intro: 'Vergleiche, wie sich der Kauf zusätzlicher TH mit deinen Bitcoin-Belohnungen auf deine Mining-Leistung, deinen Tagesgewinn und deine Auszahlungen auswirkt.',
     plan: 'Dein Reinvestitionsplan',
     startWith: 'Ausgangspunkt',
-    startingOptions: ['Vorhandene Mining-Leistung', 'Kaufbudget'],
+    startingOptions: ['Eigene Mining-Leistung', 'Kaufbudget'],
     power: 'Mining-Leistung zum Start',
     budget: 'Startbudget',
     efficiency: 'Energieeffizienz',

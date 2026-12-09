@@ -136,8 +136,10 @@ const link = 'focus-ring rounded-sm text-purple underline decoration-[#a68aff80]
             step="any"
             unit="%"
           />
-          <BaseSelect id="reinvestment-frequency" v-model="intervalDays" :label="copy.frequency" :options="intervalOptions" />
-          <BaseSelect id="reinvestment-horizon" v-model="horizonDays" :label="copy.horizon" :options="horizonOptions" />
+          <div class="col-span-full grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-x-2 gap-y-4">
+            <BaseSelect id="reinvestment-frequency" v-model="intervalDays" :label="copy.frequency" :options="intervalOptions" />
+            <BaseSelect id="reinvestment-horizon" v-model="horizonDays" :label="copy.horizon" :options="horizonOptions" class="!pr-9" />
+          </div>
         </div>
       </form>
 
@@ -208,7 +210,7 @@ const link = 'focus-ring rounded-sm text-purple underline decoration-[#a68aff80]
             </table>
           </div>
           <p :class="['mt-3', note]">
-            Daily net reward is the amount after maintenance at the power shown. {{ copy.tablePayout }} excludes rewards set aside for the next purchase.
+            {{ copy.payoutNote }}
             <template v-if="end.withReinvestment.pendingUsd > 0">
               {{ copy.pending(formats.number(end.day), usd(end.withReinvestment.pendingUsd)) }}
             </template>
