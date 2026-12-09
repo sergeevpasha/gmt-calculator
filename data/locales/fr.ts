@@ -20,7 +20,7 @@ export default {
     appName: 'Calculateur de rentabilité GoMining',
     heading: 'calculateur de rentabilité',
     intro: 'Estimez le bénéfice quotidien, le rendement et le délai de récupération de votre investissement dans un mineur GoMining. L’onglet Investissement trouve le mineur le plus rentable pour votre budget. L’onglet Mineur NFT estime ce que rapporte un mineur que vous possédez déjà. Utilisez le',
-    upgradeLink: 'calculateur d’amélioration de l’efficacité (en anglais)',
+    upgradeLink: 'calculateur d’amélioration de l’efficacité',
     upgradeLead: 'pour comparer les coûts et les délais de récupération.',
     worthLink: 'GoMining est-il rentable\u202F? Comparez les délais de récupération et les frais',
     marketAssumptions: 'Données de marché',

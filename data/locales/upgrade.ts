@@ -86,5 +86,27 @@ export const upgradeCopy = {
     explanation: 'Como funcionam as melhorias de eficiência',
     steps: 'Quanto menor o valor em W/TH, menos energia elétrica o minerador consome para a mesma potência de mineração. A GoMining cobra um valor por TH a cada etapa da melhoria. Ao passar de 20 para 18 W/TH, os custos das duas etapas são somados.',
     payback: 'Um desconto maior nas taxas de manutenção reduz o gasto com energia elétrica, então a melhoria gera menos economia por dia. Para calcular o prazo de retorno, divida o custo da melhoria pela economia diária com as tarifas exibidas. O valor do minerador é o preço estimado de um minerador da GoMining com a mesma potência de mineração e a eficiência desejada.'
+  },
+  fr: {
+    title: 'Calculateur d’améliorations GoMining · Coût, économies et délai de récupération',
+    description: 'Comparez le coût des améliorations GoMining, les économies d’électricité par jour, le délai de récupération et la valeur du mineur.',
+    headingPrefix: 'Calculateur',
+    heading: 'd’améliorations GoMining',
+    intro: 'Estimez le coût d’une amélioration de l’efficacité énergétique de votre mineur, les économies d’électricité par jour et le temps nécessaire pour récupérer le coût de l’amélioration.',
+    miner: 'Votre mineur',
+    efficiency: 'Efficacité énergétique actuelle',
+    efficiencyHint: (min: number, max: number) => `Nombre entier de ${min} à ${max}`,
+    power: 'Puissance de minage',
+    discount: 'Réduction sur les frais de maintenance',
+    estimates: 'Estimations des améliorations',
+    liveRates: 'Tarifs GoMining en direct',
+    savedRates: (date: string) => `Tarifs GoMining enregistrés le ${date} (UTC)`,
+    electricity: 'Électricité',
+    usd: 'Montants en USD',
+    lowestEfficiency: (min: number) => `${min} W/TH est le niveau le plus efficace pris en compte par ce calculateur.`,
+    validation: (min: number, max: number, powerLimit: string) => `Saisissez des nombres entiers pour l’efficacité (${min} à ${max} W/TH) et la puissance de minage (1 à ${powerLimit} TH). La réduction doit être comprise entre 0 et 100\u00A0%.`,
+    explanation: 'Comment fonctionnent les améliorations de l’efficacité',
+    steps: 'Plus la valeur en W/TH est basse, moins le mineur consomme d’électricité à puissance de minage égale. GoMining facture un prix par TH pour chaque étape. Pour passer de 20 à 18 W/TH, les coûts des deux étapes s’additionnent.',
+    payback: 'Une réduction plus élevée sur les frais de maintenance diminue votre facture d’électricité. L’amélioration vous fait donc économiser moins chaque jour. Pour calculer le délai de récupération, divisez le coût de l’amélioration par les économies quotidiennes aux tarifs affichés. La valeur du mineur correspond au prix estimé d’un mineur GoMining de même puissance à l’efficacité visée.'
   }
 }
