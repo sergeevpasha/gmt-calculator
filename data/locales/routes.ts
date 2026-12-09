@@ -14,7 +14,7 @@ export const HOME_PATHS = { en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/f
 export const REWARDS_PATHS = { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards', pl: '/pl/rewards' }
 export const GUIDE_PATHS = { en: '/is-gomining-worth-it', de: '/de/lohnt-sich-gomining', es: '/es/es-rentable-gomining', pt: '/pt/gomining-vale-a-pena', fr: '/fr/gomining-est-il-rentable', it: '/it/quanto-si-guadagna-con-gomining', pl: '/pl/czy-warto-gomining' }
 export const MAINTENANCE_PATHS = { en: '/maintenance-fee-calculator', de: '/de/wartungskosten-rechner', es: '/es/calculadora-tarifas-mantenimiento', pt: '/pt/calculadora-taxas-de-manutencao', fr: '/fr/calculateur-frais-de-maintenance', it: '/it/calcolatore-costi-di-manutenzione', pl: '/pl/kalkulator-oplat-za-utrzymanie' }
-export const UPGRADE_PATHS = { en: '/upgrade-calculator', de: '/de/upgrade-rechner', es: '/es/calculadora-mejoras', pt: '/pt/calculadora-de-melhorias', fr: '/fr/calculateur-ameliorations' }
+export const UPGRADE_PATHS = { en: '/upgrade-calculator', de: '/de/upgrade-rechner', es: '/es/calculadora-mejoras', pt: '/pt/calculadora-de-melhorias', fr: '/fr/calculateur-ameliorations', it: '/it/calcolatore-upgrade' }
 
 export function upgradeLocaleFor (locale: Locale): keyof typeof UPGRADE_PATHS {
   return Object.hasOwn(UPGRADE_PATHS, locale) ? locale as keyof typeof UPGRADE_PATHS : 'en'

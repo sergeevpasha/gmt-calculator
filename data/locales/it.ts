@@ -20,7 +20,7 @@ export default {
     appName: 'Calcolatore di redditività GoMining',
     heading: 'calcolatore di redditività',
     intro: 'Stima il profitto giornaliero, il rendimento e il tempo necessario per recuperare l’investimento in un miner GoMining. La scheda Investimento trova il miner più redditizio per il tuo budget. La scheda Miner NFT calcola quanto rende un miner che possiedi già. Usa il',
-    upgradeLink: 'calcolatore degli upgrade di efficienza (in inglese)',
+    upgradeLink: 'calcolatore degli upgrade di efficienza',
     upgradeLead: 'per confrontare costi e tempi di recupero.',
     worthLink: 'Quanto si guadagna con GoMining? Confronta costi e tempi di recupero',
     marketAssumptions: 'Dati di mercato',
