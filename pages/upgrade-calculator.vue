@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { useInvest } from '~/composables/useInvest'
-import { upgradeLocaleFor } from '~/data/locales/routes'
 import { upgradeCopy } from '~/data/locales/upgrade'
 
 const { locale, formats } = useSiteLocale()
-const copy = computed(() => upgradeCopy[upgradeLocaleFor(locale.value)])
+const copy = computed(() => upgradeCopy[locale.value])
 usePageMeta(() => copy.value.title, () => copy.value.description)
 
 const { market, status, refresh } = useMarketData()

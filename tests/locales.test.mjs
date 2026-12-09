@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { loadModule } from './load-module.mjs'
 
-const { findLocalizedPage, upgradeLocaleFor } = loadModule('data/locales/routes')
+const { findLocalizedPage } = loadModule('data/locales/routes')
 const { localeFormats, parseDecimalInput } = loadModule('data/locales/format')
 const { navigationPages, SITEMAP_PAGES } = loadModule('data/pages')
 const { estimateVip, optionalNumber } = loadModule('utils/maintenance')
@@ -10,7 +10,7 @@ const { estimateVip, optionalNumber } = loadModule('utils/maintenance')
 test('each localized route serves either spelling and has one canonical sitemap entry', () => {
   const guides = { en: '/is-gomining-worth-it', de: '/de/lohnt-sich-gomining', es: '/es/es-rentable-gomining', pt: '/pt/gomining-vale-a-pena', fr: '/fr/gomining-est-il-rentable', it: '/it/quanto-si-guadagna-con-gomining', pl: '/pl/czy-warto-gomining' }
   const maintenance = { en: '/maintenance-fee-calculator', de: '/de/wartungskosten-rechner', es: '/es/calculadora-tarifas-mantenimiento', pt: '/pt/calculadora-taxas-de-manutencao', fr: '/fr/calculateur-frais-de-maintenance', it: '/it/calcolatore-costi-di-manutenzione', pl: '/pl/kalkulator-oplat-za-utrzymanie' }
-  const upgrades = { en: '/upgrade-calculator', de: '/de/upgrade-rechner', es: '/es/calculadora-mejoras', pt: '/pt/calculadora-de-melhorias', fr: '/fr/calculateur-ameliorations', it: '/it/calcolatore-upgrade' }
+  const upgrades = { en: '/upgrade-calculator', de: '/de/upgrade-rechner', es: '/es/calculadora-mejoras', pt: '/pt/calculadora-de-melhorias', fr: '/fr/calculateur-ameliorations', it: '/it/calcolatore-upgrade', pl: '/pl/kalkulator-ulepszen' }
   for (const paths of [
     { en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/', it: '/it/', pl: '/pl/' },
     { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards', pl: '/pl/rewards' },
@@ -39,9 +39,8 @@ test('each localized route serves either spelling and has one canonical sitemap 
     assert.equal(fees.path, maintenance[locale] ?? maintenance.en)
     assert.equal(fees.language, Object.hasOwn(maintenance, locale) ? locale : 'en')
     const upgrade = nav.find(page => page.basePath === upgrades.en)
-    assert.equal(upgrade.path, upgrades[locale] ?? upgrades.en)
-    assert.equal(upgrade.language, Object.hasOwn(upgrades, locale) ? locale : 'en')
-    assert.equal(upgradeLocaleFor(locale), upgrade.language)
+    assert.equal(upgrade.path, upgrades[locale])
+    assert.equal(upgrade.language, locale)
   }
 })
 
