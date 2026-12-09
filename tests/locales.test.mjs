@@ -9,7 +9,7 @@ const { estimateVip, optionalNumber } = loadModule('utils/maintenance')
 
 test('each localized route serves either spelling and has one canonical sitemap entry', () => {
   const guides = { en: '/is-gomining-worth-it', de: '/de/lohnt-sich-gomining', es: '/es/es-rentable-gomining', pt: '/pt/gomining-vale-a-pena', fr: '/fr/gomining-est-il-rentable', it: '/it/quanto-si-guadagna-con-gomining', pl: '/pl/czy-warto-gomining' }
-  const maintenance = { en: '/maintenance-fee-calculator', de: '/de/wartungskosten-rechner', es: '/es/calculadora-tarifas-mantenimiento' }
+  const maintenance = { en: '/maintenance-fee-calculator', de: '/de/wartungskosten-rechner', es: '/es/calculadora-tarifas-mantenimiento', pt: '/pt/calculadora-taxas-de-manutencao' }
   for (const paths of [
     { en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/', it: '/it/', pl: '/pl/' },
     { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards', pl: '/pl/rewards' },
@@ -80,8 +80,8 @@ test('decimal-comma inputs preserve fractions, grouping and zero', () => {
   }
 })
 
-test('optional German and Spanish discounts distinguish malformed input from blank and zero', () => {
-  for (const locale of ['de', 'es']) {
+test('optional localized discounts distinguish malformed input from blank and zero', () => {
+  for (const locale of ['de', 'es', 'pt']) {
     for (const [raw, expected] of [['', 0], ['0', 0], ['0,00', 0], ['4,25', 4.25], ['0,75', 0.75]]) {
       const value = parseDecimalInput(raw, locale, true)
       assert.equal(optionalNumber(value), expected)
