@@ -9,7 +9,7 @@ import type { GoMinerAvatar, VipRatesByTier } from '~/utils/maintenance'
 const { locale, formats } = useSiteLocale()
 const maintenanceLocale = computed(() => {
   const language = locale.value
-  return language === 'de' || language === 'es' || language === 'pt' ? language : 'en'
+  return language === 'de' || language === 'es' || language === 'pt' || language === 'fr' ? language : 'en'
 })
 const copy = computed(() => maintenanceCopy[maintenanceLocale.value])
 const sourceLocale = computed(() => maintenanceLocale.value === 'de' ? 'en' : maintenanceLocale.value)
@@ -122,7 +122,7 @@ const savings = computed(() => {
     .filter(key => key !== 'platinumPlus' || platinumPlus.value)
     .map(key => ({
       label: labels[key],
-      rate: `${number(discounts[key])}${locale.value === 'de' || locale.value === 'es' ? '\u00A0' : ''}%`,
+      rate: `${number(discounts[key])}${locale.value === 'de' || locale.value === 'es' || locale.value === 'fr' ? '\u00A0' : ''}%`,
       dailyUsd: discountBasis * discounts[key] / 100 * Number(power.value)
     }))
   if (avatar.value === 'cryptile') {

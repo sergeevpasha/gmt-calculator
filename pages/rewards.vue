@@ -111,6 +111,7 @@ const wideOnly = 'to-480:hidden'
       <a v-if="locale === 'fr' || locale === 'it' || locale === 'pl'" :href="GUIDE_PATHS[locale]" :hreflang="locale" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">{{ copy.home.worthLink }}</a>
       <a v-if="locale === 'de'" :href="MAINTENANCE_PATHS.de" hreflang="de" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Wartungskosten nach Rabatt berechnen</a>
       <a v-else-if="locale === 'pt'" :href="MAINTENANCE_PATHS.pt" hreflang="pt-BR" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Calcular taxas de manutenção com descontos</a>
+      <a v-else-if="locale === 'fr'" :href="MAINTENANCE_PATHS.fr" hreflang="fr" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Estimer les frais de maintenance après réductions</a>
     </section>
 
     <p v-if="!latest" :class="panel" class="text-[14px] leading-[1.7] text-muted">
