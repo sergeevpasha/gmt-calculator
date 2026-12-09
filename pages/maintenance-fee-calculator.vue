@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { marketSnapshot } from '~/data/gomining'
-import { maintenanceCopy } from '~/data/locales/maintenance'
+import { maintenanceCopy, maintenanceSources } from '~/data/locales/maintenance'
 import { estimateLockVotes, estimateMaintenance, estimateVip, MAX_LOCK_YEARS, optionalNumber, VIP_LEVELS } from '~/utils/maintenance'
 import type { GoMinerAvatar, VipRatesByTier } from '~/utils/maintenance'
 
 const { locale, formats } = useSiteLocale()
-const copy = computed(() => locale.value === 'de' ? maintenanceCopy.de : maintenanceCopy.en)
+const copy = computed(() => maintenanceCopy[locale.value === 'de' || locale.value === 'es' ? locale.value : 'en'])
+const sourceLanguage = computed(() => locale.value === 'es' ? 'es' : 'en')
+const sources = computed(() => maintenanceSources[sourceLanguage.value])
 
 usePageMeta(() => copy.value.title, () => copy.value.description)
 
@@ -114,7 +116,7 @@ const savings = computed(() => {
     .filter(key => key !== 'platinumPlus' || platinumPlus.value)
     .map(key => ({
       label: labels[key],
-      rate: `${number(discounts[key])}${locale.value === 'de' ? '\u00A0' : ''}%`,
+      rate: `${number(discounts[key])}${locale.value === 'en' ? '' : '\u00A0'}%`,
       dailyUsd: discountBasis * discounts[key] / 100 * Number(power.value)
     }))
   if (avatar.value === 'cryptile') {
@@ -133,7 +135,7 @@ const lead = 'text-[12px] leading-[1.6] text-dim'
 const summary = 'focus-ring flex cursor-pointer list-none items-center justify-between gap-2 py-2 text-[14px] text-label hover:text-text [&::-webkit-details-marker]:hidden'
 const chevron = 'h-4 w-4 shrink-0 group-open:rotate-180'
 const checkbox = 'h-4 w-4 shrink-0 accent-purple'
-const cell = 'border-b border-border py-2.5 pl-4 text-right first:pl-0 first:text-left to-480:pl-2'
+const cell = 'border-b border-border py-2.5 pl-4 text-right first:pl-0 first:text-left to-480:pl-2 to-360:pl-1'
 const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 hover:text-text'
 </script>
 
@@ -141,7 +143,7 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
   <div class="pb-[34px] pt-[43px] from-1600:pt-[60px] to-800:pt-[30px]">
     <section class="mb-8 to-480:mb-[25px]" aria-labelledby="page-title">
       <h1 id="page-title" class="font-display text-[length:clamp(28px,3vw,39px)] font-[650] leading-[1.25] tracking-[-1.5px] to-480:tracking-[-1.2px]">
-        GoMining<span v-if="locale === 'de'">:</span> <span class="text-purple">{{ copy.heading }}</span><template v-if="copy.headingSuffix">
+        {{ copy.headingPrefix }} <span class="text-purple">{{ copy.heading }}</span><template v-if="copy.headingSuffix">
           {{ ' ' }}{{ copy.headingSuffix }}
         </template>
       </h1>
@@ -422,11 +424,10 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
       <p v-if="copy.sourcesLanguage" class="mt-3" :class="lead">
         {{ copy.sourcesLanguage }}
       </p>
-      <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[13px]" lang="en">
-        <li><a :class="link" hreflang="en" href="https://docs.gomining.com/en/product/miners/maintenance-fees-and-discounts">Maintenance rules</a></li>
-        <li><a :class="link" hreflang="en" href="https://gomining.com/vip">VIP thresholds</a></li>
-        <li><a :class="link" hreflang="en" href="https://docs.gomining.com/en/product/gomining-token/tokenomics/vegomining-and-locks">veGOMINING locks</a></li>
-        <li><a :class="link" hreflang="en" href="https://docs.gomining.com/en/product/miners/collections/gominers-avatars">GoMiner abilities</a></li>
+      <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[13px]" :lang="sourceLanguage">
+        <li v-for="source in sources" :key="source.url">
+          <a :class="link" :hreflang="sourceLanguage" :href="source.url">{{ source.label }}</a>
+        </li>
         <li v-if="locale === 'de'">
           <a :class="link" hreflang="en" href="https://docs.gomining.com/en/product/subscriptions/vip-subscription">Platinum+ subscription</a>
         </li>
