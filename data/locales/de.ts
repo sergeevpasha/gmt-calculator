@@ -20,7 +20,7 @@ export default {
     appName: 'GoMining Rechner für Mining-Gewinne',
     heading: 'Rechner für Mining-Gewinne',
     intro: 'Schätze den Tagesgewinn, die Rendite und die Amortisationszeit eines GoMining-Miners anhand aktueller Auszahlungen, Gebühren und Preise. Der Investitionsrechner findet den profitabelsten Miner für dein Budget. Der NFT-Rechner zeigt, was ein Miner in deinem Besitz täglich einbringt. Mit dem',
-    upgradeLink: 'Rechner für Effizienz-Upgrades (Englisch)',
+    upgradeLink: 'Rechner für Effizienz-Upgrades',
     upgradeLead: 'vergleichst du die Kosten und die Amortisationszeit von Upgrades.',
     worthLink: 'Lohnt sich GoMining? Amortisation und Gebühren im Vergleich (Englisch)',
     marketAssumptions: 'Marktdaten',

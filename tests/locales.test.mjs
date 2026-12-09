@@ -10,11 +10,13 @@ const { estimateVip, optionalNumber } = loadModule('utils/maintenance')
 test('each localized route serves either spelling and has one canonical sitemap entry', () => {
   const guides = { en: '/is-gomining-worth-it', de: '/de/lohnt-sich-gomining', es: '/es/es-rentable-gomining', pt: '/pt/gomining-vale-a-pena', fr: '/fr/gomining-est-il-rentable', it: '/it/quanto-si-guadagna-con-gomining', pl: '/pl/czy-warto-gomining' }
   const maintenance = { en: '/maintenance-fee-calculator', de: '/de/wartungskosten-rechner', es: '/es/calculadora-tarifas-mantenimiento', pt: '/pt/calculadora-taxas-de-manutencao', fr: '/fr/calculateur-frais-de-maintenance', it: '/it/calcolatore-costi-di-manutenzione', pl: '/pl/kalkulator-oplat-za-utrzymanie' }
+  const upgrades = { en: '/upgrade-calculator', de: '/de/upgrade-rechner' }
   for (const paths of [
     { en: '/', de: '/de/', es: '/es/', pt: '/pt/', fr: '/fr/', it: '/it/', pl: '/pl/' },
     { en: '/rewards', de: '/de/rewards', es: '/es/rewards', pt: '/pt/rewards', fr: '/fr/rewards', it: '/it/rewards', pl: '/pl/rewards' },
     guides,
-    maintenance
+    maintenance,
+    upgrades
   ]) {
     for (const [locale, path] of Object.entries(paths)) {
       const page = findLocalizedPage(path)
@@ -26,7 +28,6 @@ test('each localized route serves either spelling and has one canonical sitemap 
       assert.equal(SITEMAP_PAGES.filter(page => page.path === path).length, 1)
     }
   }
-  assert.equal(findLocalizedPage('/upgrade-calculator'), undefined)
   for (const locale of ['de', 'es', 'pt', 'fr', 'it', 'pl']) {
     assert.equal(findLocalizedPage(`/${locale}/upgrade-calculator`), undefined)
     const nav = navigationPages(locale)
@@ -37,9 +38,9 @@ test('each localized route serves either spelling and has one canonical sitemap 
     const fees = nav.find(page => page.basePath === maintenance.en)
     assert.equal(fees.path, maintenance[locale] ?? maintenance.en)
     assert.equal(fees.language, Object.hasOwn(maintenance, locale) ? locale : 'en')
-    const upgrades = nav.find(page => page.basePath === '/upgrade-calculator')
-    assert.equal(upgrades.path, '/upgrade-calculator')
-    assert.equal(upgrades.language, 'en')
+    const upgrade = nav.find(page => page.basePath === upgrades.en)
+    assert.equal(upgrade.path, upgrades[locale] ?? upgrades.en)
+    assert.equal(upgrade.language, Object.hasOwn(upgrades, locale) ? locale : 'en')
   }
 })
 
