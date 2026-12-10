@@ -4,14 +4,17 @@ import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import { GOMINING_DOCS } from '~/data/faq'
 import { marketSnapshot } from '~/data/gomining'
 import { reinvestmentCopy } from '~/data/locales/reinvestment'
+import { getReinvestmentLocale } from '~/data/locales/routes'
 import { efficiencyLevels } from '~/utils/rewards'
 import { projectReinvestment } from '~/utils/reinvestment'
 
 const { locale, formats } = useSiteLocale()
-const copy = computed(() => reinvestmentCopy[locale.value === 'de' || locale.value === 'es' ? locale.value : 'en'])
-const rulesUrl = computed(() => locale.value === 'es'
-  ? 'https://docs.gomining.com/es/product/miners/rewards#reinversi%C3%B3n-de-recompensas'
-  : GOMINING_DOCS.rewards + '#reward-reinvestment')
+const copy = computed(() => reinvestmentCopy[getReinvestmentLocale(locale.value)])
+const localizedRulesUrls: Partial<Record<typeof locale.value, string>> = {
+  es: 'https://docs.gomining.com/es/product/miners/rewards#reinversi%C3%B3n-de-recompensas',
+  pt: 'https://docs.gomining.com/pt-BR/product/miners/rewards#reinvestimento-de-recompensas'
+}
+const rulesUrl = computed(() => localizedRulesUrls[locale.value] ?? GOMINING_DOCS.rewards + '#reward-reinvestment')
 usePageMeta(() => copy.value.title, () => copy.value.description)
 
 const { data } = await useFetch('/api/market', { deep: false, timeout: 10000 })
