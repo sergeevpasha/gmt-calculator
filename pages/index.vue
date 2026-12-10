@@ -118,9 +118,9 @@ const faq = computed(() => buildFaq(market.value, locale.value))
 const description = computed(() => copy.value.home.description)
 usePageMeta(() => copy.value.home.title, description)
 
-// What this page is, in the vocabulary search engines read. Only what the page actually offers: no
-// ratings, no prices, nothing that cannot be checked on the page itself.
 useHead(() => ({
+  meta: [{ name: 'msvalidate.01', content: '8248D0077829945AD51A897248819E7E' }],
+  // Describe only what the page actually offers and readers can check on the page itself.
   script: [{
     type: 'application/ld+json',
     innerHTML: JSON.stringify({
