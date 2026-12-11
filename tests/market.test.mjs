@@ -44,18 +44,20 @@ function tableRows (table) {
   )
 }
 
-function marketRequests ({ now = Date.now, readGoMining, readStoredMarket }) {
+function marketRequests ({ now = Date.now, readGoMining, readStoredMarket, waitUntil = () => {}, timers = { setTimeout, clearTimeout } }) {
   const { default: handler } = loadModule('server/api/market.get', {
-    Date: { now },
+    Date: { now, parse: Date.parse },
     defineEventHandler: handler => handler,
+    getQuery: event => event.query,
     setResponseHeader: (event, name, value) => event.headers.set(name, value),
     console: { error () {} },
     readGoMining,
-    readStoredMarket
-  })
-  return async () => {
+    readStoredMarket,
+    ...timers
+  }, { '@vercel/functions': { waitUntil } })
+  return async (query = {}) => {
     const headers = new Headers()
-    const data = structuredClone(await handler({ headers }))
+    const data = structuredClone(await handler({ headers, query }))
     return { data, cacheControl: headers.get('Cache-Control') }
   }
 }
@@ -118,6 +120,62 @@ test('without an in-memory reading, the route serves the daily reading before th
   assert.deepEqual(await request(), { data: structuredClone(dailyReading), cacheControl: 'no-store' })
   stored = undefined
   assert.deepEqual(await request(), { data: structuredClone(marketSnapshot), cacheControl: 'no-store' })
+})
+
+test('the upgrade deadline serves the newest available reading while the shared refresh is pending', async (t) => {
+  const cachedReading = { ...snapshot, fetchedAt: '2030-01-01T23:54:00.000Z' }
+  const dailyReading = normalizeMarket({ ...snapshot, fetchedAt: '2030-01-02T00:00:00.000Z' }, 'snapshot')
+  const refreshedReading = { ...snapshot, fetchedAt: '2030-01-02T00:05:00.000Z' }
+  let now = Date.parse(cachedReading.fetchedAt)
+  const refresh = Promise.withResolvers()
+  const readGoMining = t.mock.fn()
+  readGoMining.mock.mockImplementationOnce(async () => cachedReading)
+  readGoMining.mock.mockImplementation(() => refresh.promise)
+  let expire
+  let stored = Promise.resolve(dailyReading)
+  const waitUntil = t.mock.fn()
+  const request = marketRequests({
+    now: () => now,
+    readGoMining,
+    readStoredMarket: () => stored,
+    waitUntil,
+    timers: {
+      setTimeout (callback, delay) {
+        assert.equal(delay, 1000)
+        expire = callback
+      },
+      clearTimeout () {}
+    }
+  })
+
+  const live = await request()
+  now += 11 * 60 * 1000
+  const upgrade = request({ for: 'upgrade' })
+  const regular = request()
+  assert.equal(waitUntil.mock.callCount(), 1)
+  const registered = waitUntil.mock.calls[0].arguments[0]
+  await Promise.resolve()
+  expire()
+  assert.deepEqual(await upgrade, { data: structuredClone(dailyReading), cacheControl: 'no-store' })
+  assert.equal(readGoMining.mock.callCount(), 2)
+
+  // If storage also stalls, the in-memory reading can still make the deadline.
+  stored = new Promise(() => {})
+  const fallback = request({ for: 'upgrade' })
+  expire()
+  assert.deepEqual(await fallback, { data: { ...live.data, source: 'snapshot' }, cacheControl: 'no-store' })
+  assert.equal(waitUntil.mock.callCount(), 2)
+  assert.equal(waitUntil.mock.calls[1].arguments[0], registered)
+
+  refresh.resolve(refreshedReading)
+  assert.equal((await registered).fetchedAt, refreshedReading.fetchedAt)
+  const recovered = await regular
+  assert.equal(recovered.data.source, 'live')
+  assert.equal(recovered.data.fetchedAt, refreshedReading.fetchedAt)
+  assert.equal(recovered.cacheControl, liveCacheControl)
+  assert.deepEqual(await request({ for: 'upgrade' }), recovered)
+  assert.equal(waitUntil.mock.callCount(), 2)
+  assert.equal(readGoMining.mock.callCount(), 2)
 })
 
 test('sparse miner prices render on the server and agree with the calculator and daily history', async () => {
