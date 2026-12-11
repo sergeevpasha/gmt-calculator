@@ -1,12 +1,25 @@
 <script setup lang="ts">
 import { useInvest } from '~/composables/useInvest'
+import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
+import { marketSnapshot } from '~/data/gomining'
 import { upgradeCopy } from '~/data/locales/upgrade'
 
 const { locale, formats } = useSiteLocale()
 const copy = computed(() => upgradeCopy[locale.value])
 usePageMeta(() => copy.value.title, () => copy.value.description)
 
-const { market, status, refresh } = useMarketData()
+const { data } = await useFetch('/api/market', {
+  key: 'upgrade-market',
+  deep: false,
+  timeout: 10000
+})
+const market = computed(() => data.value ?? marketSnapshot)
+if (import.meta.server) {
+  useRequestEvent()?.node.res.setHeader('Cache-Control', market.value.source === 'live'
+    ? 'public, max-age=0, s-maxage=600'
+    : SHORT_CDN_CACHE_CONTROL)
+}
+
 const { minEfficiency, maxEfficiency, maxPower, readMinerInputs, upgradeOptions } = useInvest(() => market.value)
 const lowestEfficiency = minEfficiency()
 const highestEfficiency = maxEfficiency()
@@ -18,12 +31,10 @@ const discount = ref<number | ''>(10)
 const miner = computed(() => readMinerInputs(efficiency.value, power.value, discount.value))
 const options = computed(() => miner.value ? upgradeOptions(miner.value.efficiency, miner.value.power, miner.value.discount) : [])
 
-const rates = computed(() => status.value === 'live'
-  ? copy.value.liveRates
-  : copy.value.savedRates(formats.value.date(market.value.fetchedAt)))
-
-// Start with the same bundled rates as the home page so the first render already has estimates.
-onMounted(refresh)
+const rates = computed(() => {
+  const date = formats.value.date(market.value.fetchedAt)
+  return market.value.source === 'live' ? copy.value.liveRates(date) : copy.value.savedRates(date)
+})
 
 const panel = 'rounded-2xl border border-border bg-panel p-[26px] to-1100:p-[22px] to-480:p-[17px]'
 </script>
