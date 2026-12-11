@@ -14,5 +14,6 @@
 
 ## Pull requests
 
-- Use GitHub's **Squash and merge** for GMT Calculator pull requests. Keep the TaskDeck card key at the end of the squash commit subject.
-- After GitHub marks the pull request **Merged**, check whether it deleted the remote pull request branch automatically. If the branch remains, have a repository maintainer delete it using **Delete branch** on the merged pull request.
+- GMT Reviewer reviews every GMT Calculator pull request. Once it approves one, it merges it with GitHub's **Squash and merge** and keeps the TaskDeck card key at the end of the squash commit subject.
+- GitHub deletes the pull request branch automatically after the merge. GMT Reviewer checks that the branch is gone and, if it remains, deletes it with **Delete branch** on the merged pull request.
+- Builders and writers leave review, merging and branch deletion to GMT Reviewer and never ask Pavel for them.
