@@ -3,8 +3,8 @@ import { MAINTENANCE_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import { SITE_NAME } from '~/data/site'
 
 usePageMeta(
-  `GoMining Miner Wars rewards and BTC payout calculation · ${SITE_NAME}`,
-  'Calculate a settled GoMining Miner Wars BTC payout with a two-win example. See how round multipliers, your clan power share and maintenance fees affect what you receive.'
+  `GoMining Miner Wars BTC Payout Guide · ${SITE_NAME}`,
+  'Follow a two-win example to calculate your settled GoMining Miner Wars BTC payout, from your share of each win to the amount credited after fees.'
 )
 
 const rewardsDocs = 'https://docs.gomining.com/en/product/miners/rewards'
