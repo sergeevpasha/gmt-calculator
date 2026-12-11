@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions'
 import { marketSnapshot, normalizeMarket } from '~/data/gomining'
 import type { MarketData } from '~/data/gomining'
 
@@ -52,7 +53,14 @@ export default defineEventHandler(async (event): Promise<MarketData> => {
   let data = cache && cache.expiresAt > Date.now() ? cache.data : undefined
   if (!data) {
     inflight = inflight ?? refreshMarket().finally(() => { inflight = undefined })
-    data = getQuery(event).for === 'upgrade' ? await readUpgradeMarket(inflight) : await inflight
+    if (getQuery(event).for === 'upgrade') {
+      // The upgrade page calls this route through Nitro's local fetch. Register
+      // with the outer Vercel invocation before the page can serve saved rates.
+      waitUntil(inflight)
+      data = await readUpgradeMarket(inflight)
+    } else {
+      data = await inflight
+    }
   }
 
   if (data?.source === 'live') {

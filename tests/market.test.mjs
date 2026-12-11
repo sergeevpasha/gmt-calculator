@@ -44,7 +44,7 @@ function tableRows (table) {
   )
 }
 
-function marketRequests ({ now = Date.now, readGoMining, readStoredMarket, timers = { setTimeout, clearTimeout } }) {
+function marketRequests ({ now = Date.now, readGoMining, readStoredMarket, waitUntil = () => {}, timers = { setTimeout, clearTimeout } }) {
   const { default: handler } = loadModule('server/api/market.get', {
     Date: { now, parse: Date.parse },
     defineEventHandler: handler => handler,
@@ -54,7 +54,7 @@ function marketRequests ({ now = Date.now, readGoMining, readStoredMarket, timer
     readGoMining,
     readStoredMarket,
     ...timers
-  })
+  }, { '@vercel/functions': { waitUntil } })
   return async (query = {}) => {
     const headers = new Headers()
     const data = structuredClone(await handler({ headers, query }))
@@ -133,10 +133,12 @@ test('the upgrade deadline serves the newest available reading while the shared 
   readGoMining.mock.mockImplementation(() => refresh.promise)
   let expire
   let stored = Promise.resolve(dailyReading)
+  const waitUntil = t.mock.fn()
   const request = marketRequests({
     now: () => now,
     readGoMining,
     readStoredMarket: () => stored,
+    waitUntil,
     timers: {
       setTimeout (callback, delay) {
         assert.equal(delay, 1000)
@@ -150,6 +152,8 @@ test('the upgrade deadline serves the newest available reading while the shared 
   now += 11 * 60 * 1000
   const upgrade = request({ for: 'upgrade' })
   const regular = request()
+  assert.equal(waitUntil.mock.callCount(), 1)
+  const registered = waitUntil.mock.calls[0].arguments[0]
   await Promise.resolve()
   expire()
   assert.deepEqual(await upgrade, { data: structuredClone(dailyReading), cacheControl: 'no-store' })
@@ -160,13 +164,17 @@ test('the upgrade deadline serves the newest available reading while the shared 
   const fallback = request({ for: 'upgrade' })
   expire()
   assert.deepEqual(await fallback, { data: { ...live.data, source: 'snapshot' }, cacheControl: 'no-store' })
+  assert.equal(waitUntil.mock.callCount(), 2)
+  assert.equal(waitUntil.mock.calls[1].arguments[0], registered)
 
   refresh.resolve(refreshedReading)
+  assert.equal((await registered).fetchedAt, refreshedReading.fetchedAt)
   const recovered = await regular
   assert.equal(recovered.data.source, 'live')
   assert.equal(recovered.data.fetchedAt, refreshedReading.fetchedAt)
   assert.equal(recovered.cacheControl, liveCacheControl)
   assert.deepEqual(await request({ for: 'upgrade' }), recovered)
+  assert.equal(waitUntil.mock.callCount(), 2)
   assert.equal(readGoMining.mock.callCount(), 2)
 })
 
