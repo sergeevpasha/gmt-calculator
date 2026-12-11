@@ -10,6 +10,7 @@ usePageMeta(() => copy.value.title, () => copy.value.description)
 
 const { data } = await useFetch('/api/market', {
   key: 'upgrade-market',
+  query: { for: 'upgrade' },
   deep: false,
   timeout: 10000
 })
