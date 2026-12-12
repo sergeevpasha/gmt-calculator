@@ -36,7 +36,7 @@ export default {
     nftTab: 'Koparka NFT',
     disclaimer: 'Szacunki zakładają stały kurs bitcoina, stałą nagrodę za wydobycie i brak reinwestycji. Trudność wydobycia, opłaty i ceny GoMining zmieniają się w czasie.',
     reinvestLead: 'Aby sprawdzić, jak zakup dodatkowych TH wpływa na wynik, wypróbuj',
-    reinvestLink: 'kalkulator reinwestycji (po angielsku)'
+    reinvestLink: 'kalkulator reinwestycji'
   },
   navigation: {
     home: 'Strona główna GMT Calculator',

@@ -4,12 +4,11 @@ import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import { GOMINING_DOCS } from '~/data/faq'
 import { marketSnapshot } from '~/data/gomining'
 import { reinvestmentCopy } from '~/data/locales/reinvestment'
-import { getReinvestmentLocale } from '~/data/locales/routes'
 import { efficiencyLevels } from '~/utils/rewards'
 import { projectReinvestment } from '~/utils/reinvestment'
 
 const { locale, formats } = useSiteLocale()
-const copy = computed(() => reinvestmentCopy[getReinvestmentLocale(locale.value)])
+const copy = computed(() => reinvestmentCopy[locale.value])
 const localizedRulesUrls: Partial<Record<typeof locale.value, string>> = {
   es: 'https://docs.gomining.com/es/product/miners/rewards#reinversi%C3%B3n-de-recompensas',
   pt: 'https://docs.gomining.com/pt-BR/product/miners/rewards#reinvestimento-de-recompensas'
