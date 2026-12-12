@@ -6,7 +6,7 @@ import { loadModule, root } from './load-module.mjs'
 
 const { EFFICIENCY_RANGE, marketSnapshot, normalizeMarket, parseSnapshot } = loadModule('data/gomining')
 const { estimatePaybackDays, INVESTMENT_BUDGETS, useInvest } = loadModule('composables/useInvest')
-const { efficiencyLevels, netPerTh, pointBefore, rewardChanges } = loadModule('utils/rewards')
+const { efficiencyLevels, netPerTh, rewardChanges } = loadModule('utils/rewards')
 const { comparePayoutHistory, paybackRows } = loadModule('utils/worthIt')
 const { lastModified, renderSitemap } = loadModule('server/utils/sitemap')
 const { SITE_PAGES, SITEMAP_PAGES } = loadModule('data/pages')
@@ -276,26 +276,51 @@ const recorded = (date, rewardSatPerThDay, btcPriceUsd = 80000) => ({
   serviceUsdPerThDay: 0.0089
 })
 
-test('a change is measured from the latest recorded day at least that many days back, across gaps', () => {
-  const points = [recorded('2026-10-01', 50), recorded('2026-10-28', 46), recorded('2026-10-30', 45), recorded('2026-11-06', 44)]
-  // Exactly 7 days back is recorded; 30 days back (7 Oct) is not, so the 1 Oct reading stands in.
-  assert.equal(pointBefore(points, 7).date, '2026-10-30')
-  assert.equal(pointBefore(points, 30).date, '2026-10-01')
-  assert.equal(pointBefore(points, 90), undefined)
-  // A missed day moves the comparison further back, never closer.
-  assert.equal(pointBefore(points.filter(point => point.date !== '2026-10-30'), 7).date, '2026-10-28')
-  assert.equal(pointBefore([], 7), undefined)
+test('missing December 12 comparison dates stay unavailable across a gap in payout history', () => {
+  const points = [
+    recorded('2026-09-10', 49.36, 78112.80),
+    recorded('2026-09-13', 49.28, 77303.40),
+    recorded('2026-11-06', 42.62, 76313.84),
+    recorded('2026-12-08', 43.58, 46933.54),
+    recorded('2026-12-12', 43.67, 47357.16)
+  ]
+  const [week, month, quarter, all] = rewardChanges(points)
+  assert.equal(week.targetDate, '2026-12-05')
+  assert.equal(month.targetDate, '2026-11-12')
+  for (const change of [week, month]) {
+    assert.equal(change.from, undefined)
+    assert.equal(change.satChange, undefined)
+    assert.equal(change.usdChange, undefined)
+  }
+  assert.equal(quarter.targetDate, '2026-09-13')
+  assert.equal(quarter.from, points[1])
+  assert.equal((quarter.satChange * 100).toFixed(1), '-11.4')
+  assert.equal((quarter.usdChange * 100).toFixed(1), '-45.7')
+  assert.equal(all.targetDate, '2026-09-10')
+  assert.equal(all.from, points[0])
+  assert.equal((all.satChange * 100).toFixed(1), '-11.5')
+  assert.equal((all.usdChange * 100).toFixed(1), '-46.4')
 })
 
-test('reward changes compare the latest payout in sat and USD, and say when the series is too short', () => {
-  const points = [recorded('2026-09-10', 50, 80000), recorded('2026-10-30', 48, 80000), recorded('2026-11-06', 40, 100000)]
+test('reward changes use exact dates in sat and USD and keep dates before the archive', () => {
+  const points = [
+    recorded('2026-09-10', 50),
+    recorded('2026-10-07', 45),
+    recorded('2026-10-30', 48),
+    recorded('2026-11-06', 40, 100000)
+  ]
   const [week, month, quarter, all] = rewardChanges(points)
   assert.equal(week.days, 7)
+  assert.equal(week.targetDate, '2026-10-30')
   assert.equal(week.from.date, '2026-10-30')
   assert.equal(round(week.satChange * 100), round((40 - 48) / 48 * 100))
   // The USD figure moves with the BTC rate as well: 40 sat at $100k is worth more than 48 sat at $80k.
   assert.ok(week.usdChange > 0)
-  assert.equal(month.from.date, '2026-09-10')
+  assert.equal(month.targetDate, '2026-10-07')
+  assert.equal(month.from, points[1])
+  assertNear(month.satChange, (40 - 45) / 45)
+  assertNear(month.usdChange, (0.04 - 0.036) / 0.036)
+  assert.equal(quarter.targetDate, '2026-08-08')
   assert.equal(quarter.from, undefined)
   assert.equal(quarter.satChange, undefined)
   assert.equal(all.days, null)

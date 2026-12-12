@@ -162,7 +162,7 @@ export default {
     behind: 'No se han registrado nuevos pagos desde esa fecha.',
     changed: 'Variación del pago',
     changedDetails: 'Compara el último pago por TH, en sat y USD, con el registrado en cada fecha de referencia.',
-    missing: 'Aún no hay datos',
+    missing: 'Sin datos',
     netTitle: 'Rendimiento neto por TH según la eficiencia',
     netDaily: 'Neto / día',
     netSat: 'Neto en sat',

@@ -17,7 +17,9 @@ export function payoutGap (previousDate: string, nextDate: string) {
 export interface RewardChange {
   // Length of the period in days, or null for the change since the series began.
   days: number | null
-  // The recorded day the change is measured from. Missing when the series does not reach back that far.
+  // The UTC date to compare against, even when there is no payout on that date.
+  targetDate?: string
+  // The recorded payout on the target date, when available.
   from?: HistoryPoint
   // Relative change of the sat and USD reward per TH, e.g. -0.12 for 12 % lower.
   satChange?: number
@@ -33,27 +35,19 @@ export interface NetPerTh {
 
 const relative = (now: number, then: number) => then > 0 ? (now - then) / then : undefined
 
-// The day a change over `days` is measured from: the latest recorded day at least that many days before
-// the latest one. A missed cron run leaves a gap, so this may be a day or two further back than asked;
-// callers show its date rather than assume it.
-export function pointBefore (points: HistoryPoint[], days: number): HistoryPoint | undefined {
-  const latest = points[points.length - 1]
-  if (!latest) { return undefined }
-  const target = dayTime(latest.date) - days * DAY_MS
-  for (let index = points.length - 1; index >= 0; index--) {
-    if (dayTime(points[index].date) <= target) { return points[index] }
-  }
-  return undefined
-}
-
 // How the latest payout compares with `periods` days earlier and with the first recorded day.
 // `points` is the stored series, oldest first.
 export function rewardChanges (points: HistoryPoint[], periods: number[] = [7, 30, 90]): RewardChange[] {
   const latest = points[points.length - 1]
   if (!latest) { return [] }
+  const latestTime = dayTime(latest.date)
+  const first = points.length > 1 ? points[0] : undefined
   const rows: RewardChange[] = [
-    ...periods.map(days => ({ days, from: pointBefore(points, days) })),
-    { days: null, from: points.length > 1 ? points[0] : undefined }
+    ...periods.map((days) => {
+      const targetDate = utcDay(latestTime - days * DAY_MS)
+      return { days, targetDate, from: points.find(point => point.date === targetDate) }
+    }),
+    { days: null, targetDate: first?.date, from: first }
   ]
   return rows.map(row => row.from
     ? {
