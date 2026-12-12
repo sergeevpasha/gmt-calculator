@@ -162,7 +162,7 @@ export default {
     behind: 'Seit diesem Datum wurde keine neue Auszahlung erfasst.',
     changed: 'Veränderung der Auszahlung',
     changedDetails: 'Die letzte Auszahlung pro TH in sat und USD im Vergleich zur erfassten Auszahlung des jeweiligen Stichtags.',
-    missing: 'Noch keine Daten',
+    missing: 'Keine Daten',
     netTitle: 'Nettoertrag pro TH je nach Effizienz',
     netDaily: 'Netto / Tag',
     netSat: 'Netto in sat',

@@ -43,7 +43,7 @@ const changeClass = (value?: number) => value === undefined || Math.abs(value) <
 
 const changes = computed(() => rewardChanges(points.value))
 const netRows = computed(() => latest.value ? efficiencyLevels(EFFICIENCY_RANGE).map(efficiency => netPerTh(latest.value!, efficiency)) : [])
-// The change the description quotes: a month if the series reaches back that far, else since it began.
+// Quote the 30-day change when available, otherwise quote the change since the first payout.
 const headlineChange = computed(() => changes.value.find(change => change.days === 30 && change.satChange !== undefined) ?? changes.value.find(change => change.days === null && change.satChange !== undefined))
 
 const title = computed(() => latest.value
@@ -56,7 +56,6 @@ const description = computed(() => {
   const change = headlineChange.value
   let compared = ''
   if (change?.from && change.satChange !== undefined) {
-    // Use the recorded date because a missed day can shift the comparison back.
     const then = day(change.from.date)
     compared = Math.abs(change.satChange) < 0.0005
       ? messages.descriptionSame(then)
@@ -169,10 +168,10 @@ const wideOnly = 'to-480:hidden'
                 <th scope="row" :class="td" class="font-normal text-label">
                   {{ change.days === null ? copy.rewards.sinceStart : copy.rewards.days(change.days) }}
                 </th>
+                <td v-if="change.targetDate" :class="td" class="text-dim">
+                  <time :datetime="change.targetDate">{{ shortDay(change.targetDate) }}</time>
+                </td>
                 <template v-if="change.from">
-                  <td :class="td" class="text-dim">
-                    {{ shortDay(change.from.date) }}
-                  </td>
                   <td :class="[td, changeClass(change.satChange)]">
                     {{ change.satChange === undefined ? '–' : percent(change.satChange) }}
                   </td>
@@ -180,7 +179,7 @@ const wideOnly = 'to-480:hidden'
                     {{ change.usdChange === undefined ? '–' : percent(change.usdChange) }}
                   </td>
                 </template>
-                <td v-else colspan="3" :class="td" class="text-dim">
+                <td v-else :colspan="change.targetDate ? 2 : 3" :class="td" class="!whitespace-normal text-dim">
                   {{ copy.rewards.missing }}
                 </td>
               </tr>
