@@ -36,7 +36,7 @@ export default {
     nftTab: 'Mineur NFT',
     disclaimer: 'Ces estimations supposent que le cours du Bitcoin et la récompense de minage restent constants et que vous ne réinvestissez pas. La difficulté de minage, les frais et les prix de GoMining évoluent dans le temps.',
     reinvestLead: 'Pour voir comment l’achat de TH supplémentaires modifie votre rendement, utilisez le',
-    reinvestLink: 'calculateur de réinvestissement (en anglais)'
+    reinvestLink: 'calculateur de réinvestissement'
   },
   navigation: {
     home: 'Accueil de GMT Calculator',

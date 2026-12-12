@@ -36,7 +36,7 @@ export default {
     nftTab: 'Miner NFT',
     disclaimer: 'Le stime presuppongono che il prezzo del Bitcoin e la ricompensa di mining restino costanti e che tu non reinvesta i guadagni. La difficoltà di mining, i costi e i prezzi di GoMining cambiano nel tempo.',
     reinvestLead: 'Per stimare come cambia il rendimento acquistando altri TH, usa il',
-    reinvestLink: 'calcolatore del reinvestimento (in inglese)'
+    reinvestLink: 'calcolatore del reinvestimento'
   },
   navigation: {
     home: 'Pagina iniziale di GMT Calculator',
