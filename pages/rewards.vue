@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CDN_CACHE_CONTROL, SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { EFFICIENCY_RANGE } from '~/data/efficiency'
+import { englishRewardsMeta } from '~/data/locales/en'
 import { GUIDE_PATHS, HOME_PATHS, MAINTENANCE_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import { MINER_WARS_REWARDS_PATH } from '~/data/pages'
 import { SITE_NAME, SITE_URL } from '~/data/site'
@@ -46,10 +47,13 @@ const netRows = computed(() => latest.value ? efficiencyLevels(EFFICIENCY_RANGE)
 // Quote the 30-day change when available, otherwise quote the change since the first payout.
 const headlineChange = computed(() => changes.value.find(change => change.days === 30 && change.satChange !== undefined) ?? changes.value.find(change => change.days === null && change.satChange !== undefined))
 
-const title = computed(() => latest.value
-  ? copy.value.rewards.title(formats.value.number(latest.value.rewardSatPerThDay, 1), day(latest.value.date))
-  : copy.value.rewards.titleEmpty)
+const title = computed(() => {
+  if (locale.value === 'en') { return englishRewardsMeta.title }
+  if (!latest.value) { return copy.value.rewards.titleEmpty }
+  return copy.value.rewards.title(formats.value.number(latest.value.rewardSatPerThDay, 1), day(latest.value.date))
+})
 const description = computed(() => {
+  if (locale.value === 'en') { return englishRewardsMeta.description }
   const messages = copy.value.rewards
   if (!latest.value) { return messages.descriptionEmpty }
   const paid = messages.descriptionPaid(sats(latest.value.rewardSatPerThDay), money(latest.value.rewardUsdPerThDay), day(latest.value.date))

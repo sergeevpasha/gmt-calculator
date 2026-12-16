@@ -1,6 +1,11 @@
 import { SITE_PAGES } from '../pages'
 import { APP_NAME, SHARE_IMAGE_ALT, SITE_DESCRIPTION, SITE_TITLE } from '../site'
 
+export const englishRewardsMeta = {
+  title: 'GoMining Daily Bitcoin Payout per TH and History',
+  description: 'See GoMining’s daily Bitcoin payout per TH and its history in satoshis and USD. Compare estimated net payouts after electricity and service fees.'
+}
+
 export default {
   home: {
     priceLoading: 'Saved GoMining rate · loading',
