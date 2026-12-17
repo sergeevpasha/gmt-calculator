@@ -6,7 +6,7 @@ import { loadModule, root } from './load-module.mjs'
 
 const { EFFICIENCY_RANGE, marketSnapshot, normalizeMarket, parseSnapshot } = loadModule('data/gomining')
 const { estimatePaybackDays, INVESTMENT_BUDGETS, useInvest } = loadModule('composables/useInvest')
-const { efficiencyLevels, netPerTh, rewardChanges } = loadModule('utils/rewards')
+const { dailyChange, efficiencyLevels, netPerTh, rewardChanges } = loadModule('utils/rewards')
 const { comparePayoutHistory, paybackRows } = loadModule('utils/worthIt')
 const { lastModified, renderSitemap } = loadModule('server/utils/sitemap')
 const { SITE_PAGES, SITEMAP_PAGES } = loadModule('data/pages')
@@ -300,6 +300,60 @@ test('missing December 12 comparison dates stay unavailable across a gap in payo
   assert.equal(all.from, points[0])
   assert.equal((all.satChange * 100).toFixed(1), '-11.5')
   assert.equal((all.usdChange * 100).toFixed(1), '-46.4')
+})
+
+test('the daily change splits the latest payout move into network, Bitcoin price and service fee parts', () => {
+  const previous = { ...recorded('2026-12-15', 44, 90000), serviceUsdPerThDay: 0.0089 }
+  const latest = { ...recorded('2026-12-16', 42.5, 86000), serviceUsdPerThDay: 0.0091 }
+  const change = dailyChange([recorded('2026-12-14', 45), previous, latest])
+  assert.equal(change.previous, previous)
+  assert.equal(change.latest, latest)
+  assert.equal(change.gap, undefined)
+  assertNear(change.satChange, -1.5)
+  assertNear(change.usdChange, latest.rewardUsdPerThDay - previous.rewardUsdPerThDay)
+  // 1.5 fewer sats at the earlier $90,000 rate, then the rate falling $4,000 on the remaining 42.5 sats.
+  assertNear(change.networkUsd, -1.5 / 100000000 * 90000)
+  assertNear(change.priceUsd, 42.5 / 100000000 * -4000)
+  assertNear(change.networkUsd + change.priceUsd, change.usdChange)
+  // A higher service fee leaves each TH that much less.
+  assertNear(change.serviceUsd, -0.0002)
+  assert.equal(change.kwhChange, 0)
+  assertNear(change.satRelative, -1.5 / 44)
+  assert.equal(change.negligible, false)
+})
+
+test('the parts add up to the recorded USD change even though the stored sat figure is rounded', () => {
+  const point = (date, usd, btc) => ({ date, rewardUsdPerThDay: usd, rewardSatPerThDay: round(usd / btc * 100000000), btcPriceUsd: btc, kwhPriceUsd: 0.05, serviceUsdPerThDay: 0.0089 })
+  const change = dailyChange([point('2026-12-15', 0.0412345, 87123.45), point('2026-12-16', 0.0398765, 85432.1)])
+  assertNear(change.networkUsd + change.priceUsd, change.usdChange)
+})
+
+test('the daily change names the gap when the day before has no recorded payout', () => {
+  const change = dailyChange([recorded('2026-12-12', 44), recorded('2026-12-15', 43)])
+  assert.equal(change.previous.date, '2026-12-12')
+  assert.deepEqual({ ...change.gap }, { start: '2026-12-13', end: '2026-12-14' })
+  assert.deepEqual({ ...dailyChange([recorded('2026-12-13', 44), recorded('2026-12-15', 43)]).gap }, { start: '2026-12-14', end: '2026-12-14' })
+})
+
+test('the daily change has nothing to compare with one recorded day and calls tiny moves negligible', () => {
+  assert.equal(dailyChange([]), undefined)
+  const only = dailyChange([recorded('2026-12-16', 43)])
+  assert.equal(only.latest.date, '2026-12-16')
+  assert.equal(only.previous, undefined)
+  assert.equal(only.satChange, undefined)
+
+  assert.equal(dailyChange([recorded('2026-12-15', 43.00), recorded('2026-12-16', 43.01)]).negligible, true)
+  assert.equal(dailyChange([recorded('2026-12-15', 43), recorded('2026-12-16', 43.1)]).negligible, false)
+  // The December 17 payout: the sats barely moved, the BTC rate did, so only the network part is negligible.
+  const dec17 = dailyChange([recorded('2026-12-16', 46.86, 44416.44), recorded('2026-12-17', 46.87, 44751.73)])
+  assert.equal(dec17.negligible, false)
+  assert.equal(dec17.networkNegligible, true)
+  assert.equal(dec17.priceNegligible, false)
+  // The same payout with a different fee or electricity price is still explained.
+  const feeMoved = { ...recorded('2026-12-16', 43), serviceUsdPerThDay: 0.0095 }
+  assert.equal(dailyChange([recorded('2026-12-15', 43), feeMoved]).negligible, false)
+  const powerMoved = { ...recorded('2026-12-16', 43), kwhPriceUsd: 0.051 }
+  assert.equal(dailyChange([recorded('2026-12-15', 43), powerMoved]).negligible, false)
 })
 
 test('reward changes use exact dates in sat and USD and keep dates before the archive', () => {

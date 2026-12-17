@@ -68,3 +68,66 @@ export function netPerTh (point: HistoryPoint, efficiency: number): NetPerTh {
 
 export const efficiencyLevels = (range: { min: number, max: number }) =>
   Array.from({ length: range.max - range.min + 1 }, (_, index) => range.min + index)
+
+// Below this relative size a change shows as 0.0 % and is not worth explaining.
+export const NEGLIGIBLE_CHANGE = 0.0005
+
+export interface DailyChange {
+  latest: HistoryPoint
+  // The payout recorded before the latest one, whatever its date; absent with a single recorded day.
+  previous?: HistoryPoint
+  // The UTC dates between the two with no recorded payout, when they are not consecutive days.
+  gap?: { start: string, end: string }
+  // Change of the payout per TH, absolute and relative.
+  satChange?: number
+  usdChange?: number
+  satRelative?: number
+  usdRelative?: number
+  // The USD change split into its causes: fewer or more sats per TH, valued at the earlier BTC rate, and the
+  // move of the BTC rate applied to the latest sats. The two add up to `usdChange`.
+  networkUsd?: number
+  priceUsd?: number
+  // What the service fee change does to what one TH keeps: the opposite of the fee's change.
+  serviceUsd?: number
+  kwhChange?: number
+  // The sats per TH, or GoMining's BTC rate, moved by less than NEGLIGIBLE_CHANGE.
+  networkNegligible?: boolean
+  priceNegligible?: boolean
+  // Both payout figures moved by less than NEGLIGIBLE_CHANGE and the fees stayed the same.
+  negligible?: boolean
+}
+
+// How the latest recorded payout differs from the one recorded before it, and what moved it.
+// `points` is the stored series, oldest first.
+export function dailyChange (points: HistoryPoint[]): DailyChange | undefined {
+  const latest = points[points.length - 1]
+  if (!latest) { return undefined }
+  const previous = points[points.length - 2]
+  if (!previous) { return { latest } }
+
+  const satChange = latest.rewardSatPerThDay - previous.rewardSatPerThDay
+  const usdChange = latest.rewardUsdPerThDay - previous.rewardUsdPerThDay
+  const networkUsd = satChange / SATS_PER_BTC * previous.btcPriceUsd
+  const serviceUsd = previous.serviceUsdPerThDay - latest.serviceUsdPerThDay
+  const kwhChange = latest.kwhPriceUsd - previous.kwhPriceUsd
+  const satRelative = relative(latest.rewardSatPerThDay, previous.rewardSatPerThDay)
+  const usdRelative = relative(latest.rewardUsdPerThDay, previous.rewardUsdPerThDay)
+  const small = (value?: number) => value !== undefined && Math.abs(value) < NEGLIGIBLE_CHANGE
+  return {
+    latest,
+    previous,
+    gap: payoutGap(previous.date, latest.date),
+    satChange,
+    usdChange,
+    satRelative,
+    usdRelative,
+    networkUsd,
+    // The remainder, so the parts add up exactly even though the stored sat figure is rounded.
+    priceUsd: usdChange - networkUsd,
+    serviceUsd,
+    kwhChange,
+    networkNegligible: small(satRelative),
+    priceNegligible: small(relative(latest.btcPriceUsd, previous.btcPriceUsd)),
+    negligible: small(satRelative) && small(usdRelative) && Math.abs(serviceUsd) < 1e-9 && Math.abs(kwhChange) < 1e-9
+  }
+}

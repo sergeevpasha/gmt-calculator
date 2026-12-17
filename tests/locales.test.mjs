@@ -141,3 +141,25 @@ test('Polish formatting uses USD and UTC dates and accepts space-grouped decimal
     assert.equal(parseDecimalInput(raw, 'pl'), '')
   }
 })
+
+test('every language edition explains the latest payout change with both dates', () => {
+  const now = { date: 'DATE-NOW', sats: '42', usd: '$0.04' }
+  const then = { date: 'DATE-THEN', sats: '44', usd: '$0.05' }
+  const delta = { sats: '−2', satPercent: '−4.5%', usd: '−$0.01', usdPercent: '−20%' }
+  for (const locale of ['en', 'de', 'es', 'pt', 'fr', 'it', 'pl']) {
+    const { rewards } = loadModule(`data/locales/${locale}`).default
+    const paid = rewards.dayPaid(now, then, delta)
+    for (const part of ['DATE-NOW', 'DATE-THEN', '−2', '−4.5%', '−$0.01', '−20%']) {
+      assert.ok(paid.includes(part), `${locale} dayPaid lacks ${part}`)
+    }
+    assert.ok(rewards.daySame('DATE-NOW', '42', '$0.04', 'DATE-THEN').includes('DATE-THEN'), locale)
+    assert.ok(rewards.dayGap('A', 'B', 'DATE-THEN').includes('B'), locale)
+    assert.ok(!rewards.dayGap('A', 'A', 'DATE-THEN').includes('A to A'), locale)
+    assert.ok(rewards.dayOnly('DATE-NOW').includes('DATE-NOW'), locale)
+    assert.ok(rewards.dayNetworkSame('46.87').includes('46.87'), locale)
+    assert.ok(rewards.dayPriceSame('$44,752').includes('$44,752'), locale)
+    for (const key of ['dayTitle', 'dayNetworkLabel', 'dayPriceLabel', 'dayFeeLabel', 'daySum']) {
+      assert.equal(typeof rewards[key], 'string', `${locale} ${key}`)
+    }
+  }
+})

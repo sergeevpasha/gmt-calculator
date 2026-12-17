@@ -1,6 +1,9 @@
 import { SITE_PAGES } from '../pages'
 import { APP_NAME, SHARE_IMAGE_ALT, SITE_DESCRIPTION, SITE_TITLE } from '../site'
 
+export interface DayFigures { date: string, sats: string, usd: string }
+export interface DayDelta { sats: string, satPercent: string, usd: string, usdPercent: string }
+
 export const englishRewardsMeta = {
   title: 'GoMining Daily Bitcoin Payout per TH and History',
   description: 'See GoMining’s daily Bitcoin payout per TH and its history in satoshis and USD. Compare estimated net payouts after electricity and service fees.'
@@ -176,7 +179,23 @@ export default {
     why: 'Why the reward moves',
     whyHashrate: "GoMining pays out what its pool mines, shared out per TH. In satoshis, that mostly follows Bitcoin's mining difficulty. The network resets it about every two weeks so that a block still takes ten minutes on average: when more hashrate joins, each TH wins a smaller share of the same blocks and the sat figure falls; when hashrate leaves, it rises. Transaction fees add a little on busy days.",
     whyBitcoinPrice: "In dollars, the Bitcoin price moves it as well. GoMining converts the day's payout at its own BTC rate, so the USD figure can jump from one day to the next while the sat figure barely changes.",
-    whyFees: 'Electricity and the service fee are charged in dollars, so a lower dollar payout leaves less after them, and the less efficient a miner, the sooner it nets nothing.'
+    whyFees: 'Electricity and the service fee are charged in dollars, so a lower dollar payout leaves less after them, and the less efficient a miner, the sooner it nets nothing.',
+    dayTitle: 'Why the latest payout changed',
+    dayPaid: (now: DayFigures, then: DayFigures, change: DayDelta) => `On ${now.date} GoMining paid ${now.sats} sat (${now.usd}) per TH, against ${then.sats} sat (${then.usd}) on ${then.date}: ${change.sats} sat (${change.satPercent}) and ${change.usd} (${change.usdPercent}).`,
+    dayGap: (start: string, end: string, previous: string) => start === end ? `No payout was recorded for ${start}, so the comparison is with ${previous}.` : `No payout was recorded from ${start} to ${end}, so the comparison is with ${previous}.`,
+    dayNetworkLabel: 'Network:',
+    dayNetwork: (sats: string, usd: string) => `${sats} sat per TH, worth ${usd} at the earlier BTC rate.`,
+    dayNetworkSame: (sats: string) => `practically unchanged at ${sats} sat per TH, so the network did not move the payout.`,
+    dayPriceLabel: 'Bitcoin price:',
+    dayPrice: (from: string, to: string, usd: string) => `GoMining's BTC rate went from ${from} to ${to}, worth ${usd} per TH on the latest sats.`,
+    dayPriceSame: (rate: string) => `practically unchanged at ${rate} per BTC.`,
+    dayFeeLabel: 'Service fee:',
+    dayFee: (from: string, to: string, usd: string) => `from ${from} to ${to} per TH per day, ${usd} on what one TH keeps.`,
+    dayFeeSame: (value: string) => `unchanged at ${value} per TH per day.`,
+    dayElectricity: (from: string, to: string) => ` Electricity went from ${from} to ${to} per kWh.`,
+    daySum: 'The network and price parts add up to the change in USD. The service fee does not change the payout itself, only what is left after it.',
+    daySame: (date: string, sats: string, usd: string, previous: string) => `On ${date} GoMining paid ${sats} sat (${usd}) per TH, practically the same as on ${previous}: less than 0.05% apart in sat and in USD, with the same fees.`,
+    dayOnly: (date: string) => `Only the payout of ${date} is recorded so far, so there is no earlier day to compare it with yet.`
   },
   history: {
     since: (count: number, date: string) => `${count} ${count === 1 ? 'day' : 'days'} since ${date}`,

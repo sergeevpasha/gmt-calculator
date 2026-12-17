@@ -1,4 +1,5 @@
 import type en from './en'
+import type { DayDelta, DayFigures } from './en'
 
 export default {
   home: {
@@ -170,7 +171,23 @@ export default {
     why: 'Pourquoi la récompense varie-t-elle\u202F?',
     whyHashrate: 'GoMining répartit les récompenses du pool selon la puissance de minage. En satoshis, leur montant dépend surtout de la difficulté de minage du Bitcoin. Le réseau ajuste la difficulté environ toutes les deux semaines pour maintenir un rythme d’un bloc toutes les dix minutes. Quand la puissance totale augmente, chaque TH reçoit une part plus petite. Quand elle baisse, cette part augmente. Les jours de forte activité, les frais de transaction peuvent augmenter la récompense.',
     whyBitcoinPrice: 'Le cours du Bitcoin influe aussi sur le montant en dollars. GoMining utilise son propre cours du BTC pour convertir le versement du jour. Le montant en USD peut donc varier sensiblement même si le montant en satoshis change peu.',
-    whyFees: 'L’électricité et les frais de service sont facturés en dollars. Si le montant du versement en dollars diminue, le revenu net baisse. Pour les mineurs moins efficaces, les frais peuvent absorber la totalité de la récompense plus rapidement.'
+    whyFees: 'L’électricité et les frais de service sont facturés en dollars. Si le montant du versement en dollars diminue, le revenu net baisse. Pour les mineurs moins efficaces, les frais peuvent absorber la totalité de la récompense plus rapidement.',
+    dayTitle: 'Pourquoi le dernier versement a changé',
+    dayPaid: (now: DayFigures, then: DayFigures, change: DayDelta) => `Le ${now.date}, GoMining a versé ${now.sats} sat (${now.usd}) par TH, contre ${then.sats} sat (${then.usd}) le ${then.date}\u202F: ${change.sats} sat (${change.satPercent}) et ${change.usd} (${change.usdPercent}).`,
+    dayGap: (start: string, end: string, previous: string) => start === end ? `Aucun versement n’a été enregistré le ${start}, la comparaison se fait donc avec le ${previous}.` : `Aucun versement n’a été enregistré du ${start} au ${end}, la comparaison se fait donc avec le ${previous}.`,
+    dayNetworkLabel: 'Réseau\u202F:',
+    dayNetwork: (sats: string, usd: string) => `${sats} sat par TH, soit ${usd} au cours BTC précédent.`,
+    dayNetworkSame: (sats: string) => `pratiquement inchangé à ${sats} sat par TH, le réseau n’a donc pas fait bouger le versement.`,
+    dayPriceLabel: 'Cours du Bitcoin\u202F:',
+    dayPrice: (from: string, to: string, usd: string) => `le cours BTC de GoMining est passé de ${from} à ${to}, soit ${usd} par TH sur les sat actuels.`,
+    dayPriceSame: (rate: string) => `pratiquement inchangé à ${rate} par BTC.`,
+    dayFeeLabel: 'Frais de service\u202F:',
+    dayFee: (from: string, to: string, usd: string) => `de ${from} à ${to} par TH et par jour, soit ${usd} sur ce qui reste à chaque TH.`,
+    dayFeeSame: (value: string) => `inchangés à ${value} par TH et par jour.`,
+    dayElectricity: (from: string, to: string) => ` L’électricité est passée de ${from} à ${to} par kWh.`,
+    daySum: 'La part du réseau et celle du cours font ensemble la variation en USD. Les frais de service ne changent pas le versement, seulement ce qui reste après les avoir payés.',
+    daySame: (date: string, sats: string, usd: string, previous: string) => `Le ${date}, GoMining a versé ${sats} sat (${usd}) par TH, pratiquement autant que le ${previous}\u202F: moins de 0,05\u00A0% d’écart en sat et en USD, avec les mêmes frais.`,
+    dayOnly: (date: string) => `Seul le versement du ${date} est enregistré pour l’instant, il n’y a donc pas encore de jour précédent pour comparer.`
   },
   history: {
     since: (count: number, date: string) => `${count} ${count === 1 ? 'jour relevé' : 'jours relevés'} depuis le ${date}`,
