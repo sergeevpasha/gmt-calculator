@@ -3,9 +3,10 @@ import { CDN_CACHE_CONTROL, SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import { englishRewardsMeta } from '~/data/locales/en'
 import { GUIDE_PATHS, HOME_PATHS, MAINTENANCE_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
+import type { HistoryPoint } from '~/data/gomining'
 import { MINER_WARS_REWARDS_PATH } from '~/data/pages'
 import { SITE_NAME, SITE_URL } from '~/data/site'
-import { efficiencyLevels, netPerTh, rewardChanges } from '~/utils/rewards'
+import { dailyChange, efficiencyLevels, netPerTh, rewardChanges } from '~/utils/rewards'
 
 const { copy, formats, locale, languageTag } = useSiteLocale()
 
@@ -33,7 +34,7 @@ const signedSats = (value: number) => `${value < 0 ? '−' : ''}${formats.value.
 // The size of a change; the table adds its sign and the description says more or less in words.
 const size = (value: number) => formats.value.percent(Math.abs(value))
 const percent = (value: number) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${size(value)}`
-const day = (value: string) => formats.value.date(value)
+const formatDay = (value: string) => formats.value.date(value)
 // The From column: the year only when it differs from the latest payout's, so the table fits a phone.
 const shortDay = (value: string) => formats.value.date(value, {
   day: 'numeric',
@@ -44,28 +45,75 @@ const changeClass = (value?: number) => value === undefined || Math.abs(value) <
 
 const changes = computed(() => rewardChanges(points.value))
 const netRows = computed(() => latest.value ? efficiencyLevels(EFFICIENCY_RANGE).map(efficiency => netPerTh(latest.value!, efficiency)) : [])
+// The latest payout against the one recorded before it, split into what moved it, as the sentences the page
+// shows. Rendered on the server with the rest, so the dated explanation is in the HTML itself.
+const signed = (value: number, text: string) => `${value > 0 ? '+' : value < 0 ? '−' : '±'}${text}`
+const dayFigures = (point: HistoryPoint) => ({ date: formatDay(point.date), sats: sats(point.rewardSatPerThDay), usd: money(point.rewardUsdPerThDay) })
+const dayText = computed(() => {
+  const change = dailyChange(points.value)
+  const messages = copy.value.rewards
+  if (!change) { return undefined }
+  const { latest, previous } = change
+  if (!previous) { return { only: messages.dayOnly(formatDay(latest.date)) } }
+  const gap = change.gap && messages.dayGap(formatDay(change.gap.start), formatDay(change.gap.end), formatDay(previous.date))
+  if (change.negligible) {
+    return { gap, same: messages.daySame(formatDay(latest.date), sats(latest.rewardSatPerThDay), money(latest.rewardUsdPerThDay), formatDay(previous.date)) }
+  }
+  const satChange = change.satChange ?? 0
+  const usdChange = (value = 0) => signed(value, money(Math.abs(value)))
+  const satText = signed(satChange, sats(Math.abs(satChange)))
+  const relativeText = (value?: number) => value === undefined ? '–' : percent(value)
+  const serviceUsd = change.serviceUsd ?? 0
+  const fee = Math.abs(serviceUsd) < 1e-9
+    ? messages.dayFeeSame(money(latest.serviceUsdPerThDay))
+    : messages.dayFee(money(previous.serviceUsdPerThDay), money(latest.serviceUsdPerThDay), usdChange(serviceUsd))
+  const electricity = Math.abs(change.kwhChange ?? 0) < 1e-9 ? '' : messages.dayElectricity(money(previous.kwhPriceUsd, 3), money(latest.kwhPriceUsd, 3))
+  return {
+    gap,
+    paid: messages.dayPaid(dayFigures(latest), dayFigures(previous), {
+      sats: satText,
+      satPercent: relativeText(change.satRelative),
+      usd: usdChange(change.usdChange),
+      usdPercent: relativeText(change.usdRelative)
+    }),
+    parts: [
+      {
+        label: messages.dayNetworkLabel,
+        text: change.networkNegligible ? messages.dayNetworkSame(sats(latest.rewardSatPerThDay)) : messages.dayNetwork(satText, usdChange(change.networkUsd))
+      },
+      {
+        label: messages.dayPriceLabel,
+        text: change.priceNegligible
+          ? messages.dayPriceSame(money(latest.btcPriceUsd, 0))
+          : messages.dayPrice(money(previous.btcPriceUsd, 0), money(latest.btcPriceUsd, 0), usdChange(change.priceUsd))
+      },
+      { label: messages.dayFeeLabel, text: fee + electricity }
+    ]
+  }
+})
+
 // Quote the 30-day change when available, otherwise quote the change since the first payout.
 const headlineChange = computed(() => changes.value.find(change => change.days === 30 && change.satChange !== undefined) ?? changes.value.find(change => change.days === null && change.satChange !== undefined))
 
 const title = computed(() => {
   if (locale.value === 'en') { return englishRewardsMeta.title }
   if (!latest.value) { return copy.value.rewards.titleEmpty }
-  return copy.value.rewards.title(formats.value.number(latest.value.rewardSatPerThDay, 1), day(latest.value.date))
+  return copy.value.rewards.title(formats.value.number(latest.value.rewardSatPerThDay, 1), formatDay(latest.value.date))
 })
 const description = computed(() => {
   if (locale.value === 'en') { return englishRewardsMeta.description }
   const messages = copy.value.rewards
   if (!latest.value) { return messages.descriptionEmpty }
-  const paid = messages.descriptionPaid(sats(latest.value.rewardSatPerThDay), money(latest.value.rewardUsdPerThDay), day(latest.value.date))
+  const paid = messages.descriptionPaid(sats(latest.value.rewardSatPerThDay), money(latest.value.rewardUsdPerThDay), formatDay(latest.value.date))
   const change = headlineChange.value
   let compared = ''
   if (change?.from && change.satChange !== undefined) {
-    const then = day(change.from.date)
+    const then = formatDay(change.from.date)
     compared = Math.abs(change.satChange) < 0.0005
       ? messages.descriptionSame(then)
       : messages.descriptionChange(size(change.satChange), change.satChange > 0, then)
   }
-  return `${paid}${compared}. ${messages.descriptionSince(day(first.value!.date))}`
+  return `${paid}${compared}. ${messages.descriptionSince(formatDay(first.value!.date))}`
 })
 usePageMeta(title, description)
 const pageUrl = computed(() => SITE_URL + REWARDS_PATHS[locale.value])
@@ -80,7 +128,7 @@ useHead(() => ({
           '@type': 'Dataset',
           '@id': `${pageUrl.value}#dataset`,
           name: copy.value.rewards.datasetName,
-          description: copy.value.rewards.datasetDescription(SITE_NAME, day(first.value!.date)),
+          description: copy.value.rewards.datasetDescription(SITE_NAME, formatDay(first.value!.date)),
           url: pageUrl.value,
           isAccessibleForFree: true,
           inLanguage: languageTag.value,
@@ -128,7 +176,7 @@ const wideOnly = 'to-480:hidden'
     <template v-else>
       <section class="grid grid-cols-[1.1fr_1fr] gap-6 to-800:grid-cols-[minmax(0,1fr)]" :aria-label="copy.rewards.latestReward">
         <div :class="panel" class="min-w-0 bg-[image:radial-gradient(ellipse_at_15%_0%,#7950ad14,transparent_60%),none]">
-          <span class="text-[12px] text-muted">{{ copy.rewards.recorded }} · {{ day(latest.date) }}</span>
+          <span class="text-[12px] text-muted">{{ copy.rewards.recorded }} · {{ formatDay(latest.date) }}</span>
           <p class="mt-2 font-display text-[length:clamp(34px,4vw,48px)] font-[650] leading-[1.15] tracking-[-1.5px] tabular-nums">
             {{ sats(latest.rewardSatPerThDay) }} <span class="font-sans text-[16px] font-normal tracking-normal text-dim">{{ copy.rewards.dayUnit }}</span>
           </p>
@@ -192,12 +240,42 @@ const wideOnly = 'to-480:hidden'
         </div>
       </section>
 
+      <section v-if="dayText" class="mt-6" :class="panel" aria-labelledby="day-title">
+        <h2 id="day-title" :class="sectionTitle">
+          {{ copy.rewards.dayTitle }}
+        </h2>
+        <div class="mt-3 max-w-[760px] space-y-3 text-[14px] leading-[1.75] text-muted">
+          <p v-if="dayText.only">
+            {{ dayText.only }}
+          </p>
+          <p v-if="dayText.gap">
+            {{ dayText.gap }}
+          </p>
+          <p v-if="dayText.same" class="text-label">
+            {{ dayText.same }}
+          </p>
+          <template v-if="dayText.paid">
+            <p class="text-label">
+              {{ dayText.paid }}
+            </p>
+            <ul class="list-disc space-y-1 pl-5">
+              <li v-for="part in dayText.parts" :key="part.label">
+                <strong class="font-medium text-label">{{ part.label }}</strong> {{ part.text }}
+              </li>
+            </ul>
+            <p class="text-[12px] leading-[1.6] text-dim">
+              {{ copy.rewards.daySum }}
+            </p>
+          </template>
+        </div>
+      </section>
+
       <section class="mt-6" :class="panel" aria-labelledby="net-title">
         <h2 id="net-title" :class="sectionTitle">
           {{ copy.rewards.netTitle }}
         </h2>
         <p :class="sectionLead">
-          {{ copy.rewards.netDetails(day(latest.date)) }}
+          {{ copy.rewards.netDetails(formatDay(latest.date)) }}
         </p>
         <div class="mt-4 overflow-x-auto">
           <table class="w-full border-collapse text-[12px] tabular-nums to-360:text-[11px] to-360:[&_:is(th,td):not(:first-child)]:pl-1 to-360:[&_thead_th]:whitespace-normal">
