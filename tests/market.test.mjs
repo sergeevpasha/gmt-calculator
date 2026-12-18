@@ -304,3 +304,52 @@ test('the cron archives calculator prices by UTC catalog date and retains earlie
   assert.equal(saved.source, 'snapshot')
   assert.equal(event.headers.get('Cache-Control'), SHORT_CDN_CACHE_CONTROL)
 })
+
+test('the homepage request serves the stored reading, and the bundled snapshot only when none is stored', async () => {
+  const storedReading = normalizeMarket({
+    ...snapshot,
+    fetchedAt: '2026-12-18T04:00:00.000Z',
+    income: { ...snapshot.income, createdAt: '2026-12-18T03:31:00.000Z', btcCourseInUsd: 45267.67, totalIncomePerThToday: 0.0212369 }
+  }, 'snapshot')
+  let stored = storedReading
+  const request = marketRequests({
+    readGoMining: () => Promise.reject(new Error('GoMining unavailable')),
+    readStoredMarket: () => Promise.resolve(stored)
+  })
+
+  const served = await request({ for: 'page' })
+  assert.deepEqual(served, { data: structuredClone(storedReading), cacheControl: 'no-store' })
+  assert.equal(served.data.incomeDate, '2026-12-18T03:31:00.000Z')
+  assert.equal(served.data.btcPriceUsd, 45267.67)
+  stored = undefined
+  assert.deepEqual(await request({ for: 'page' }), { data: structuredClone(marketSnapshot), cacheControl: 'no-store' })
+})
+
+test('the homepage state starts from the served reading and keeps the snapshot when nothing is served', async () => {
+  const storedReading = normalizeMarket({ ...snapshot, fetchedAt: '2026-12-18T04:00:00.000Z' }, 'snapshot')
+  const setup = (served) => {
+    const state = new Map()
+    const requests = []
+    const { useMarketData } = loadModule('composables/useMarketData', {
+      shallowRef: vue.shallowRef,
+      useState: (key, init) => state.get(key) ?? state.set(key, vue.ref(init())).get(key),
+      useFetch: (url, options) => {
+        requests.push({ url, options })
+        return Promise.resolve({ data: vue.shallowRef(served) })
+      }
+    })
+    return { data: useMarketData(), requests }
+  }
+
+  const page = setup(storedReading)
+  await page.data.load()
+  assert.equal(page.requests[0].url, '/api/market')
+  assert.equal(page.requests[0].options.query.for, 'page')
+  assert.deepEqual(structuredClone(page.data.market.value), structuredClone(storedReading))
+  assert.equal(page.data.status.value, 'snapshot')
+
+  const offline = setup(null)
+  await offline.data.load()
+  assert.deepEqual(structuredClone(offline.data.market.value), structuredClone(marketSnapshot))
+  assert.equal(offline.data.status.value, 'loading')
+})
