@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { buildFaq, faqJsonLd } from '~/data/faq'
-import { marketSnapshot } from '~/data/gomining'
+import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { SITE_NAME, SITE_URL } from '~/data/site'
 import { GUIDE_PATHS, HOME_PATHS, LOCALES, MAINTENANCE_PATHS, REINVESTMENT_PATHS, REWARDS_PATHS, UPGRADE_PATHS } from '~/data/locales/routes'
 import { MINER_WARS_REWARDS_PATH } from '~/data/pages'
@@ -9,14 +9,22 @@ import { isRecord } from '~/utils/isRecord'
 const { copy, formats, locale, languageTag } = useSiteLocale()
 const guideLocale = computed(() => locale.value === 'de' ? 'en' : locale.value)
 
-const { market, status: marketStatus, pending: marketPending, refresh: refreshMarket } = useMarketData()
-const btcPrice = ref<number | ''>(Math.round(marketSnapshot.btcPriceUsd))
-const reward = ref<number | ''>(marketSnapshot.rewardSatPerThDay)
+const { market, status: marketStatus, pending: marketPending, load: loadServedMarket, refresh: refreshMarket } = useMarketData()
+await loadServedMarket()
+if (import.meta.server) {
+  useRequestEvent()?.node.res.setHeader('Cache-Control', marketStatus.value === 'live'
+    ? 'public, max-age=0, s-maxage=600'
+    : SHORT_CDN_CACHE_CONTROL)
+}
+// Start from the served reading, so the HTML, the hydrated page and the FAQ all show the same payout.
+const servedMarket = marketStatus.value !== 'loading'
+const btcPrice = ref<number | ''>(Math.round(market.value.btcPriceUsd * 100) / 100)
+const reward = ref<number | ''>(market.value.rewardSatPerThDay)
 const activeTab = ref<'investment' | 'nft'>('investment')
 // The selected tab's colour and the underline drawn beneath it.
 const activeTabClass = 'text-[#b599ff] after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-purple'
-const priceStatus = ref<'loading' | 'live' | 'gomining' | 'cached' | 'sample' | 'custom'>('loading')
-const rewardStatus = ref<'loading' | 'live' | 'snapshot' | 'custom'>('loading')
+const priceStatus = ref<'loading' | 'live' | 'gomining' | 'cached' | 'sample' | 'custom'>(servedMarket ? 'gomining' : 'loading')
+const rewardStatus = ref<'loading' | 'live' | 'snapshot' | 'custom'>(servedMarket ? marketStatus.value as 'live' | 'snapshot' : 'loading')
 const fetchingPrice = ref(false)
 let priceEdited = false
 let rewardEdited = false
@@ -48,7 +56,8 @@ const marketLabel = computed(() => ({
 }[marketStatus.value]))
 
 function useGoMiningRate () {
-  if (priceEdited || !['loading', 'sample'].includes(priceStatus.value) || marketStatus.value !== 'live') { return }
+  // 'gomining' too: a page rendered from a stored reading takes the live rate once GoMining answers.
+  if (priceEdited || !['loading', 'sample', 'gomining'].includes(priceStatus.value) || marketStatus.value !== 'live') { return }
   btcPrice.value = Math.round(market.value.btcPriceUsd * 100) / 100
   priceStatus.value = 'gomining'
 }

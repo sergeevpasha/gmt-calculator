@@ -3,7 +3,7 @@ import { marketSnapshot, normalizeMarket } from '~/data/gomining'
 import type { MarketData } from '~/data/gomining'
 
 const CACHE_TTL = 10 * 60 * 1000
-const UPGRADE_MARKET_DEADLINE_MS = 1000
+const PAGE_MARKET_DEADLINE_MS = 1000
 
 let cache: { data: MarketData, expiresAt: number } | undefined
 let inflight: Promise<MarketData | undefined> | undefined
@@ -19,7 +19,7 @@ async function refreshMarket (): Promise<MarketData | undefined> {
   }
 }
 
-async function readUpgradeMarket (refresh: Promise<MarketData | undefined>): Promise<MarketData> {
+async function readPageMarket (refresh: Promise<MarketData | undefined>): Promise<MarketData> {
   let saved = marketSnapshot
   const consider = (reading?: MarketData) => {
     if (reading && Date.parse(reading.fetchedAt) >= Date.parse(saved.fetchedAt)) {
@@ -35,7 +35,7 @@ async function readUpgradeMarket (refresh: Promise<MarketData | undefined>): Pro
   const stored = readStoredMarket().then(consider)
   let timeout: ReturnType<typeof setTimeout> | undefined
   const deadline = new Promise<MarketData>((resolve) => {
-    timeout = setTimeout(() => resolve(readSaved()), UPGRADE_MARKET_DEADLINE_MS)
+    timeout = setTimeout(() => resolve(readSaved()), PAGE_MARKET_DEADLINE_MS)
   })
   const result = refresh.then(async (data) => {
     if (data) { return data }
@@ -53,11 +53,11 @@ export default defineEventHandler(async (event): Promise<MarketData> => {
   let data = cache && cache.expiresAt > Date.now() ? cache.data : undefined
   if (!data) {
     inflight = inflight ?? refreshMarket().finally(() => { inflight = undefined })
-    if (getQuery(event).for === 'upgrade') {
-      // The upgrade page calls this route through Nitro's local fetch. Register
-      // with the outer Vercel invocation before the page can serve saved rates.
+    // Server-rendered pages: the upgrade calculator and the homepage. Both call this route through Nitro's
+    // local fetch, so register with the outer Vercel invocation before the page can serve saved rates.
+    if (['upgrade', 'page'].includes(String(getQuery(event).for))) {
       waitUntil(inflight)
-      data = await readUpgradeMarket(inflight)
+      data = await readPageMarket(inflight)
     } else {
       data = await inflight
     }

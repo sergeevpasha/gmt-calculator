@@ -11,6 +11,17 @@ export const useMarketData = () => {
   const status = useState<MarketStatus>('market-status', () => 'loading')
   const pending = useState('market-pending', () => false)
 
+  // Renders the page from the reading /api/market serves: live GoMining data when it answers within the
+  // route's deadline, else the newest stored reading, and the bundled snapshot only when neither exists.
+  // The result travels in the payload, so the browser hydrates with the same figures the server rendered.
+  async function load () {
+    const { data } = await useFetch('/api/market', { key: 'home-market', query: { for: 'page' }, deep: false, timeout: 10000 })
+    if (data.value) {
+      market.value = data.value
+      status.value = data.value.source
+    }
+  }
+
   async function refresh () {
     if (pending.value) { return }
     pending.value = true
@@ -20,5 +31,5 @@ export const useMarketData = () => {
     pending.value = false
   }
 
-  return { market, status, pending, refresh }
+  return { market, status, pending, load, refresh }
 }
