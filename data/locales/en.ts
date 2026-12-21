@@ -4,6 +4,11 @@ import { APP_NAME, SHARE_IMAGE_ALT, SITE_DESCRIPTION, SITE_TITLE } from '../site
 export interface DayFigures { date: string, sats: string, usd: string }
 export interface DayDelta { sats: string, satPercent: string, usd: string, usdPercent: string }
 
+export const englishHomeMeta = {
+  title: 'GoMining Calculator · Net Profit After Fees and Payback',
+  description: 'Estimate daily net profit in USD after electricity and service fees. See your estimated annual ROI and how many days it could take to recover your investment.'
+}
+
 export const englishRewardsMeta = {
   title: 'GoMining Daily Bitcoin Payout per TH and History',
   description: 'See GoMining’s daily Bitcoin payout per TH and its history in satoshis and USD. Compare estimated net payouts after electricity and service fees.'
