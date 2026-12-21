@@ -2,6 +2,7 @@
 import { buildFaq, faqJsonLd } from '~/data/faq'
 import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { SITE_NAME, SITE_URL } from '~/data/site'
+import { englishHomeMeta } from '~/data/locales/en'
 import { GUIDE_PATHS, HOME_PATHS, LOCALES, MAINTENANCE_PATHS, REINVESTMENT_PATHS, REWARDS_PATHS, UPGRADE_PATHS } from '~/data/locales/routes'
 import { MINER_WARS_REWARDS_PATH } from '~/data/pages'
 import { isRecord } from '~/utils/isRecord'
@@ -124,7 +125,8 @@ function switchTab (event: KeyboardEvent) {
 // below are both built from this list, so they change together when the live data replaces the snapshot.
 const faq = computed(() => buildFaq(market.value, locale.value))
 const description = computed(() => copy.value.home.description)
-usePageMeta(() => copy.value.home.title, description)
+const homeMeta = computed(() => locale.value === 'en' ? englishHomeMeta : copy.value.home)
+usePageMeta(() => homeMeta.value.title, () => homeMeta.value.description)
 
 useHead(() => ({
   meta: [{ name: 'msvalidate.01', content: '8248D0077829945AD51A897248819E7E' }],
