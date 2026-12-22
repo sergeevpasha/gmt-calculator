@@ -53,14 +53,35 @@ function decimalProduct (exponent: number, ...factors: number[]) {
   return { coefficient, exponent }
 }
 
-function exactMargin (reward: number, btcPrice: number, kwhPrice: number, efficiency: number, service: number, discount: number) {
-  const gross = decimalProduct(-8, reward, btcPrice)
-  const electricity = decimalProduct(-3, kwhPrice, 24, efficiency)
-  const serviceFee = decimalProduct(0, service)
+function discountMultiplier (discount: number) {
   const discountRate = decimalProduct(-2, discount)
   const discountExponent = Math.min(0, discountRate.exponent)
   const remaining = DECIMAL_BASE ** BigInt(-discountExponent) -
     discountRate.coefficient * DECIMAL_BASE ** BigInt(discountRate.exponent - discountExponent)
+  return { coefficient: remaining, exponent: discountExponent }
+}
+
+function upgradeSavings (cost: number, wattsSaved: number, kwhPrice: number, discount: number) {
+  const electricity = decimalProduct(-3, wattsSaved, 24, kwhPrice)
+  const multiplier = discountMultiplier(discount)
+  const saving = electricity.coefficient * multiplier.coefficient
+  const exponent = electricity.exponent + multiplier.exponent
+  const savingPerDay = Number(`${saving}e${exponent}`)
+
+  // Divide in matching decimal units so an exact whole day never rounds up to the next day.
+  const quote = decimalProduct(0, cost)
+  const unit = Math.min(quote.exponent, exponent)
+  const price = quote.coefficient * DECIMAL_BASE ** BigInt(quote.exponent - unit)
+  const daily = saving * DECIMAL_BASE ** BigInt(exponent - unit)
+  const paybackDays = price > 0 && daily > 0 ? Number((price + daily - BigInt(1)) / daily) : null
+  return { savingPerDay, paybackDays }
+}
+
+function exactMargin (reward: number, btcPrice: number, kwhPrice: number, efficiency: number, service: number, discount: number) {
+  const gross = decimalProduct(-8, reward, btcPrice)
+  const electricity = decimalProduct(-3, kwhPrice, 24, efficiency)
+  const serviceFee = decimalProduct(0, service)
+  const { coefficient: remaining, exponent: discountExponent } = discountMultiplier(discount)
   // Align gross revenue and discounted fees before subtracting their integer coefficients.
   const exponent = Math.min(gross.exponent, electricity.exponent + discountExponent, serviceFee.exponent + discountExponent)
   const scale = (value: ReturnType<typeof decimalProduct>, shift = 0) =>
@@ -171,24 +192,18 @@ export const useInvest = (getMarket: () => MarketData) => {
   // Every efficiency upgrade open to this miner, what GoMining charges, and what it saves each day.
   function upgradeOptions (efficiency: number, power: number, userDiscount: number) {
     const options: UpgradeOption[] = []
-    const currentCost = round(powerCost(efficiency, power, userDiscount))
+    const { kwhPriceUsd } = getMarket()
     for (let target = efficiency - 1; target >= minEfficiency(); target--) {
       const cost = efficiencyUpgradeCost(efficiency, target, power)
-      const savingPerDay = round(currentCost - round(powerCost(target, power, userDiscount)))
+      const wattsSaved = (efficiency - target) * power
       options.push({
         efficiency: target,
         cost,
-        savingPerDay,
-        paybackDays: savingPerDay > 0 && cost > 0 ? Math.ceil(cost / savingPerDay) : null,
+        ...upgradeSavings(cost, wattsSaved, kwhPriceUsd, userDiscount),
         minerValue: minerPrice(power, target)
       })
     }
     return options
-  }
-
-  function powerCost (energyEfficiency: number, power: number, userDiscount: number) {
-    const perTerahash = electricityUsdPerThDay(getMarket().kwhPriceUsd, energyEfficiency)
-    return minerFeeUsd(perTerahash, power, userDiscount)
   }
 
   function rateOfInvestment (moneyToSpend: number, potentialProfit: number) {

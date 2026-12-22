@@ -168,7 +168,7 @@ test('upgrade options list every better level with a payback', () => {
   for (const option of options) {
     assert.ok(option.cost > 0)
     assert.ok(option.savingPerDay > 0, 'a better efficiency must save electricity')
-    assert.equal(option.paybackDays, Math.ceil(option.cost / option.savingPerDay))
+    assert.ok(Number.isInteger(option.paybackDays) && option.paybackDays > 0)
     assert.equal(option.minerValue, minerPrice(128, option.efficiency))
   }
   // Cost and saving both grow as the target improves.
@@ -180,17 +180,52 @@ test('upgrade options list every better level with a payback', () => {
   assert.equal(upgradeOptions(12, 128, 0).length, 0)
 })
 
-test('upgrade savings follow the electricity discount', () => {
-  for (const discount of [10, 100]) {
-    const before = nftProfitCalculator(20, 128, discount, REWARD, BTC_PRICE)
-    for (const option of upgradeOptions(20, 128, discount)) {
-      const after = nftProfitCalculator(option.efficiency, 128, discount, REWARD, BTC_PRICE)
-      assert.equal(option.savingPerDay, round(round(before.powerCostC1) - round(after.powerCostC1)))
-      if (discount === 100) {
-        assert.equal(option.savingPerDay, 0)
-        assert.equal(option.paybackDays, null)
-      }
-    }
+test('each watt saved by a 1 TH miner earns $0.0012 per day at $0.05/kWh', () => {
+  const options = upgradeOptions(20, 1, 0)
+  assert.deepEqual(Array.from(options, row => [row.efficiency, row.cost, row.savingPerDay, row.paybackDays]), [
+    [19, 1.1, 0.0012, 917],
+    [18, 2.2, 0.0024, 917],
+    [17, 3.3, 0.0036, 917],
+    [16, 4.4, 0.0048, 917],
+    [15, 5.5, 0.006, 917],
+    [14, 8.17, 0.0072, 1135],
+    [13, 10.83, 0.0084, 1290],
+    [12, 13.5, 0.0096, 1407]
+  ])
+})
+
+test('upgrade payback uses the full discounted electricity saving and the quoted price', () => {
+  for (const [from, power, discount, target, cost, saving, days] of [
+    [15, 1, 10, 14, 2.67, 0.00108, 2473],
+    [20, 100, 20, 12, 1350.10, 0.768, 1758],
+    [20, 128, 10, 19, 140.80, 0.13824, 1019]
+  ]) {
+    const option = upgradeOptions(from, power, discount).find(row => row.efficiency === target)
+    assert.equal(option.cost, cost)
+    assert.equal(option.savingPerDay, saving)
+    assert.equal(option.paybackDays, days)
+    assert.equal(option.minerValue, minerPrice(power, target))
+  }
+})
+
+test('an exact day repays the upgrade, while a slightly smaller saving needs another day', () => {
+  // In binary floating point 32.67 / 0.018 is 1815.0000000000002.
+  const option = upgradeOptions(20, 4, 37.5).find(row => row.efficiency === 14)
+  assert.equal(option.cost, 32.67)
+  assert.equal(option.savingPerDay, 0.018)
+  assert.equal(option.paybackDays, 1815)
+  assert.equal(upgradeOptions(20, 4, 37.50000000000001).find(row => row.efficiency === 14).paybackDays, 1816)
+})
+
+test('upgrade savings track the electricity rate and disappear with free electricity', () => {
+  const market = { ...marketSnapshot, kwhPriceUsd: 0.0625 }
+  const { upgradeOptions } = useInvest(() => market)
+  const first = upgradeOptions(20, 1, 0)[0]
+  assert.equal(first.savingPerDay, 0.0015)
+  assert.equal(first.paybackDays, 734)
+  for (const option of upgradeOptions(20, 128, 100)) {
+    assert.equal(option.savingPerDay, 0)
+    assert.equal(option.paybackDays, null)
   }
 })
 

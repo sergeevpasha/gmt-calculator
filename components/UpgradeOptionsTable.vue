@@ -5,6 +5,13 @@ const { copy, formats } = useSiteLocale()
 
 defineProps<{ options: UpgradeOption[], showMinerValue?: boolean }>()
 
+function formatSaving (value: number) {
+  if (value > 0 && value < 0.00000001) {
+    return `< ${formats.value.money(0.00000001, 8)}`
+  }
+  return formats.value.money(value, 2, 8)
+}
+
 const heading = 'sticky top-0 border-b border-border bg-panel pb-2 pl-2 text-right align-bottom font-normal text-dim first:pl-0 first:text-left'
 const cell = 'whitespace-nowrap border-b border-[#22252f] py-2 pl-2 text-right text-muted'
 </script>
@@ -39,7 +46,7 @@ const cell = 'whitespace-nowrap border-b border-[#22252f] py-2 pl-2 text-right t
           {{ formats.money(option.cost) }}
         </td>
         <td :class="cell">
-          {{ formats.money(option.savingPerDay) }}
+          {{ formatSaving(option.savingPerDay) }}
         </td>
         <td :class="cell">
           {{ option.paybackDays === null ? '—' : `${formats.number(option.paybackDays, 0)} ${copy.results.days}` }}
