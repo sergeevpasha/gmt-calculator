@@ -129,7 +129,14 @@ export default {
     cost: 'Coste de la mejora',
     saving: 'Ahorro / día',
     payback: 'Recuperación',
-    minerValue: 'Valor del minero'
+    minerValue: 'Valor del minero',
+    offerEnd: (date: string, time: string) => `${date}, a las ${time} UTC`,
+    offer: (code: string, percent: string, end: string) => `El código ${code} de GoMining descuenta un ${percent} en las mejoras de eficiencia hasta el ${end}. Introdúcelo al pagar.`,
+    offerApplied: 'El coste y la recuperación de abajo ya lo incluyen.',
+    offerListPrices: 'El coste y la recuperación de abajo son a precio de lista, sin el código.',
+    offerLink: 'Anuncio de GoMining',
+    showListPrices: 'Ver precios de lista',
+    applyCode: (code: string) => `Aplicar ${code}`
   },
   rewards: {
     title: (sats: string, date: string) => `Recompensa de GoMining por TH: ${sats} sat (${date})`,

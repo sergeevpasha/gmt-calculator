@@ -129,7 +129,14 @@ export default {
     cost: 'Koszt ulepszenia',
     saving: 'Oszczędność / dzień',
     payback: 'Czas zwrotu',
-    minerValue: 'Wartość koparki'
+    minerValue: 'Wartość koparki',
+    offerEnd: (date: string, time: string) => `${date}, godz. ${time} UTC`,
+    offer: (code: string, percent: string, end: string) => `Kod GoMining ${code} obniża ceny ulepszeń efektywności o ${percent} do ${end}. Wpisz go przy płatności.`,
+    offerApplied: 'Koszt i czas zwrotu poniżej go uwzględniają.',
+    offerListPrices: 'Koszt i czas zwrotu poniżej to ceny katalogowe, bez kodu.',
+    offerLink: 'Ogłoszenie GoMining',
+    showListPrices: 'Pokaż ceny katalogowe',
+    applyCode: (code: string) => `Zastosuj ${code}`
   },
   rewards: {
     title: (sats: string, date: string) => `Dzienna nagroda GoMining: ${sats} sat za TH (${date})`,

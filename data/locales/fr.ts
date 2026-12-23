@@ -129,7 +129,14 @@ export default {
     cost: 'Coût de l’amélioration',
     saving: 'Économie / jour',
     payback: 'Délai de récupération',
-    minerValue: 'Valeur du mineur'
+    minerValue: 'Valeur du mineur',
+    offerEnd: (date: string, time: string) => `${date} à ${time} UTC`,
+    offer: (code: string, percent: string, end: string) => `Le code GoMining ${code} retire ${percent} sur les améliorations d’efficacité jusqu’au ${end}. Saisissez-le au paiement.`,
+    offerApplied: 'Le coût et le délai de récupération ci-dessous en tiennent compte.',
+    offerListPrices: 'Le coût et le délai de récupération ci-dessous sont au prix catalogue, sans le code.',
+    offerLink: 'Annonce de GoMining',
+    showListPrices: 'Afficher les prix catalogue',
+    applyCode: (code: string) => `Appliquer ${code}`
   },
   rewards: {
     title: (sats: string, date: string) => `Récompense quotidienne GoMining\u202F: ${sats} sat par TH (${date})`,

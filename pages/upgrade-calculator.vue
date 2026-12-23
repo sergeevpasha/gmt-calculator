@@ -30,7 +30,8 @@ const efficiency = ref<number | ''>(highestEfficiency)
 const power = ref<number | ''>(128)
 const discount = ref<number | ''>(10)
 const miner = computed(() => readMinerInputs(efficiency.value, power.value, discount.value))
-const options = computed(() => miner.value ? upgradeOptions(miner.value.efficiency, miner.value.power, miner.value.discount) : [])
+const { percentOff } = useUpgradeOffer()
+const options = computed(() => miner.value ? upgradeOptions(miner.value.efficiency, miner.value.power, miner.value.discount, percentOff.value) : [])
 
 const rates = computed(() => {
   const date = formats.value.date(market.value.fetchedAt)
@@ -95,6 +96,7 @@ const panel = 'rounded-2xl border border-border bg-panel p-[26px] to-1100:p-[22p
         <p class="mt-1 text-[12px] leading-[1.6] text-dim">
           {{ rates }} · {{ copy.electricity }} {{ formats.money(market.kwhPriceUsd, 0, 6) }} / kWh · {{ copy.usd }}
         </p>
+        <UpgradeOfferNote v-if="options.length" class="mt-4" />
         <div v-if="options.length" class="focus-ring mt-4 overflow-x-auto" role="region" aria-labelledby="upgrade-results-title" tabindex="0">
           <UpgradeOptionsTable :options="options" show-miner-value />
         </div>
