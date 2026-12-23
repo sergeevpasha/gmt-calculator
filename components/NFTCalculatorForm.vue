@@ -8,6 +8,7 @@ const { copy, formats } = useSiteLocale()
 // `reward` is null while its field is empty, which is not the same as a reward of zero.
 const props = defineProps<{ btcPrice: number, reward: number | null, market: MarketData }>()
 const { nftProfitCalculator, upgradeOptions, readMinerInputs, minEfficiency, maxEfficiency, maxPower } = useInvest(() => props.market)
+const { percentOff } = useUpgradeOffer()
 const lowestEfficiency = computed(() => minEfficiency())
 const highestEfficiency = computed(() => maxEfficiency())
 const powerLimit = computed(() => maxPower())
@@ -37,10 +38,11 @@ function calculate () {
   calculatedBtcPrice.value = props.btcPrice
   const { efficiency, power, discount } = miner
   result.value = nftProfitCalculator(efficiency, power, discount, props.reward, props.btcPrice)
-  upgrades.value = upgradeOptions(efficiency, power, discount)
+  upgrades.value = upgradeOptions(efficiency, power, discount, percentOff.value)
 }
 
-// Recalculates whenever anything it reads changes: the fields above, the market assumptions or GoMining's data.
+// Recalculates whenever anything it reads changes: the fields above, the market assumptions, GoMining's data or
+// the upgrade promo code.
 watchEffect(calculate)
 </script>
 <template>

@@ -142,7 +142,15 @@ export default {
     cost: 'Upgrade cost',
     saving: 'Saves / day',
     payback: 'Payback',
-    minerValue: 'Miner value'
+    minerValue: 'Miner value',
+    // GoMining's upgrade promo code while it runs (data/offers.ts). `end` is the date and time it ends.
+    offerEnd: (date: string, time: string) => `${date} ${time} UTC`,
+    offer: (code: string, percent: string, end: string) => `GoMining's code ${code} takes ${percent} off efficiency upgrades until ${end}. Enter it at checkout.`,
+    offerApplied: 'Costs and payback below include it.',
+    offerListPrices: 'Costs and payback below are list prices, without the code.',
+    offerLink: "GoMining's announcement",
+    showListPrices: 'Show list prices',
+    applyCode: (code: string) => `Apply ${code}`
   },
   rewards: {
     title: (sats: string, date: string) => `GoMining daily reward: ${sats} sat per TH (${date})`,

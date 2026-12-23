@@ -8,8 +8,10 @@ export const INVESTMENT_BUDGETS = [500, 1000, 5000, 10000] as const
 export interface UpgradeOption {
   // Target W/TH level.
   efficiency: number
-  // What GoMining charges for the upgrade, USD.
+  // What the upgrade costs, USD: the list price, less any promo code applied.
   cost: number
+  // GoMining's list price for the upgrade, USD.
+  listCost: number
   // Electricity saved per day at the current discount, USD.
   savingPerDay: number
   // Days for the saving to repay the upgrade, or null when it never does.
@@ -59,6 +61,19 @@ function discountMultiplier (discount: number) {
   const remaining = DECIMAL_BASE ** BigInt(-discountExponent) -
     discountRate.coefficient * DECIMAL_BASE ** BigInt(discountRate.exponent - discountExponent)
   return { coefficient: remaining, exponent: discountExponent }
+}
+
+// The list cost less `percentOff`, rounded half-up to the cent in exact decimals.
+export function discountedUpgradeCost (listCost: number, percentOff: number) {
+  if (!percentOff) {
+    return listCost
+  }
+  const { coefficient, exponent } = decimalProduct(-2, listCost, 100 - percentOff)
+  if (exponent >= -2) {
+    return Number(`${coefficient}e${exponent}`)
+  }
+  const divisor = DECIMAL_BASE ** BigInt(-2 - exponent)
+  return Number(`${(coefficient + divisor / BigInt(2)) / divisor}e-2`)
 }
 
 function upgradeSavings (cost: number, wattsSaved: number, kwhPrice: number, discount: number) {
@@ -189,16 +204,19 @@ export const useInvest = (getMarket: () => MarketData) => {
     return round(perTerahash * power)
   }
 
-  // Every efficiency upgrade open to this miner, what GoMining charges, and what it saves each day.
-  function upgradeOptions (efficiency: number, power: number, userDiscount: number) {
+  // Every efficiency upgrade open to this miner, what it costs with `percentOff` taken off GoMining's list
+  // price, and what it saves each day.
+  function upgradeOptions (efficiency: number, power: number, userDiscount: number, percentOff = 0) {
     const options: UpgradeOption[] = []
     const { kwhPriceUsd } = getMarket()
     for (let target = efficiency - 1; target >= minEfficiency(); target--) {
-      const cost = efficiencyUpgradeCost(efficiency, target, power)
+      const listCost = efficiencyUpgradeCost(efficiency, target, power)
+      const cost = discountedUpgradeCost(listCost, percentOff)
       const wattsSaved = (efficiency - target) * power
       options.push({
         efficiency: target,
         cost,
+        listCost,
         ...upgradeSavings(cost, wattsSaved, kwhPriceUsd, userDiscount),
         minerValue: minerPrice(power, target)
       })

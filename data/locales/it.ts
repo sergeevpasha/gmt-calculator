@@ -129,7 +129,14 @@ export default {
     cost: 'Costo upgrade',
     saving: 'Risparmio / giorno',
     payback: 'Tempo di recupero',
-    minerValue: 'Valore del miner'
+    minerValue: 'Valore del miner',
+    offerEnd: (date: string, time: string) => `${date} alle ${time} UTC`,
+    offer: (code: string, percent: string, end: string) => `Con il codice GoMining ${code} gli upgrade di efficienza costano il ${percent} in meno fino al ${end}. Inseriscilo al pagamento.`,
+    offerApplied: 'Costo e tempo di recupero qui sotto lo includono già.',
+    offerListPrices: 'Costo e tempo di recupero qui sotto sono a prezzo di listino, senza il codice.',
+    offerLink: 'Annuncio di GoMining',
+    showListPrices: 'Mostra prezzi di listino',
+    applyCode: (code: string) => `Applica ${code}`
   },
   rewards: {
     title: (sats: string, date: string) => `Ricompensa giornaliera GoMining: ${sats} sat per TH (${date})`,

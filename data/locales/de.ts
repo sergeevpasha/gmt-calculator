@@ -129,7 +129,14 @@ export default {
     cost: 'Upgrade-Kosten',
     saving: 'Ersparnis / Tag',
     payback: 'Amortisation',
-    minerValue: 'Miner-Wert'
+    minerValue: 'Miner-Wert',
+    offerEnd: (date: string, time: string) => `${date}, ${time} Uhr UTC`,
+    offer: (code: string, percent: string, end: string) => `Mit dem GoMining-Code ${code} sind Effizienz-Upgrades bis ${end} ${percent} günstiger. Gib ihn beim Bezahlen ein.`,
+    offerApplied: 'Kosten und Amortisation unten enthalten den Rabatt.',
+    offerListPrices: 'Kosten und Amortisation unten sind Listenpreise ohne den Code.',
+    offerLink: 'Ankündigung von GoMining',
+    showListPrices: 'Listenpreise anzeigen',
+    applyCode: (code: string) => `Mit ${code} rechnen`
   },
   rewards: {
     title: (sats: string, date: string) => `GoMining-Belohnung pro TH: ${sats} sat (${date})`,

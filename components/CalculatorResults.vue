@@ -178,6 +178,7 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
         <p class="mb-[13px] text-[12px] leading-[1.6] text-dim">
           {{ copy.results.upgradeDetails }}
         </p>
+        <UpgradeOfferNote class="mb-[13px]" />
         <div class="max-h-[220px] overflow-auto">
           <UpgradeOptionsTable :options="upgrades" />
         </div>
