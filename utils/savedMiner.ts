@@ -92,15 +92,20 @@ export function firstTimeThisVisit (storage: Store | undefined, key: string) {
 
 export interface MinerDay {
   point: HistoryPoint
-  // What the miner kept that day after electricity and the service fee with its discount, in USD.
+  // The day's margin: the reward less electricity and the service fee with its discount, in USD. Negative when
+  // maintenance was higher, which a miner pays only with reward protection off.
   profit: number
+  // What GoMining credited the miner that day under reward protection, in USD: the margin, or 0 below zero.
+  received: number
+  // The W/TH below which the miner earned that day at its discount.
+  breakeven: number
 }
 
 export interface MinerPayouts {
   latest: MinerDay
   // The day recorded before the latest one, whatever its date; absent with a single recorded day.
   previous?: MinerDay
-  // Change of the net payout from the previous recorded day, absolute and relative to its size.
+  // Change of the received payout from the previous recorded day, absolute and relative to its size.
   change?: number
   relative?: number
 }
@@ -109,11 +114,11 @@ export interface MinerPayouts {
 // rate as the market inputs, and that day's electricity and service fees.
 export function minerDay (point: HistoryPoint, miner: SavedMiner, market: MarketData): MinerDay {
   const { nftProfitCalculator } = useInvest(() => ({ ...market, kwhPriceUsd: point.kwhPriceUsd, serviceUsdPerThDay: point.serviceUsdPerThDay }))
-  const { profit } = nftProfitCalculator(miner.efficiency, miner.power, miner.discount, point.rewardSatPerThDay, point.btcPriceUsd)
-  return { point, profit }
+  const { profit, received, breakeven } = nftProfitCalculator(miner.efficiency, miner.power, miner.discount, point.rewardSatPerThDay, point.btcPriceUsd)
+  return { point, profit, received, breakeven }
 }
 
-// The saved miner's net payout on the latest recorded day and how it compares with the day recorded before.
+// The saved miner's received payout on the latest recorded day and how it compares with the day recorded before.
 // `points` is the stored series, oldest first.
 export function minerPayouts (points: HistoryPoint[], miner: SavedMiner, market: MarketData): MinerPayouts | undefined {
   const last = points[points.length - 1]
@@ -122,6 +127,6 @@ export function minerPayouts (points: HistoryPoint[], miner: SavedMiner, market:
   const before = points[points.length - 2]
   if (!before) { return { latest } }
   const previous = minerDay(before, miner, market)
-  const change = latest.profit - previous.profit
-  return { latest, previous, change, relative: previous.profit !== 0 ? change / Math.abs(previous.profit) : undefined }
+  const change = latest.received - previous.received
+  return { latest, previous, change, relative: previous.received !== 0 ? change / previous.received : undefined }
 }

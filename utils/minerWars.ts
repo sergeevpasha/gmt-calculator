@@ -2,6 +2,7 @@ import type { HistoryPoint, MarketData } from '~/data/gomining'
 import { minerDay } from '~/utils/savedMiner'
 import type { SavedMiner } from '~/utils/savedMiner'
 import { DAY_MS } from '~/utils/lock'
+import { receivedUsd } from '~/utils/rewardProtection'
 
 // What Mining Mode would have paid a miner over a settled Miner Wars Cycle, from the daily payouts gmt.guru
 // recorded, and what a switch between the two modes costs.
@@ -85,7 +86,7 @@ export interface ModeDay {
 export function miningModeDay (point: HistoryPoint, miner: SavedMiner, market: MarketData, day = utcDay(dayTime(point.date) - DAY_MS)): ModeDay {
   const { profit } = minerDay(point, miner, market)
   const rewardBtc = point.rewardSatPerThDay * miner.power / SATS_PER_BTC
-  const netUsd = Math.max(0, profit)
+  const netUsd = receivedUsd(profit)
   return {
     day,
     recordDate: point.date,

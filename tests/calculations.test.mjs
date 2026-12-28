@@ -21,7 +21,12 @@ const assertNear = (actual, expected) => assert.ok(Math.abs(actual - expected) <
 function assertAccounting (result, btcPrice) {
   const gross = result.reward / 100000000 * btcPrice
   assertNear(result.profit, gross - result.powerCostC1 - result.serviceCostC2)
-  Object.values(result).forEach(value => assert.ok(Number.isFinite(value)))
+  // Reward protection: the miner receives the margin, or nothing when maintenance is higher.
+  assert.equal(result.received, Math.max(0, result.profit))
+  assert.equal(result.protected, result.profit < 0)
+  // The breakeven is Infinity when a full discount leaves no efficiency protected.
+  Object.entries(result).filter(([key]) => key !== 'protected' && key !== 'breakeven').forEach(([key, value]) => assert.ok(Number.isFinite(value), key))
+  assert.equal(typeof result.breakeven, 'number')
 }
 
 test('every calculator input comes from the fetched snapshot, nothing is hardcoded', () => {

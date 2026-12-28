@@ -2,6 +2,7 @@ import { estimatePaybackDays, INVESTMENT_BUDGETS, useInvest } from '~/composable
 import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import type { HistoryPoint, MarketData } from '~/data/gomining'
 import { efficiencyLevels, payoutGap, rewardChanges } from '~/utils/rewards'
+import { receivedUsd } from '~/utils/rewardProtection'
 
 const asPayout = (market: MarketData) => ({ ...market, date: market.incomeDate.slice(0, 10) })
 
@@ -14,7 +15,7 @@ export function paybackRows (market: MarketData) {
   return efficiencyLevels(EFFICIENCY_RANGE).map((efficiency) => {
     const { powerCostC1: electricityUsd, serviceCostC2, profit } = nftProfitCalculator(efficiency, 1, 0, rewardSatPerThDay, btcPriceUsd)
     const feesUsd = electricityUsd + serviceCostC2
-    const netPayoutUsd = Math.max(0, profit)
+    const netPayoutUsd = receivedUsd(profit)
     const sizes = []
 
     for (let power = 1; power <= powerLimit; power++) {

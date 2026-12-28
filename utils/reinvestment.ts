@@ -1,5 +1,6 @@
 import { useInvest } from '~/composables/useInvest'
 import type { MarketData } from '~/data/gomining'
+import { receivedUsd } from '~/utils/rewardProtection'
 
 interface ReinvestmentInputs {
   starting: { power: number } | { budget: number }
@@ -21,7 +22,7 @@ export function projectReinvestment (market: MarketData, inputs: ReinvestmentInp
     : bestOption(starting.budget, btcPriceUsd, rewardSatPerThDay, discount, efficiency)
 
   const pricePerTh = miner.power ? miner.price / miner.power : 0
-  const startingPayoutUsd = Math.max(0, miner.profit)
+  const startingPayoutUsd = receivedUsd(miner.profit)
   const share = pricePerTh > 0 && startingPayoutUsd > 0 && intervalDays > 0 ? reinvestPercent / 100 : 0
   let power = miner.power
   let dailyNetUsd = miner.profit
