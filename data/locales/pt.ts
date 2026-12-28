@@ -216,6 +216,21 @@ export default {
     perTh: 'Por TH',
     btc: 'Cotação do BTC'
   },
+  returning: {
+    miner: (efficiency: number, power: string, discount: string) => `${efficiency} W / TH · ${power} TH · ${discount} de desconto`,
+    latest: (date: string) => `Pagamento líquido de ${date} (UTC)`,
+    latestDetails: (sats: string, rate: string) => `A GoMining pagou ${sats} sat / TH nesse dia com o BTC a ${rate}. É o que seu minerador manteve após as taxas de eletricidade e de serviço com o seu desconto.`,
+    change: (date: string) => `Variação em relação a ${date} (UTC)`,
+    changeDetails: (usd: string, date: string) => `${usd} em ${date}, o pagamento registrado anterior.`,
+    title: 'Bem-vindo de volta: seu minerador salvo',
+    savedHere: 'Salvo apenas neste navegador e preenchido abaixo.',
+    savedNote: 'Salvo apenas neste navegador para a sua próxima visita.',
+    forget: 'Esquecer este minerador',
+    oneDay: 'Até agora só há um dia de pagamento registrado, então ainda não há um dia anterior para comparar.',
+    loading: 'Carregando o último pagamento registrado…',
+    error: 'Os pagamentos registrados estão indisponíveis no momento. Seu minerador continua preenchido abaixo.',
+    empty: 'Ainda não há pagamento registrado. Seu minerador está preenchido abaixo.'
+  },
   sources: {
     endpointPayout: 'Pagamento, taxas e cotação do BTC',
     endpointPrices: 'Preços dos mineradores',

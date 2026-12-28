@@ -216,6 +216,21 @@ export default {
     perTh: 'Pro TH',
     btc: 'BTC-Kurs'
   },
+  returning: {
+    miner: (efficiency: number, power: string, discount: string) => `${efficiency} W / TH · ${power} TH · ${discount} Rabatt`,
+    latest: (date: string) => `Nettoauszahlung am ${date} (UTC)`,
+    latestDetails: (sats: string, rate: string) => `GoMining zahlte an diesem Tag ${sats} sat / TH zum BTC-Kurs von ${rate}. So viel blieb deinem Miner nach Strom- und Servicegebühren mit deinem Rabatt.`,
+    change: (date: string) => `Veränderung zum ${date} (UTC)`,
+    changeDetails: (usd: string, date: string) => `${usd} am ${date}, der zuvor erfassten Auszahlung.`,
+    title: 'Willkommen zurück: dein gespeicherter Miner',
+    savedHere: 'Nur in diesem Browser gespeichert und unten eingetragen.',
+    savedNote: 'Nur in diesem Browser für deinen nächsten Besuch gespeichert.',
+    forget: 'Diesen Miner vergessen',
+    oneDay: 'Bisher ist erst ein Auszahlungstag erfasst, daher gibt es noch keinen früheren Tag zum Vergleich.',
+    loading: 'Die zuletzt erfasste Auszahlung wird geladen…',
+    error: 'Die erfassten Auszahlungen sind gerade nicht verfügbar. Dein Miner ist unten trotzdem eingetragen.',
+    empty: 'Noch keine Auszahlung erfasst. Dein Miner ist unten eingetragen.'
+  },
   sources: {
     endpointPayout: 'Auszahlung, Gebühren und BTC-Kurs',
     endpointPrices: 'Miner-Preise',

@@ -22,6 +22,9 @@ const servedMarket = marketStatus.value !== 'loading'
 const btcPrice = ref<number | ''>(Math.round(market.value.btcPriceUsd * 100) / 100)
 const reward = ref<number | ''>(market.value.rewardSatPerThDay)
 const activeTab = ref<'investment' | 'nft'>('investment')
+// A visitor who saved their miner on an earlier visit lands on the NFT calculator with it filled in.
+const { returning } = useSavedMiner()
+watch(returning, (value) => { if (value) { activeTab.value = 'nft' } })
 // The selected tab's colour and the underline drawn beneath it.
 const activeTabClass = 'text-[#b599ff] after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-purple'
 const priceStatus = ref<'loading' | 'live' | 'gomining' | 'cached' | 'sample' | 'custom'>(servedMarket ? 'gomining' : 'loading')
@@ -249,6 +252,8 @@ onBeforeUnmount(() => priceRequest?.abort())
         </div>
       </div>
     </section>
+
+    <ReturningMiner :market="market" />
 
     <div class="my-6 flex gap-[31px] border-b border-border to-480:mt-[19px] to-480:gap-[18px] to-360:gap-[14px]" role="tablist" :aria-label="copy.home.calculatorType" @keydown="switchTab">
       <button

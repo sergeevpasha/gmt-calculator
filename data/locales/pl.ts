@@ -216,6 +216,21 @@ export default {
     perTh: 'Za TH',
     btc: 'Kurs BTC'
   },
+  returning: {
+    miner: (efficiency: number, power: string, discount: string) => `${efficiency} W/TH · ${power} TH · zniżka ${discount}`,
+    latest: (date: string) => `Wypłata netto z ${date} (UTC)`,
+    latestDetails: (sats: string, rate: string) => `Tego dnia GoMining wypłaciło ${sats} sat/TH przy kursie BTC ${rate}. Tyle zostało Twojej koparce po opłatach za prąd i serwis, z Twoją zniżką.`,
+    change: (date: string) => `Zmiana względem ${date} (UTC)`,
+    changeDetails: (usd: string, date: string) => `${usd} z ${date}, poprzedniej zapisanej wypłaty.`,
+    title: 'Witaj ponownie: Twoja zapisana koparka',
+    savedHere: 'Zapisana tylko w tej przeglądarce i wpisana poniżej.',
+    savedNote: 'Zapisana tylko w tej przeglądarce na Twoją następną wizytę.',
+    forget: 'Zapomnij tę koparkę',
+    oneDay: 'Na razie zapisano tylko jeden dzień wypłat, więc nie ma jeszcze wcześniejszego dnia do porównania.',
+    loading: 'Wczytywanie ostatniej zapisanej wypłaty…',
+    error: 'Zapisane wypłaty są chwilowo niedostępne. Twoja koparka nadal jest wpisana poniżej.',
+    empty: 'Nie zapisano jeszcze żadnej wypłaty. Twoja koparka jest wpisana poniżej.'
+  },
   sources: {
     endpointPayout: 'Wypłata, opłaty i kurs BTC',
     endpointPrices: 'Ceny koparek',
