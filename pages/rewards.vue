@@ -2,7 +2,7 @@
 import { CDN_CACHE_CONTROL, SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import { englishRewardsMeta } from '~/data/locales/en'
-import { GUIDE_PATHS, HOME_PATHS, MAINTENANCE_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
+import { GUIDE_PATHS, HOME_PATHS, LOCALES, MAINTENANCE_PATHS, REWARD_PROTECTION_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import type { HistoryPoint } from '~/data/gomining'
 import { MINER_WARS_REWARDS_PATH } from '~/data/pages'
 import { SITE_NAME, SITE_URL } from '~/data/site'
@@ -344,6 +344,9 @@ const wideOnly = 'to-480:hidden'
           {{ protection.sources }}
           <a :href="protectionLinks.docs.href" :hreflang="protectionLinks.docs.hreflang" class="text-purple underline decoration-[#a68aff66] underline-offset-[3px] hover:text-text">{{ protection.docs }}</a>,
           <a :href="protectionLinks.app.href" :hreflang="protectionLinks.app.hreflang" class="text-purple underline decoration-[#a68aff66] underline-offset-[3px] hover:text-text">{{ protection.app }}</a>.
+        </p>
+        <p class="mt-2 max-w-[760px] text-[12px] leading-[1.6]">
+          <a :href="REWARD_PROTECTION_PATHS[locale]" :hreflang="LOCALES[locale].tag" class="text-purple underline decoration-[#a68aff66] underline-offset-[3px] hover:text-text" data-reward-protection-link>{{ protection.pageLink }}</a>
         </p>
         <a :href="HOME_PATHS[locale]" class="transition-control focus-ring mt-4 inline-flex items-center gap-2 text-[14px] text-purple no-underline hover:text-text">
           {{ copy.rewards.calculatorLink }}<AppIcon name="arrow" class="h-[15px] w-[15px] shrink-0" />

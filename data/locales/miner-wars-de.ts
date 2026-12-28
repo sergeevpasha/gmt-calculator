@@ -50,6 +50,7 @@ export const de: MinerWarsCopy = {
   protected: 'Belohnungsschutz',
   noRecord: 'Nicht erfasst',
   totalRow: 'Zyklus',
+  roundedNote: 'Jede Zeile ist auf ganze Satoshis gerundet. Die Zeilen können deshalb zusammen einen Satoshi mehr oder weniger ergeben als die Summe des Zyklus.',
   dailyHint: 'Jeder Tag wird nach dem Wert bezahlt, den GoMining früh am nächsten UTC-Morgen veröffentlicht. Die Wartung ist Strom (kWh-Preis × 24 × W/TH ÷ 1.000) plus Service pro TH, abzüglich Ihres Rabatts, zu den Sätzen dieses Tages. Ist sie größer als die Belohnung, hält der Belohnungsschutz den Tag bei null.',
   protectionOff: 'Den Belohnungsschutz können Sie nur ausschalten, wenn Sie die Wartung in GOMINING ohne Reinvestition zahlen. Dann erhalten Sie die volle BTC-Belohnung, und die Gebühr wird in GOMINING berechnet, sodass diese Tage nicht bei null liegen.',
   rulesTitle: 'Wie Miner Wars BTC auszahlt, nach GoMinings Regeln',

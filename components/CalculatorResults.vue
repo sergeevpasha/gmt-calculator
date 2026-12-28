@@ -2,6 +2,7 @@
 import { estimatePaybackDays } from '~/composables/useInvest'
 import type { MiningEstimate, UpgradeOption } from '~/composables/useInvest'
 import { protectionCopy } from '~/data/locales/protection'
+import { smallAmountDecimals } from '~/utils/rewardProtection'
 
 const { copy, formats, locale } = useSiteLocale()
 const protection = computed(() => protectionCopy[locale.value])
@@ -23,8 +24,10 @@ const annualProfit = computed(() => profit.value * 365)
 const dailyReward = computed(() => (props.result?.reward ?? 0) / 100000000 * props.btcPrice)
 const payback = computed(() => estimatePaybackDays(props.investment, profit.value))
 const periodUnit = computed(() => period.value === 1 ? copy.value.results.dayUnit : period.value === 30 ? copy.value.results.monthUnit : copy.value.results.yearUnit)
+// A shortfall below a cent keeps four decimals, so the protection-off line never reads −$0.00.
+const shortfallMoney = (value: number) => formats.value.money(value, smallAmountDecimals(value), smallAmountDecimals(value))
 const offFigures = computed(() => props.result
-  ? protection.value.offFigures(`−${formatMoney(Math.abs(props.result.profit * period.value))}`, periodUnit.value, `${formats.value.number(props.result.rateOfInvestment).replace('-', '−')}%`)
+  ? protection.value.offFigures(`−${shortfallMoney(Math.abs(props.result.profit * period.value))}`, periodUnit.value, `${formats.value.number(props.result.rateOfInvestment).replace('-', '−')}%`)
   : '')
 const chartViewBoxHeight = 170
 const chartGridlines = [28, 58.75, 89.5, 120.25, 151]

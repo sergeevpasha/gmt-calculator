@@ -35,6 +35,8 @@ export interface ProtectionCopy {
   addsNothing: (date: string) => string
   addsPart: (date: string) => string
   addedHint: (date: string) => string
+  // The link to the reward protection page.
+  pageLink: string
 }
 
 const en: ProtectionCopy = {
@@ -62,7 +64,8 @@ const en: ProtectionCopy = {
   addedRow: 'Adds to what you receive',
   addsNothing: date => `At the payout of ${date} this miner is under reward protection with and without the discount: maintenance stays higher than the reward, so the discount adds nothing to what it receives until the payout rises.`,
   addsPart: date => `Without the discount this miner would be under reward protection at the payout of ${date}, so the discount adds only what lifts its payout above zero.`,
-  addedHint: date => `What you receive with the discount minus what you receive without it, under GoMining’s reward protection at the payout of ${date}. With protection off, the discount adds the full saving.`
+  addedHint: date => `What you receive with the discount minus what you receive without it, under GoMining’s reward protection at the payout of ${date}. With protection off, the discount adds the full saving.`,
+  pageLink: 'Why no reward, and when this miner earns again'
 }
 
 const de: ProtectionCopy = {
@@ -90,7 +93,8 @@ const de: ProtectionCopy = {
   addedRow: 'Mehr erhalten',
   addsNothing: date => `Bei der Auszahlung vom ${date} greift für diesen Miner mit und ohne Rabatt der Belohnungsschutz: Die Wartung bleibt höher als die Belohnung. Der Rabatt erhöht den erhaltenen Betrag deshalb nicht, bis die Auszahlung steigt.`,
   addsPart: date => `Ohne Rabatt griffe bei der Auszahlung vom ${date} der Belohnungsschutz. Der Rabatt bringt deshalb nur den Teil, der die Auszahlung über null hebt.`,
-  addedHint: date => `Erhaltener Betrag mit Rabatt minus erhaltener Betrag ohne Rabatt, mit GoMinings Belohnungsschutz bei der Auszahlung vom ${date}. Ohne Schutz bringt der Rabatt die volle Ersparnis.`
+  addedHint: date => `Erhaltener Betrag mit Rabatt minus erhaltener Betrag ohne Rabatt, mit GoMinings Belohnungsschutz bei der Auszahlung vom ${date}. Ohne Schutz bringt der Rabatt die volle Ersparnis.`,
+  pageLink: 'Warum keine Belohnung, und ab wann dieser Miner wieder Ertrag bringt'
 }
 
 const es: ProtectionCopy = {
@@ -118,7 +122,8 @@ const es: ProtectionCopy = {
   addedRow: 'Suma a lo que recibes',
   addsNothing: date => `Con el pago del ${date}, este minero está bajo la protección de recompensa con y sin el descuento: el mantenimiento sigue superando la recompensa, así que el descuento no suma nada a lo que recibe hasta que suba el pago.`,
   addsPart: date => `Sin el descuento, este minero estaría bajo la protección de recompensa con el pago del ${date}, así que el descuento solo suma lo que eleva su pago por encima de cero.`,
-  addedHint: date => `Lo que recibes con el descuento menos lo que recibes sin él, con la protección de recompensa de GoMining y el pago del ${date}. Sin protección, el descuento suma todo el ahorro.`
+  addedHint: date => `Lo que recibes con el descuento menos lo que recibes sin él, con la protección de recompensa de GoMining y el pago del ${date}. Sin protección, el descuento suma todo el ahorro.`,
+  pageLink: 'Por qué no hay recompensa y cuándo vuelve a ganar este minero'
 }
 
 const pt: ProtectionCopy = {
@@ -146,7 +151,8 @@ const pt: ProtectionCopy = {
   addedRow: 'Acrescenta ao que você recebe',
   addsNothing: date => `Com o pagamento de ${date}, este minerador fica na proteção de recompensa com e sem o desconto: a manutenção continua maior que a recompensa, então o desconto não acrescenta nada ao que ele recebe até o pagamento subir.`,
   addsPart: date => `Sem o desconto, este minerador ficaria na proteção de recompensa com o pagamento de ${date}, então o desconto só acrescenta o que eleva o pagamento acima de zero.`,
-  addedHint: date => `O que você recebe com o desconto menos o que recebe sem ele, com a proteção de recompensa da GoMining e o pagamento de ${date}. Sem proteção, o desconto acrescenta toda a economia.`
+  addedHint: date => `O que você recebe com o desconto menos o que recebe sem ele, com a proteção de recompensa da GoMining e o pagamento de ${date}. Sem proteção, o desconto acrescenta toda a economia.`,
+  pageLink: 'Por que não há recompensa e quando este minerador volta a render'
 }
 
 const fr: ProtectionCopy = {
@@ -174,7 +180,8 @@ const fr: ProtectionCopy = {
   addedRow: 'Ajout à ce que vous recevez',
   addsNothing: date => `Au paiement du ${date}, la protection des récompenses s’applique à ce mineur avec et sans la réduction\u00A0: la maintenance reste supérieure à la récompense, la réduction n’ajoute donc rien à ce qu’il reçoit tant que le paiement ne remonte pas.`,
   addsPart: date => `Sans la réduction, la protection des récompenses s’appliquerait à ce mineur au paiement du ${date}\u00A0: la réduction n’ajoute donc que ce qui fait passer son paiement au-dessus de zéro.`,
-  addedHint: date => `Ce que vous recevez avec la réduction moins ce que vous recevez sans elle, avec la protection des récompenses de GoMining au paiement du ${date}. Sans protection, la réduction ajoute toute l’économie.`
+  addedHint: date => `Ce que vous recevez avec la réduction moins ce que vous recevez sans elle, avec la protection des récompenses de GoMining au paiement du ${date}. Sans protection, la réduction ajoute toute l’économie.`,
+  pageLink: 'Pourquoi aucune récompense, et quand ce mineur redevient rentable'
 }
 
 const it: ProtectionCopy = {
@@ -202,7 +209,8 @@ const it: ProtectionCopy = {
   addedRow: 'Aggiunge a ciò che ricevi',
   addsNothing: date => `Con il pagamento del ${date} questo miner è sotto la protezione del premio con e senza lo sconto: la manutenzione resta superiore alla ricompensa, quindi lo sconto non aggiunge nulla a ciò che riceve finché il pagamento non sale.`,
   addsPart: date => `Senza lo sconto questo miner sarebbe sotto la protezione del premio con il pagamento del ${date}, quindi lo sconto aggiunge solo ciò che porta il pagamento sopra lo zero.`,
-  addedHint: date => `Ciò che ricevi con lo sconto meno ciò che ricevi senza, con la protezione del premio di GoMining e il pagamento del ${date}. Senza protezione, lo sconto aggiunge tutto il risparmio.`
+  addedHint: date => `Ciò che ricevi con lo sconto meno ciò che ricevi senza, con la protezione del premio di GoMining e il pagamento del ${date}. Senza protezione, lo sconto aggiunge tutto il risparmio.`,
+  pageLink: 'Perché nessuna ricompensa, e quando questo miner torna a guadagnare'
 }
 
 const pl: ProtectionCopy = {
@@ -230,7 +238,8 @@ const pl: ProtectionCopy = {
   addedRow: 'Dodaje do tego, co otrzymujesz',
   addsNothing: date => `Przy wypłacie z ${date} ta koparka jest objęta ochroną nagród ze zniżką i bez niej: utrzymanie wciąż przewyższa nagrodę, więc zniżka nic nie dodaje do otrzymywanej kwoty, dopóki wypłata nie wzrośnie.`,
   addsPart: date => `Bez zniżki ta koparka byłaby objęta ochroną nagród przy wypłacie z ${date}, więc zniżka dodaje tylko to, co podnosi wypłatę ponad zero.`,
-  addedHint: date => `Kwota otrzymywana ze zniżką minus kwota otrzymywana bez niej, przy ochronie nagród GoMining i wypłacie z ${date}. Bez ochrony zniżka dodaje całą oszczędność.`
+  addedHint: date => `Kwota otrzymywana ze zniżką minus kwota otrzymywana bez niej, przy ochronie nagród GoMining i wypłacie z ${date}. Bez ochrony zniżka dodaje całą oszczędność.`,
+  pageLink: 'Dlaczego brak nagrody i kiedy ta koparka znów zarobi'
 }
 
 export const protectionCopy: Record<Locale, ProtectionCopy> = { en, de, es, pt, fr, it, pl }

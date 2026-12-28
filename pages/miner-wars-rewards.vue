@@ -4,7 +4,7 @@ import { CDN_CACHE_CONTROL, SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import { marketSnapshot } from '~/data/gomining'
 import { GAME_RULES_PDF, MINER_WARS_SOURCES_READ, minerWarsCopy, minerWarsSources, ruleSourceUrl } from '~/data/locales/miner-wars'
-import { LOCALES, MAINTENANCE_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
+import { LOCALES, MAINTENANCE_PATHS, REWARD_PROTECTION_PATHS, REWARDS_PATHS } from '~/data/locales/routes'
 import { DAY_MS } from '~/utils/lock'
 import { compareModes, CYCLE_DAYS, cycleDays, dayTime, miningModeCycle, settledCycles, switchCost } from '~/utils/minerWars'
 import { readMinerLink } from '~/utils/minerLink'
@@ -71,7 +71,10 @@ const dailyRows = computed(() => result.value
 const latest = computed(() => points.value.at(-1))
 const switching = computed(() => miner.value && latest.value ? switchCost(latest.value, miner.value, marketData.value) : null)
 
-const minerWarsError = computed(() => typeof minerWarsBtc.value === 'string' && minerWarsBtc.value !== '')
+// Text that isn't a number, or a number below zero, is an entry the comparison can't use.
+const minerWarsError = computed(() => typeof minerWarsBtc.value === 'string'
+  ? minerWarsBtc.value !== ''
+  : !Number.isFinite(minerWarsBtc.value) || minerWarsBtc.value < 0)
 const enteredBtc = computed(() => typeof minerWarsBtc.value === 'number' && Number.isFinite(minerWarsBtc.value) && minerWarsBtc.value >= 0 ? minerWarsBtc.value : null)
 const comparison = computed(() => result.value?.totalBtc !== undefined && enteredBtc.value !== null
   ? compareModes(result.value.totalBtc, enteredBtc.value)
@@ -331,7 +334,7 @@ const heading = 'flex items-center text-[17px] font-medium'
                     </td>
                     <td :class="cell" class="text-text">
                       {{ formats.number(row.entry.netBtc, 8, 8) }}
-                      <span v-if="row.entry.protected" class="block text-[11px] text-[#ffd59a]">{{ copy.protected }}</span>
+                      <a v-if="row.entry.protected" :href="REWARD_PROTECTION_PATHS[locale]" :hreflang="LOCALES[locale].tag" class="block text-[11px] text-[#ffd59a] underline decoration-[#ffd59a66] underline-offset-2 hover:text-text" data-protection-link>{{ copy.protected }}</a>
                     </td>
                   </template>
                   <td v-else :class="cell" class="text-[#ffd59a]" colspan="3">
@@ -355,6 +358,9 @@ const heading = 'flex items-center text-[17px] font-medium'
               </tbody>
             </table>
           </div>
+          <p class="mt-3" :class="lead" data-rounded-note>
+            {{ copy.roundedNote }}
+          </p>
           <p class="mt-3" :class="lead">
             {{ copy.dailyHint }}
           </p>

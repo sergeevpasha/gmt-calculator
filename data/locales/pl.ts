@@ -46,7 +46,7 @@ export default {
     language: 'Język strony',
     skip: 'Przejdź do treści',
     imageAlt: 'GMT Calculator, kalkulator opłacalności koparek GoMining',
-    labels: { '/': 'Kalkulator', '/upgrade-calculator': 'Ulepszenia', '/reinvestment-calculator': 'Reinwestycja', '/rewards': 'Dzienne nagrody', '/price-per-th': 'Cena za TH', '/maintenance-fee-calculator': 'Koszty utrzymania', '/ai-miner-calculator': 'Minery AI', '/miner-subscription-calculator': 'Subskrypcje', '/lock-calculator': 'Blokady', '/is-gomining-worth-it': 'Czy warto?' },
+    labels: { '/': 'Kalkulator', '/upgrade-calculator': 'Ulepszenia', '/reinvestment-calculator': 'Reinwestycja', '/rewards': 'Dzienne nagrody', '/price-per-th': 'Cena za TH', '/maintenance-fee-calculator': 'Koszty utrzymania', '/ai-miner-calculator': 'Minery AI', '/miner-subscription-calculator': 'Subskrypcje', '/lock-calculator': 'Blokady', '/reward-protection': 'Ochrona nagród', '/is-gomining-worth-it': 'Czy warto?' },
     englishLink: 'Po angielsku',
     site: 'Serwis',
     calculatorFor: 'Kalkulator opłacalności dla',

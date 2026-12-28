@@ -1,6 +1,8 @@
 import type { FaqItem, FaqValues, GOMINING_DOCS } from '../faq'
 import type { MarketData } from '../gomining'
+import { SITE_URL } from '../site'
 import type { localeFormats } from './format'
+import { LOCALES, REWARD_PROTECTION_PATHS } from './routes'
 
 export function buildGermanFaq (
   market: MarketData,
@@ -37,7 +39,9 @@ export function buildGermanFaq (
                   ` für den Tag nichts aus, statt einen Verlust zu buchen: Vor Rabatten lag die Wartung ${money(-net, 4)} pro TH über der Belohnung. Diesen Betrag zahlt nur ein Miner ohne Schutz, wenn die Wartung in GOMINING ohne Reinvestition bezahlt wird. `
                 ]
               : []),
-            'Künftige Auszahlungen können abweichen. Rechne vor dem Kauf mit deinen eigenen Werten.'
+            'Mit Belohnungsschutz erhält ein Miner, dessen Wartung höher ist als seine Belohnung, an diesem Tag nichts: ',
+            { text: 'sieh nach, warum, und ab wann deiner wieder Ertrag bringt', href: `${SITE_URL}${REWARD_PROTECTION_PATHS.de}`, hreflang: LOCALES.de.tag },
+            '. Künftige Auszahlungen können abweichen. Rechne vor dem Kauf mit deinen eigenen Werten.'
           ]
         }
       ]

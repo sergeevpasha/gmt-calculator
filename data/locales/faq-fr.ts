@@ -1,6 +1,8 @@
 import type { FaqItem, FaqValues, GOMINING_DOCS } from '../faq'
 import type { MarketData } from '../gomining'
+import { SITE_URL } from '../site'
 import type { localeFormats } from './format'
+import { LOCALES, REWARD_PROTECTION_PATHS } from './routes'
 
 export function buildFrenchFaq (
   market: MarketData,
@@ -37,7 +39,9 @@ export function buildFrenchFaq (
                   ` verse zéro pour la journée au lieu d’une perte\u00A0: avant réduction, la maintenance dépassait la récompense de ${money(-net, 4)} par TH. Seul un mineur sans protection paie cette différence, quand la maintenance est payée en GOMINING sans réinvestissement. `
                 ]
               : []),
-            'Les prochains versements peuvent varier. Saisissez vos propres données dans le calculateur avant d’acheter.'
+            'Avec la protection des récompenses, un mineur dont la maintenance dépasse la récompense ne reçoit rien ce jour-là\u00A0: ',
+            { text: 'voyez pourquoi, et quand le vôtre redevient rentable', href: `${SITE_URL}${REWARD_PROTECTION_PATHS.fr}`, hreflang: LOCALES.fr.tag },
+            '. Les prochains versements peuvent varier. Saisissez vos propres données dans le calculateur avant d’acheter.'
           ]
         }
       ]
