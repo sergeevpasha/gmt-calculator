@@ -40,9 +40,12 @@ function compile (file, id) {
 const tableSource = compile('components/UpgradeOptionsTable.vue', 'upgrade-table')
 const noteSource = compile('components/UpgradeOfferNote.vue', 'upgrade-offer-note')
 
+const nodeRequire = createRequire(import.meta.url)
 function component (source, globals) {
   const exports = {}
-  vm.runInNewContext(source, { exports, require: createRequire(import.meta.url), ...globals })
+  // The app's own modules load through loadModule, as Nuxt resolves `~/`.
+  const require = name => name.startsWith('~/') ? loadModule(name.slice(2)) : nodeRequire(name)
+  vm.runInNewContext(source, { exports, require, ...globals })
   return exports.default
 }
 
@@ -74,20 +77,22 @@ function pageLoad (clock) {
 async function render (page, locale, example, showMinerValue) {
   const formats = localeFormats(locale)
   const copy = loadModule(`data/locales/${locale}`).default
-  const useSiteLocale = () => ({ formats: shallowRef(formats), copy: shallowRef(copy) })
+  const useSiteLocale = () => ({ formats: shallowRef(formats), copy: shallowRef(copy), locale: shallowRef(locale) })
   const { percentOff } = page.useUpgradeOffer()
   const Note = component(noteSource, { useSiteLocale, useUpgradeOffer: page.useUpgradeOffer, computed })
-  const Table = component(tableSource, { useSiteLocale })
+  const Table = component(tableSource, { useSiteLocale, computed })
   const options = upgradeOptions(example.from, example.power, example.discount, percentOff.value)
     .filter(option => option.efficiency === example.to)
   const html = await renderToString(createSSRApp({ render: () => [h(Note), h(Table, { options, showMinerValue })] }))
-  const cells = Array.from(html.matchAll(/<td[^>]*>([^<]*)<\/td>/g), match => match[1])
+  // Each cell's text, without the comment Vue leaves for a second payback line it does not show.
+  const cells = Array.from(html.matchAll(/<td[^>]*>(.*?)<\/td>/gs), match => match[1].replace(/<!--.*?-->/gs, '').replace(/<[^>]+>/g, ' ').trim())
   const note = html.match(/<div[^>]*data-upgrade-offer[^>]*>[\s\S]*?<\/div>/)?.[0] ?? null
   return { cells, note, formats, copy }
 }
 
 const expectedCells = ({ formats, copy }, [cost, days]) => [formats.money(cost), `${formats.number(days, 0)} ${copy.results.days}`]
-const priceCells = ({ cells }) => [cells[0], cells[2]]
+// Cost and payback; between them are the fee saving and what the upgrade adds to the received payout.
+const priceCells = ({ cells }) => [cells[0], cells[3]]
 
 test('the offer is one data entry with its code, percentage, start, end and post', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(UPGRADE_OFFERS)), [{
@@ -173,7 +178,7 @@ test('during the offer both tables price upgrades with the code by default, in e
 
 test('the English note states the code, the saving, checkout and the end time', async () => {
   const { note, cells } = await render(pageLoad(DURING), 'en', EXAMPLES[0], true)
-  assert.deepEqual([cells[0], cells[2]], ['$0.83', '692 days'])
+  assert.deepEqual([cells[0], cells[3]], ['$0.83', '692 days'])
   assert.match(note, /GoMining&#39;s code NY2027 takes 25% off efficiency upgrades until January 4, 2027 15:00 UTC\. Enter it at checkout\./)
 })
 

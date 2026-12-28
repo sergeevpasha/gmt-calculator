@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import type { UpgradeOption } from '~/composables/useInvest'
+import { protectionCopy } from '~/data/locales/protection'
 
-const { copy, formats } = useSiteLocale()
+const { copy, formats, locale } = useSiteLocale()
+const protection = computed(() => protectionCopy[locale.value])
+const days = (value: number | null) => value === null ? '—' : `${formats.value.number(value, 0)} ${copy.value.results.days}`
+// Payback under reward protection divides the cost by what the upgrade adds to the received payout. An upgrade
+// that saves on fees but leaves the miner protected adds nothing at this payout, so it never pays back at it.
+const payback = (option: UpgradeOption) => option.paybackDays === null && option.savingPerDay > 0
+  ? protection.value.never
+  : days(option.paybackDays)
 
 defineProps<{ options: UpgradeOption[], showMinerValue?: boolean }>()
 
@@ -30,6 +38,9 @@ const cell = 'whitespace-nowrap border-b border-[#22252f] py-2 pl-2 text-right t
           {{ copy.upgradeTable.saving }}
         </th>
         <th scope="col" :class="heading">
+          {{ protection.added }}
+        </th>
+        <th scope="col" :class="heading">
           {{ copy.upgradeTable.payback }}
         </th>
         <th v-if="showMinerValue" scope="col" :class="heading">
@@ -48,8 +59,12 @@ const cell = 'whitespace-nowrap border-b border-[#22252f] py-2 pl-2 text-right t
         <td :class="cell">
           {{ formatSaving(option.savingPerDay) }}
         </td>
-        <td :class="cell">
-          {{ option.paybackDays === null ? '—' : `${formats.number(option.paybackDays, 0)} ${copy.results.days}` }}
+        <td :class="[cell, option.protectedAfter ? 'text-dim' : '']" data-upgrade-added>
+          {{ formatSaving(option.addedPerDay) }}
+        </td>
+        <td :class="cell" data-upgrade-payback>
+          {{ payback(option) }}
+          <span v-if="option.feePaybackDays !== option.paybackDays" class="block text-[11px] text-dim" data-upgrade-payback-off>{{ protection.offPayback(days(option.feePaybackDays)) }}</span>
         </td>
         <td v-if="showMinerValue" :class="cell">
           {{ formats.money(option.minerValue) }}

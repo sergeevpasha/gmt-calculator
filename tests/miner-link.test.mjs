@@ -258,6 +258,7 @@ async function renderUpgrade (locale, query, local = memoryStorage()) {
       '~/data/gomining': gomining,
       '~/data/locales/routes': routes,
       '~/data/locales/upgrade': upgradeLocales,
+      '~/data/locales/protection': loadModule('data/locales/protection'),
       '~/utils/minerLink': minerLink
     })[name],
     ref: vue.ref,
@@ -273,6 +274,7 @@ async function renderUpgrade (locale, query, local = memoryStorage()) {
   const app = vue.createSSRApp(exports.default)
   app.component('BaseInput', { props: ['id', 'modelValue'], template: '<input :id="id" :value="modelValue">' })
   app.component('UpgradeOfferNote', EMPTY)
+  app.component('RewardProtectionNote', EMPTY)
   // Renders nothing on the server, as tests/saved-miner.test.mjs checks for the real component.
   app.component('ReturningMiner', EMPTY)
   app.component('UpgradeOptionsTable', { props: ['options'], template: '<table :data-rows="options.length"></table>' })

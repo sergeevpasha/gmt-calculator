@@ -6,6 +6,8 @@ import { LOCALES, MAINTENANCE_PATHS } from '~/data/locales/routes'
 import { combinedLevel, DAY_MS, discountSaving, keepLevel, latestEnd, levelDrops, MAX_LOCKS, nextEnd, snapEnd, totalVotes, voteLevel, weeklyDecrease, weeklyVotes, WEEK_MS } from '~/utils/lock'
 import type { Lock } from '~/utils/lock'
 import { optionalNumber, VIP_LEVELS } from '~/utils/maintenance'
+import { protectionCopy } from '~/data/locales/protection'
+import { addedUsd, breakevenEfficiency, isProtected } from '~/utils/rewardProtection'
 
 const { locale, formats } = useSiteLocale()
 const copy = computed(() => lockCopy[locale.value])
@@ -18,7 +20,7 @@ usePageMeta(() => copy.value.title, () => copy.value.description)
 const { data } = await useFetch('/api/market', {
   key: 'lock-market',
   query: { for: 'page' },
-  pick: ['source', 'fetchedAt', 'kwhPriceUsd', 'serviceUsdPerThDay'],
+  pick: ['source', 'fetchedAt', 'incomeDate', 'kwhPriceUsd', 'serviceUsdPerThDay', 'rewardUsdPerThDay'],
   deep: false,
   timeout: 10000
 })
@@ -115,6 +117,26 @@ const saving = computed(() => {
   const percent = discountOf(keepIndex.value)
   if (!validMiner.value || percent === null) { return null }
   return discountSaving(market.value, toNumber(power.value), toNumber(efficiency.value), percent)
+})
+
+// What the level's discount adds to what the miner receives under GoMining's reward protection at the latest
+// payout: received with the discount minus received without it, neither below zero (utils/rewardProtection.ts).
+const protection = computed(() => protectionCopy[locale.value])
+const payoutDate = computed(() => formats.value.date(market.value.incomeDate))
+const received = computed(() => {
+  const value = saving.value
+  if (!value) { return null }
+  const reward = market.value.rewardUsdPerThDay * toNumber(power.value)
+  const before = reward - value.fullPerDay
+  const after = before + value.perDay
+  return {
+    addedPerDay: addedUsd(before, after),
+    protectedBefore: isProtected(before),
+    protectedAfter: isProtected(after),
+    maintenance: value.fullPerDay - value.perDay,
+    reward,
+    breakeven: breakevenEfficiency({ rewardUsdPerTh: market.value.rewardUsdPerThDay, kwhPriceUsd: market.value.kwhPriceUsd, serviceUsdPerThDay: market.value.serviceUsdPerThDay, discount: discountOf(keepIndex.value) ?? 0 })
+  }
 })
 
 const schedule = computed(() => weeklyVotes(validLocks.value, now).map(row => ({ ...row, level: combinedLevel(baseLevel.value, row.votes) })))
@@ -456,6 +478,41 @@ const button = 'focus-ring rounded-[9px] border border-border px-3 py-1.5 text-[
             </dl>
             <p class="mt-2" :class="lead">
               {{ copy.savingHint(percent(discountOf(keepIndex) ?? 0), readAt) }}
+            </p>
+            <dl v-if="received" class="mt-3 grid grid-cols-2 gap-3 to-480:grid-cols-1" data-lock-added>
+              <div :class="tile">
+                <dt class="text-[13px] text-dim">
+                  {{ protection.addedRow }} · {{ copy.perDay }}
+                </dt>
+                <dd :class="tileValue">
+                  {{ money(received.addedPerDay) }}
+                </dd>
+              </div>
+              <div :class="tile">
+                <dt class="text-[13px] text-dim">
+                  {{ protection.addedRow }} · {{ copy.perMonth }}
+                </dt>
+                <dd :class="tileValue">
+                  {{ money(received.addedPerDay * 30) }}
+                </dd>
+              </div>
+            </dl>
+            <p v-if="received" class="mt-2" :class="lead">
+              {{ protection.addedHint(payoutDate) }}
+            </p>
+            <RewardProtectionNote
+              v-if="received?.protectedAfter"
+              class="mt-3"
+              :maintenance="received.maintenance"
+              :reward="received.reward"
+              :breakeven="received.breakeven"
+            >
+              <p class="mt-1.5" data-protection-discount>
+                {{ protection.addsNothing(payoutDate) }}
+              </p>
+            </RewardProtectionNote>
+            <p v-else-if="received?.protectedBefore" class="mt-2" :class="lead" data-protection-discount>
+              {{ protection.addsPart(payoutDate) }}
             </p>
           </template>
           <p class="mt-3 text-[13px]">

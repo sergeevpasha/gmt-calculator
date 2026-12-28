@@ -214,7 +214,8 @@ async function renderReturning (page, locale, props, { analytics = loadModule('u
     'vue/server-renderer': serverRenderer,
     '~/composables/useInvest': { useInvest },
     '~/utils/savedMiner': savedMiner,
-    '~/utils/analytics': analytics
+    '~/utils/analytics': analytics,
+    '~/data/locales/protection': loadModule('data/locales/protection')
   }
   vm.runInNewContext(returningSource, {
     exports,
@@ -222,7 +223,7 @@ async function renderReturning (page, locale, props, { analytics = loadModule('u
     ref: vue.ref,
     computed: vue.computed,
     onMounted: hook => mounted.push(hook),
-    useSiteLocale: () => ({ copy: vue.shallowRef(copy), formats: vue.shallowRef(formats) }),
+    useSiteLocale: () => ({ copy: vue.shallowRef(copy), formats: vue.shallowRef(formats), locale: vue.shallowRef(locale) }),
     useSavedMiner: page.useSavedMiner,
     useGtag: useGtag ?? (() => ({ gtag: (...args) => events.push(args) })),
     $fetch: (url, options) => { requests.push({ url, options }); return Promise.resolve({ points: POINTS }) },
@@ -230,7 +231,9 @@ async function renderReturning (page, locale, props, { analytics = loadModule('u
     Intl,
     window: page.window
   })
-  const html = await serverRenderer.renderToString(vue.createSSRApp(exports.default, { market: marketSnapshot, ...props }))
+  const app = vue.createSSRApp(exports.default, { market: marketSnapshot, ...props })
+  app.component('RewardProtectionNote', { template: '<aside data-reward-protection><slot /></aside>' })
+  const html = await serverRenderer.renderToString(app)
   return { html, mounted, events, requests, copy, formats, analytics }
 }
 

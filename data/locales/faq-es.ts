@@ -10,10 +10,11 @@ export function buildSpanishFaq (
   docs: typeof GOMINING_DOCS
 ): FaqItem[] {
   const date = formatDate(market.incomeDate, { day: 'numeric', month: 'long', year: 'numeric' })
-  const result = (value: number) => value >= 0 ? `un beneficio de ${money(value, 4)}` : `una pérdida de ${money(-value, 4)}`
+  // A day whose maintenance was higher pays zero under GoMining's reward protection, not a loss.
+  const result = (value: number) => value >= 0 ? `un beneficio de ${money(value, 4)}` : 'un pago de cero'
   const payback = (days: number | null, assumption: string) => {
     if (days === null) {
-      return `${assumption} no recuperarías la inversión porque las tarifas de mantenimiento superan la recompensa.`
+      return `${assumption} no recuperarías la inversión con este pago: el mantenimiento supera la recompensa y la protección de recompensa no le paga nada al minero.`
     }
     const years = days < 730 ? '' : ` (unos ${number(days / 365, 1, 1)} años)`
     return `${assumption} recuperarías la inversión en ${number(days, 0)} días${years}.`
@@ -29,6 +30,13 @@ export function buildSpanishFaq (
           paragraph: [
             `El ${date}, GoMining pagó ${money(market.rewardUsdPerThDay, 4)} por TH. El mantenimiento de un minero de ${efficiency} W/TH costó ${money(maintenance, 4)} por TH antes de los descuentos. `,
             `Eso dejó ${result(net)} por TH sin descuento y ${result(netDiscounted)} por TH con el ${maxDiscount} % de descuento por pagar con tokens GOMINING. `,
+            ...(net < 0
+              ? [
+                  'Cuando el mantenimiento supera la recompensa, ',
+                  { text: 'la protección de recompensa de GoMining', href: docs.rewards },
+                  ` paga cero ese día en lugar de una pérdida: antes de los descuentos, el mantenimiento superó la recompensa en ${money(-net, 4)} por TH. Solo paga esa diferencia un minero sin protección, cuando el mantenimiento se paga en GOMINING sin reinvertir. `
+                ]
+              : []),
             'Los próximos pagos pueden variar. Haz el cálculo con tus propios datos antes de comprar.'
           ]
         }

@@ -52,13 +52,26 @@ test('figures in the answers come from the market data and carry its date', () =
   assert.match(text.payback, /\$18\.99/)
 })
 
-test('a payout below maintenance is called a loss and never pays back', () => {
+test('a payout below maintenance pays nothing under reward protection and never pays back', () => {
   const lean = { ...marketSnapshot, rewardUsdPerThDay: 0.02, rewardSatPerThDay: 43.5, averageRewardUsdPerThDay: 0.0342 }
-  const text = Object.fromEntries(buildFaq(lean).map(item => [item.id, answerText(item.answer)]))
-  assert.match(text.profitable, /a loss of \$0\.0033 per TH/)
+  const items = buildFaq(lean)
+  const text = Object.fromEntries(items.map(item => [item.id, answerText(item.answer)]))
+  assert.match(text.profitable, /which left nothing per TH for the day/)
+  assert.doesNotMatch(text.profitable, /a loss of/)
+  assert.match(text.profitable, /A day whose maintenance is higher than the reward pays nothing under GoMining's reward protection, not a loss: before discounts, maintenance was \$0\.0033 more than the reward per TH\./)
+  assert.match(text.profitable, /Only a miner with protection off, which needs maintenance paid in GOMINING without reinvesting, pays that difference\./)
+  assert.ok(links(items[0]).some(link => link.href === GOMINING_DOCS.rewards), 'links the rewards docs')
   assert.match(text.profitable, new RegExp(`a profit of \\$0\\.0014 with the ${TOKEN_DISCOUNT_MAX}% discount`))
-  assert.match(text.payback, /before discounts, it never pays back, because maintenance costs more than it earns; with a 20% discount, it pays back in [\d,]+ days/)
+  assert.match(text.payback, /before discounts, it never pays back at that payout, because maintenance is higher than the reward and reward protection pays it nothing; with a 20% discount, it pays back in [\d,]+ days/)
   assert.match(text['falling-rewards'], /42% below its 365-day average of \$0\.0342/)
+})
+
+test('the English FAQ groups payback years of 1,000 or more, as the other languages do', () => {
+  // 18.99 for 1 TH at a margin of $0.000001 a day: 18,990,000 days, about 52,027.4 years.
+  const thin = { ...marketSnapshot, rewardUsdPerThDay: marketSnapshot.kwhPriceUsd * 24 * 12 / 1000 + marketSnapshot.serviceUsdPerThDay + 0.000001 }
+  const text = answerText(buildFaq(thin).find(item => item.id === 'payback').answer)
+  assert.match(text, /\(about \d{1,3}(,\d{3})+\.\d years\)/)
+  assert.doesNotMatch(text, /about \d{4,}/)
 })
 
 test('answers name the token GOMINING and link only to GoMining documentation', () => {
@@ -112,7 +125,8 @@ test('the Brazilian Portuguese FAQ shares payout figures and covers both profit 
 
   const lean = { ...marketSnapshot, rewardUsdPerThDay: 0.02 }
   const loss = Object.fromEntries(buildFaq(lean, 'pt').map(item => [item.id, answerText(item.answer)]))
-  assert.match(loss.profitable, /prejuízo de US\$\s0,0033 sem desconto/)
+  assert.match(loss.profitable, /O resultado por TH foi de zero sem desconto/)
+  assert.match(loss.profitable, /proteção de recompensa da GoMining paga zero no dia em vez de um prejuízo: antes dos descontos, a manutenção superou a recompensa em US\$\s0,0033 por TH/)
   assert.match(loss.payback, /o investimento não se paga/)
 
   const data = faqJsonLd(items, 'https://gmt.guru/pt/')
@@ -144,7 +158,9 @@ test('the Italian FAQ localizes shared payout figures in visible and structured 
   assert.match(text.profitable, /9 settembre 2026/)
   assert.match(text.profitable, /0,0390\sUSD per TH/)
   assert.match(text['maintenance-fees'], /0,050\sUSD per kWh/)
-  assert.match(answerText(buildFaq({ ...marketSnapshot, rewardUsdPerThDay: 0.02 }, 'it')[0].answer), /una perdita di 0,0033\sUSD/)
+  const lean = answerText(buildFaq({ ...marketSnapshot, rewardUsdPerThDay: 0.02 }, 'it')[0].answer)
+  assert.match(lean, /era pari a zero senza sconto/)
+  assert.match(lean, /la manutenzione superava la ricompensa di 0,0033\sUSD per TH/)
   const data = faqJsonLd(items, 'https://gmt.guru/it/')
   assert.equal(data['@id'], 'https://gmt.guru/it/#faq')
   data.mainEntity.forEach((question, index) => {
@@ -160,7 +176,9 @@ test('the Polish FAQ uses localized market figures and the same answers in struc
   assert.match(text.profitable, /9 września 2026/)
   assert.match(text.profitable, /0,0390\sUSD za TH/)
   assert.match(text['maintenance-fees'], /0,050\sUSD za kWh/)
-  assert.match(answerText(buildFaq({ ...marketSnapshot, rewardUsdPerThDay: 0.02 }, 'pl')[0].answer), /stratę 0,0033\sUSD/)
+  const lean = answerText(buildFaq({ ...marketSnapshot, rewardUsdPerThDay: 0.02 }, 'pl')[0].answer)
+  assert.match(lean, /dawało to zerową wypłatę bez zniżki/)
+  assert.match(lean, /utrzymanie było o 0,0033\sUSD na TH wyższe niż nagroda/)
   const data = faqJsonLd(items, 'https://gmt.guru/pl/')
   assert.equal(data['@id'], 'https://gmt.guru/pl/#faq')
   data.mainEntity.forEach((question, index) => {

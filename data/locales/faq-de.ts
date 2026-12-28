@@ -10,10 +10,11 @@ export function buildGermanFaq (
   docs: typeof GOMINING_DOCS
 ): FaqItem[] {
   const date = formatDate(market.incomeDate, { day: 'numeric', month: 'long', year: 'numeric' })
-  const result = (value: number) => value >= 0 ? `einen Gewinn von ${money(value, 4)}` : `einen Verlust von ${money(-value, 4)}`
+  // A day whose maintenance was higher pays zero under GoMining's reward protection, not a loss.
+  const result = (value: number) => value >= 0 ? `einen Gewinn von ${money(value, 4)}` : 'keine Auszahlung'
   const payback = (days: number | null, assumption: string) => {
     if (days === null) {
-      return `${assumption} amortisiert sich der Miner nicht, da die Wartungsgebühren höher sind als der Ertrag.`
+      return `${assumption} amortisiert sich der Miner bei dieser Auszahlung nicht: Die Wartung ist höher als der Ertrag, und der Belohnungsschutz zahlt ihm nichts aus.`
     }
     const years = days < 730 ? '' : ` (etwa ${number(days / 365, 1, 1)} Jahre)`
     return `${assumption} amortisiert sich der Miner in ${number(days, 0)} Tagen${years}.`
@@ -29,6 +30,13 @@ export function buildGermanFaq (
           paragraph: [
             `Am ${date} zahlte GoMining ${money(market.rewardUsdPerThDay, 4)} pro TH. Die Wartungsgebühren für einen Miner mit ${efficiency} W/TH betrugen vor Rabatten ${money(maintenance, 4)} pro TH. `,
             `Das ergab an diesem Tag pro TH ${result(net)} beziehungsweise ${result(netDiscounted)} mit ${maxDiscount} % Rabatt für die Zahlung in GOMINING-Token. `,
+            ...(net < 0
+              ? [
+                  'Ist die Wartung höher als die Belohnung, zahlt ',
+                  { text: 'GoMinings Belohnungsschutz', href: docs.rewards },
+                  ` für den Tag nichts aus, statt einen Verlust zu buchen: Vor Rabatten lag die Wartung ${money(-net, 4)} pro TH über der Belohnung. Diesen Betrag zahlt nur ein Miner ohne Schutz, wenn die Wartung in GOMINING ohne Reinvestition bezahlt wird. `
+                ]
+              : []),
             'Künftige Auszahlungen können abweichen. Rechne vor dem Kauf mit deinen eigenen Werten.'
           ]
         }

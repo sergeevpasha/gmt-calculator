@@ -34,16 +34,18 @@ export interface FaqItem { id: string, question: string, answer: FaqBlock[] }
 
 const usd = (value: number, digits: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
 const whole = (value: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value)
+const tenths = (value: number) => new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)
 const day = (value: string) => new Date(value).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-// "a profit of $0.0157" or "a loss of $0.0033": the sign in words, so nobody has to spot a minus.
-const result = (value: number) => value >= 0 ? `a profit of ${usd(value, 4)}` : `a loss of ${usd(-value, 4)}`
+// "a profit of $0.0157", or "nothing" when maintenance was higher: GoMining's reward protection pays such a day
+// zero rather than a loss (utils/rewardProtection.ts).
+const result = (value: number) => value >= 0 ? `a profit of ${usd(value, 4)}` : 'nothing'
 
 function payback (days: number | null) {
   if (days === null) {
-    return 'it never pays back, because maintenance costs more than it earns'
+    return 'it never pays back at that payout, because maintenance is higher than the reward and reward protection pays it nothing'
   }
-  return `it pays back in ${whole(days)} days` + (days < 730 ? '' : ` (about ${(days / 365).toFixed(1)} years)`)
+  return `it pays back in ${whole(days)} days` + (days < 730 ? '' : ` (about ${tenths(days / 365)} years)`)
 }
 
 function faqValues (market: MarketData) {
@@ -97,6 +99,13 @@ export function buildFaq (market: MarketData, locale: Locale = 'en'): FaqItem[] 
           paragraph: [
             `On ${date}, GoMining paid ${usd(market.rewardUsdPerThDay, 4)} per TH. Maintenance for a ${efficiency} W/TH miner was ${usd(maintenance, 4)} per TH before discounts, `,
             `which left ${result(net)} per TH for the day, or ${result(netDiscounted)} with the ${TOKEN_DISCOUNT_MAX}% discount for paying in GOMINING tokens. `,
+            ...(net < 0
+              ? [
+                  'A day whose maintenance is higher than the reward pays nothing under ',
+                  { text: "GoMining's reward protection", href: GOMINING_DOCS.rewards },
+                  `, not a loss: before discounts, maintenance was ${usd(-net, 4)} more than the reward per TH. Only a miner with protection off, which needs maintenance paid in GOMINING without reinvesting, pays that difference. `
+                ]
+              : []),
             'Past payouts do not tell you future ones, so check the calculators above with your own numbers before you buy.'
           ]
         }

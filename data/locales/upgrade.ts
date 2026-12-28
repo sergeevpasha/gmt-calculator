@@ -19,7 +19,7 @@ export const upgradeCopy = {
     validation: (min: number, max: number, powerLimit: string) => `Enter a whole-number efficiency from ${min} to ${max} W/TH, a whole-number power from 1 to ${powerLimit} TH, and a discount from 0% to 100%.`,
     explanation: 'How efficiency upgrades work',
     steps: 'A lower W/TH means your miner uses less electricity for the same mining power. GoMining charges a price per TH for each step you cross. Upgrading from 20 to 18 W/TH adds the charges for both steps.',
-    payback: 'A larger maintenance discount lowers your electricity bill, so the upgrade saves you less each day. Payback divides the upgrade cost by the daily saving at the displayed rates. Miner value estimates the price of a GoMining miner at the same power and the upgraded efficiency.'
+    payback: 'A larger maintenance discount lowers your electricity bill, so the upgrade saves you less each day. When maintenance is higher than the reward, GoMining’s reward protection pays the miner nothing rather than a loss, so an upgrade adds only what lifts its payout above zero. Payback divides the upgrade cost by what it adds to the payout at the displayed rates. Miner value estimates the price of a GoMining miner at the same power and the upgraded efficiency.'
   },
   de: {
     title: 'GoMining Upgrade-Rechner für Kosten, Stromersparnis und Amortisation',
@@ -41,7 +41,7 @@ export const upgradeCopy = {
     validation: (min: number, max: number, powerLimit: string) => `Gib für die Energieeffizienz eine ganze Zahl von ${min} bis ${max} W/TH, für die Mining-Leistung eine ganze Zahl von 1 bis ${powerLimit} TH und einen Rabatt von 0 bis 100 % ein.`,
     explanation: 'So funktionieren Effizienz-Upgrades',
     steps: 'Je niedriger der Wert in W/TH, desto weniger Strom braucht dein Miner bei gleicher Mining-Leistung. GoMining berechnet für jede Effizienzstufe einen Preis pro TH. Bei einem Upgrade von 20 auf 18 W/TH fallen die Kosten für beide Stufen an.',
-    payback: 'Ein höherer Wartungsrabatt senkt deine Stromkosten. Dadurch sparst du mit dem Upgrade pro Tag weniger. Die Amortisationszeit ergibt sich aus den Upgrade-Kosten geteilt durch die tägliche Ersparnis bei den angezeigten Tarifen. Der Miner-Wert entspricht dem geschätzten Preis eines GoMining-Miners mit gleicher Mining-Leistung und der gewählten Zieleffizienz.'
+    payback: 'Ein höherer Wartungsrabatt senkt deine Stromkosten. Dadurch sparst du mit dem Upgrade pro Tag weniger. Ist die Wartung höher als die Belohnung, zahlt GoMinings Belohnungsschutz dem Miner nichts aus, statt einen Verlust zu buchen. Ein Upgrade bringt dann nur den Teil, der die Auszahlung über null hebt. Die Amortisationszeit ergibt sich aus den Upgrade-Kosten geteilt durch das, was das Upgrade bei den angezeigten Tarifen täglich mehr auszahlt. Der Miner-Wert entspricht dem geschätzten Preis eines GoMining-Miners mit gleicher Mining-Leistung und der gewählten Zieleffizienz.'
   },
   es: {
     title: 'Calculadora de mejoras de GoMining · Coste, ahorro y recuperación',
@@ -63,7 +63,7 @@ export const upgradeCopy = {
     validation: (min: number, max: number, powerLimit: string) => `Introduce una eficiencia entera entre ${min} y ${max} W/TH, una potencia de minado entera entre 1 y ${powerLimit} TH y un descuento entre el 0 y el 100 %.`,
     explanation: 'Cómo funcionan las mejoras de eficiencia',
     steps: 'Cuanto menor sea el valor en W/TH, menos electricidad consume el minero para la misma potencia de minado. GoMining cobra un precio por TH por cada nivel de mejora. Al pasar de 20 a 18 W/TH, se suman los costes de ambos niveles.',
-    payback: 'Un descuento de mantenimiento mayor reduce el gasto en electricidad, así que la mejora te ahorra menos cada día. El plazo de recuperación se calcula dividiendo el coste de la mejora entre el ahorro diario con las tarifas indicadas. El valor del minero es el precio estimado de un minero de GoMining con la misma potencia de minado y la eficiencia objetivo.'
+    payback: 'Un descuento de mantenimiento mayor reduce el gasto en electricidad, así que la mejora te ahorra menos cada día. Cuando el mantenimiento supera la recompensa, la protección de recompensa de GoMining no le paga nada al minero en lugar de una pérdida, así que una mejora solo suma lo que eleva su pago por encima de cero. El plazo de recuperación se calcula dividiendo el coste de la mejora entre lo que añade al pago diario con las tarifas indicadas. El valor del minero es el precio estimado de un minero de GoMining con la misma potencia de minado y la eficiencia objetivo.'
   },
   pt: {
     title: 'Calculadora de melhorias da GoMining · Custo, economia e retorno',
@@ -85,7 +85,7 @@ export const upgradeCopy = {
     validation: (min: number, max: number, powerLimit: string) => `Informe a eficiência de ${min} a ${max} W/TH e a potência de mineração de 1 a ${powerLimit} TH em números inteiros. Use um desconto entre 0% e 100%.`,
     explanation: 'Como funcionam as melhorias de eficiência',
     steps: 'Quanto menor o valor em W/TH, menos energia elétrica o minerador consome para a mesma potência de mineração. A GoMining cobra um valor por TH a cada etapa da melhoria. Ao passar de 20 para 18 W/TH, os custos das duas etapas são somados.',
-    payback: 'Um desconto maior nas taxas de manutenção reduz o gasto com energia elétrica, então a melhoria gera menos economia por dia. Para calcular o prazo de retorno, divida o custo da melhoria pela economia diária com as tarifas exibidas. O valor do minerador é o preço estimado de um minerador da GoMining com a mesma potência de mineração e a eficiência desejada.'
+    payback: 'Um desconto maior nas taxas de manutenção reduz o gasto com energia elétrica, então a melhoria gera menos economia por dia. Quando a manutenção é maior que a recompensa, a proteção de recompensa da GoMining não paga nada ao minerador em vez de um prejuízo, então uma melhoria só soma o que eleva o pagamento acima de zero. Para calcular o prazo de retorno, divida o custo da melhoria pelo que ela acrescenta ao pagamento diário com as tarifas exibidas. O valor do minerador é o preço estimado de um minerador da GoMining com a mesma potência de mineração e a eficiência desejada.'
   },
   fr: {
     title: 'Calculateur d’améliorations GoMining · Coût, économies et délai de récupération',
@@ -107,7 +107,7 @@ export const upgradeCopy = {
     validation: (min: number, max: number, powerLimit: string) => `Saisissez des nombres entiers pour l’efficacité (${min} à ${max} W/TH) et la puissance de minage (1 à ${powerLimit} TH). La réduction doit être comprise entre 0 et 100\u00A0%.`,
     explanation: 'Comment fonctionnent les améliorations de l’efficacité',
     steps: 'Plus la valeur en W/TH est basse, moins le mineur consomme d’électricité à puissance de minage égale. GoMining facture un prix par TH pour chaque étape. Pour passer de 20 à 18 W/TH, les coûts des deux étapes s’additionnent.',
-    payback: 'Une réduction plus élevée sur les frais de maintenance diminue votre facture d’électricité. L’amélioration vous fait donc économiser moins chaque jour. Pour calculer le délai de récupération, divisez le coût de l’amélioration par les économies quotidiennes aux tarifs affichés. La valeur du mineur correspond au prix estimé d’un mineur GoMining de même puissance à l’efficacité visée.'
+    payback: 'Une réduction plus élevée sur les frais de maintenance diminue votre facture d’électricité. L’amélioration vous fait donc économiser moins chaque jour. Quand la maintenance dépasse la récompense, la protection des récompenses de GoMining ne verse rien au mineur au lieu d’une perte\u00A0: une amélioration n’ajoute alors que ce qui fait passer son paiement au-dessus de zéro. Pour calculer le délai de récupération, divisez le coût de l’amélioration par ce qu’elle ajoute au paiement quotidien aux tarifs affichés. La valeur du mineur correspond au prix estimé d’un mineur GoMining de même puissance à l’efficacité visée.'
   },
   it: {
     title: 'Calcolatore upgrade GoMining · Costi, risparmio e tempo di recupero',
@@ -129,7 +129,7 @@ export const upgradeCopy = {
     validation: (min: number, max: number, powerLimit: string) => `Inserisci valori interi per l’efficienza (da ${min} a ${max} W/TH) e la potenza di mining (da 1 a ${powerLimit} TH), e uno sconto tra lo 0 e il 100%.`,
     explanation: 'Come funzionano gli upgrade di efficienza',
     steps: 'A parità di potenza di mining, un valore più basso in W/TH indica un consumo elettrico minore. GoMining addebita una tariffa per TH a ogni passaggio. Per passare da 20 a 18 W/TH si sommano i costi dei due passaggi.',
-    payback: 'Uno sconto maggiore sui costi di manutenzione riduce la spesa per l’elettricità, quindi l’upgrade fa risparmiare meno ogni giorno. Per calcolare il tempo di recupero, dividi il costo dell’upgrade per il risparmio giornaliero alle tariffe indicate. Il valore del miner è il prezzo stimato di un miner GoMining con la stessa potenza di mining al livello di efficienza desiderato.'
+    payback: 'Uno sconto maggiore sui costi di manutenzione riduce la spesa per l’elettricità, quindi l’upgrade fa risparmiare meno ogni giorno. Quando la manutenzione supera la ricompensa, la protezione del premio di GoMining non paga nulla al miner invece di una perdita, quindi un upgrade aggiunge solo ciò che porta il pagamento sopra lo zero. Per calcolare il tempo di recupero, dividi il costo dell’upgrade per quanto aggiunge al pagamento giornaliero alle tariffe indicate. Il valore del miner è il prezzo stimato di un miner GoMining con la stessa potenza di mining al livello di efficienza desiderato.'
   },
   pl: {
     title: 'Kalkulator ulepszeń GoMining · Koszt, oszczędności i czas zwrotu',
@@ -151,6 +151,6 @@ export const upgradeCopy = {
     validation: (min: number, max: number, powerLimit: string) => `Podaj efektywność od ${min} do ${max} W/TH i moc od 1 do ${powerLimit} TH w liczbach całkowitych oraz zniżkę od 0 do 100%.`,
     explanation: 'Jak działają ulepszenia efektywności',
     steps: 'Im mniej W/TH, tym mniej prądu zużywa koparka przy tej samej mocy wydobywczej. GoMining nalicza opłatę za każdy TH na każdym etapie ulepszenia. Przy przejściu z 20 na 18 W/TH sumujemy opłaty za oba etapy.',
-    payback: 'Większa zniżka na utrzymanie obniża koszt prądu, więc ulepszenie daje mniejsze dzienne oszczędności. Aby obliczyć czas zwrotu, podziel koszt ulepszenia przez dzienną oszczędność przy podanych stawkach. Wartość koparki to szacowana cena koparki GoMining o tej samej mocy wydobywczej i docelowej efektywności.'
+    payback: 'Większa zniżka na utrzymanie obniża koszt prądu, więc ulepszenie daje mniejsze dzienne oszczędności. Gdy utrzymanie przewyższa nagrodę, ochrona nagród GoMining nic koparce nie wypłaca zamiast naliczać stratę, więc ulepszenie dodaje tylko to, co podnosi wypłatę ponad zero. Aby obliczyć czas zwrotu, podziel koszt ulepszenia przez to, o ile zwiększa dzienną wypłatę przy podanych stawkach. Wartość koparki to szacowana cena koparki GoMining o tej samej mocy wydobywczej i docelowej efektywności.'
   }
 }
