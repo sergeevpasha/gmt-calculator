@@ -258,7 +258,7 @@ onBeforeUnmount(() => priceRequest?.abort())
       </div>
     </section>
 
-    <ReturningMiner :market="market" />
+    <ReturningMiner :market="market" class="mt-6" />
 
     <div class="my-6 flex gap-[31px] border-b border-border to-480:mt-[19px] to-480:gap-[18px] to-360:gap-[14px]" role="tablist" :aria-label="copy.home.calculatorType" @keydown="switchTab">
       <button

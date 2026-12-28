@@ -6,7 +6,7 @@ import { UPGRADE_PATHS } from '~/data/locales/routes'
 import { upgradeCopy } from '~/data/locales/upgrade'
 import { readMinerLink } from '~/utils/minerLink'
 
-const { locale, formats } = useSiteLocale()
+const { locale, formats, copy: siteCopy } = useSiteLocale()
 const copy = computed(() => upgradeCopy[locale.value])
 usePageMeta(() => copy.value.title, () => copy.value.description)
 
@@ -29,17 +29,15 @@ const highestEfficiency = maxEfficiency()
 const powerLimit = computed(maxPower)
 
 // A link with a miner (?power=48&efficiency=15&discount=10) fills the form, on the server too, so the page it
-// opens already shows the estimates. Fields the link leaves out, or sets out of bounds, keep the defaults.
-const start = {
-  efficiency: highestEfficiency,
-  power: 128,
-  discount: 10,
-  ...readMinerLink(useRoute().query, { minEfficiency: lowestEfficiency, maxEfficiency: highestEfficiency, maxPower: powerLimit.value })
-}
-const efficiency = ref<number | ''>(start.efficiency)
-const power = ref<number | ''>(start.power)
-const discount = ref<number | ''>(start.discount)
-const miner = computed(() => readMinerInputs(efficiency.value, power.value, discount.value))
+// opens already shows the estimates. Fields the link leaves out, or sets out of bounds, keep the defaults. Without
+// a link, a miner the visitor saved here or on the homepage replaces the defaults once the page is interactive.
+const limits = { minEfficiency: lowestEfficiency, maxEfficiency: highestEfficiency, maxPower: powerLimit.value }
+const { efficiency, power, discount, miner, savedMiner, forget, typed } = useRememberedMiner(
+  { efficiency: highestEfficiency, power: 128, discount: 10 },
+  readMinerLink(useRoute().query, limits),
+  limits,
+  readMinerInputs
+)
 const { percentOff } = useUpgradeOffer()
 const options = computed(() => miner.value ? upgradeOptions(miner.value.efficiency, miner.value.power, miner.value.discount, percentOff.value) : [])
 
@@ -62,8 +60,10 @@ const panel = 'rounded-2xl border border-border bg-panel p-[26px] to-1100:p-[22p
       </p>
     </section>
 
+    <ReturningMiner :market="market" class="mb-8 from-1600:mb-10 to-480:mb-[25px]" />
+
     <div class="grid grid-cols-[310px_minmax(0,1fr)] items-start gap-6 to-1100:grid-cols-[280px_minmax(0,1fr)] to-1100:gap-[18px] to-800:grid-cols-[minmax(0,1fr)]">
-      <form :class="panel" aria-labelledby="miner-title" @submit.prevent>
+      <form :class="panel" aria-labelledby="miner-title" @submit.prevent @input="typed">
         <h2 id="miner-title" class="mb-4 text-[17px] font-[550] tracking-[-.3px]">
           {{ copy.miner }}
         </h2>
@@ -97,6 +97,12 @@ const panel = 'rounded-2xl border border-border bg-panel p-[26px] to-1100:p-[22p
             unit="%"
           />
         </div>
+        <p v-if="savedMiner" class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-[1.5] text-dim" data-saved-miner-note>
+          {{ siteCopy.returning.savedNote }}
+          <button type="button" class="transition-control focus-ring rounded-sm text-purple underline decoration-[#a68aff66] underline-offset-[3px] hover:text-text" @click="forget">
+            {{ siteCopy.returning.forget }}
+          </button>
+        </p>
         <MinerLinkCopy id="upgrade-miner-link" :path="UPGRADE_PATHS[locale]" :miner="miner" />
       </form>
 

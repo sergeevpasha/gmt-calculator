@@ -390,6 +390,205 @@ test('while the recorded series loads, the view already names the saved miner', 
   assert.match(html, /15 W \/ TH · 10 TH · 10% discount/)
 })
 
+// The upgrade calculator's form, as pages/upgrade-calculator.vue sets it up, for one page load. `mount` runs its
+// mount hook as the browser does once the page is interactive; `leave` runs its unmount hook.
+const UPGRADE_DEFAULTS = { efficiency: LIMITS.maxEfficiency, power: 128, discount: 10 }
+function upgradeForm (page, link = null) {
+  const mounted = []
+  const unmounted = []
+  const { useRememberedMiner } = loadModule('composables/useRememberedMiner', {
+    ref: vue.ref,
+    computed: vue.computed,
+    watch: vue.watch,
+    onMounted: hook => mounted.push(hook),
+    onBeforeUnmount: hook => unmounted.push(hook),
+    useSavedMiner: page.useSavedMiner
+  })
+  const form = useRememberedMiner(UPGRADE_DEFAULTS, link, LIMITS, invest.readMinerInputs)
+  const fields = () => ({ efficiency: form.efficiency.value, power: form.power.value, discount: form.discount.value })
+  return { form, fields, mount: () => mounted.forEach(hook => hook()), leave: () => unmounted.forEach(hook => hook()) }
+}
+const stored = local => local.map.has(SAVED_MINER_KEY) ? JSON.parse(local.map.get(SAVED_MINER_KEY)) : undefined
+
+test('the upgrade page builds its form from the defaults, the link and the saved miner, and shows the returning view', () => {
+  const source = readFileSync(resolve(root, 'pages/upgrade-calculator.vue'), 'utf8')
+  assert.match(source, /useRememberedMiner\(\s*\{ efficiency: highestEfficiency, power: 128, discount: 10 \},\s*readMinerLink\(useRoute\(\)\.query, limits\),\s*limits,\s*readMinerInputs\s*\)/)
+  assert.match(source, /<form [^>]*@input="typed"/)
+  assert.match(source, /<ReturningMiner :market="market"/)
+  assert.match(source, /<p v-if="savedMiner"[^>]*data-saved-miner-note>\s*\{\{ siteCopy\.returning\.savedNote \}\}\s*<button type="button"[^>]*@click="forget">\s*\{\{ siteCopy\.returning\.forget \}\}/)
+  // The page copy for the note and its control exists in every language.
+  for (const locale of Object.keys(LOCALES)) {
+    const { returning } = loadModule(`data/locales/${locale}`).default
+    assert.ok(returning.savedNote && returning.forget, locale)
+  }
+})
+
+test('the upgrade calculator restores a miner saved on the homepage once the page is interactive', async () => {
+  const local = memoryStorage()
+  // Saved on the homepage, through the same composable.
+  pageLoad(local).useSavedMiner().save(MINER)
+  const raw = local.map.get(SAVED_MINER_KEY)
+
+  const visit = upgradeForm(pageLoad(local))
+  // Before mounting, as on the server and during hydration, the form shows the defaults.
+  assert.deepEqual(visit.fields(), UPGRADE_DEFAULTS)
+  visit.mount()
+  assert.deepEqual(visit.fields(), MINER)
+  assert.deepEqual({ ...visit.form.miner.value }, MINER)
+  assert.deepEqual({ ...visit.form.savedMiner.value }, MINER)
+  // The upgrade table is the one for that miner.
+  const { efficiency, power, discount } = visit.form.miner.value
+  assert.ok(invest.upgradeOptions(efficiency, power, discount).length > 0)
+  // Restoring writes nothing back.
+  await vue.nextTick()
+  assert.equal(local.map.get(SAVED_MINER_KEY), raw)
+})
+
+test('the upgrade calculator saves only what the visitor types, and the homepage restores it', async () => {
+  const local = memoryStorage()
+  const visit = upgradeForm(pageLoad(local))
+  visit.mount()
+  await vue.nextTick()
+  assert.deepEqual(visit.fields(), UPGRADE_DEFAULTS)
+  // The defaults are not the visitor's miner, and neither is a value set without typing.
+  assert.equal(local.map.size, 0)
+  visit.form.power.value = 64
+  await vue.nextTick()
+  assert.equal(local.map.size, 0)
+
+  // A field halfway through being retyped is not saved; the finished miner is.
+  visit.form.efficiency.value = ''
+  visit.form.typed()
+  await vue.nextTick()
+  assert.equal(local.map.size, 0)
+  visit.form.efficiency.value = 17
+  await vue.nextTick()
+  assert.deepEqual(stored(local), { v: 1, efficiency: 17, power: 64, discount: 10 })
+  assert.deepEqual([...local.map.keys()], [SAVED_MINER_KEY])
+  visit.form.discount.value = 12.5
+  await vue.nextTick()
+  assert.deepEqual(stored(local), { v: 1, efficiency: 17, power: 64, discount: 12.5 })
+  // Out of bounds is not saved either.
+  visit.form.power.value = LIMITS.maxPower + 1
+  await vue.nextTick()
+  assert.deepEqual(stored(local), { v: 1, efficiency: 17, power: 64, discount: 12.5 })
+
+  // The homepage's own reading of the same storage finds it.
+  assert.deepEqual({ ...pageLoad(local).useSavedMiner().restore(LIMITS) }, { efficiency: 17, power: 64, discount: 12.5 })
+  // So does the next upgrade calculator visit.
+  const next = upgradeForm(pageLoad(local))
+  next.mount()
+  assert.deepEqual(next.fields(), { efficiency: 17, power: 64, discount: 12.5 })
+})
+
+test('forgetting the miner on the upgrade calculator clears it and puts the defaults back', async () => {
+  for (const forgetFrom of ['form', 'returning view']) {
+    const local = memoryStorage({ [SAVED_MINER_KEY]: serializeMiner(MINER) })
+    const page = pageLoad(local)
+    const visit = upgradeForm(page)
+    visit.mount()
+    visit.form.typed()
+    await vue.nextTick()
+    if (forgetFrom === 'form') { visit.form.forget() } else { page.useSavedMiner().forget() }
+    await vue.nextTick()
+    assert.equal(visit.form.savedMiner.value, null, forgetFrom)
+    assert.deepEqual(visit.fields(), UPGRADE_DEFAULTS, forgetFrom)
+    // The defaults that come back are not saved, although the visitor had typed before.
+    assert.equal(local.map.size, 0, forgetFrom)
+    assert.equal(pageLoad(local).useSavedMiner().restore(LIMITS), null, forgetFrom)
+    assert.deepEqual((await renderReturning(page, 'en', { points: POINTS })).html, '<!---->')
+  }
+})
+
+test('a link\'s miner wins over the saved miner on the upgrade calculator for that load', async () => {
+  const local = memoryStorage({ [SAVED_MINER_KEY]: serializeMiner(MINER) })
+  const raw = local.map.get(SAVED_MINER_KEY)
+  const session = memoryStorage()
+  const page = pageLoad(local, session)
+  const visit = upgradeForm(page, { power: 48 })
+  const view = await renderReturning(page, 'en', { points: POINTS })
+  // The returning view is a child of the page, so its mount hook runs first.
+  await Promise.all(view.mounted.map(hook => hook()))
+  visit.mount()
+  view.analytics.analyticsStarted()
+  assert.deepEqual(visit.fields(), { ...UPGRADE_DEFAULTS, power: 48 })
+  assert.equal(page.useSavedMiner().returning.value, false)
+  assert.deepEqual(view.events, [])
+  assert.equal((await renderReturning(page, 'en', { points: POINTS })).html, '<!---->')
+  await vue.nextTick()
+  assert.equal(local.map.get(SAVED_MINER_KEY), raw)
+  visit.leave()
+
+  // A later load without a link restores the saved miner, and that view counts as the visit's returning view.
+  const later = upgradeForm(page)
+  const laterView = await renderReturning(page, 'en', { points: POINTS })
+  await Promise.all(laterView.mounted.map(hook => hook()))
+  later.mount()
+  laterView.analytics.analyticsStarted()
+  assert.deepEqual(later.fields(), MINER)
+  assert.deepEqual(laterView.events, [['event', 'returning_miner_view']])
+
+  // Typing on a page opened from a link saves the visitor's own entry.
+  const typedLink = upgradeForm(pageLoad(local), { efficiency: 13 })
+  typedLink.mount()
+  typedLink.form.typed()
+  await vue.nextTick()
+  assert.deepEqual(stored(local), { v: 1, efficiency: 13, power: 128, discount: 10 })
+})
+
+test('a malformed saved entry leaves the upgrade calculator on its defaults and is removed', async () => {
+  for (const raw of ['not json', JSON.stringify({ v: 1, efficiency: 15, power: 0, discount: 10 }), JSON.stringify({ v: 2, ...MINER })]) {
+    const local = memoryStorage({ [SAVED_MINER_KEY]: raw })
+    const page = pageLoad(local)
+    const visit = upgradeForm(page)
+    const view = await renderReturning(page, 'en', { points: POINTS })
+    await Promise.all(view.mounted.map(hook => hook()))
+    visit.mount()
+    view.analytics.analyticsStarted()
+    assert.deepEqual(visit.fields(), UPGRADE_DEFAULTS, raw)
+    assert.equal(local.map.has(SAVED_MINER_KEY), false, raw)
+    assert.deepEqual([view.events, view.requests], [[], []], raw)
+  }
+  // Storage that throws: the calculator works as before.
+  const blocked = upgradeForm(pageLoad(memoryStorage({}, true)))
+  blocked.mount()
+  blocked.form.typed()
+  await vue.nextTick()
+  assert.deepEqual(blocked.fields(), UPGRADE_DEFAULTS)
+})
+
+test('a returning visit to the upgrade calculator shows the homepage\'s returning view and sends one event', async () => {
+  for (const locale of Object.keys(LOCALES)) {
+    const local = memoryStorage({ [SAVED_MINER_KEY]: serializeMiner(MINER) })
+    const session = memoryStorage()
+    const page = pageLoad(local, session)
+    const visit = upgradeForm(page)
+    const view = await renderReturning(page, locale)
+    await Promise.all(view.mounted.map(hook => hook()))
+    visit.mount()
+    // The series is loaded without the miner, and nothing is queued before analytics starts.
+    assert.deepEqual(view.requests.map(request => [request.url, Object.keys(request.options)]), [['/api/market/history', ['signal']]])
+    assert.deepEqual(view.events, [])
+    view.analytics.analyticsStarted()
+    assert.deepEqual(view.events, [['event', 'returning_miner_view']], locale)
+    assert.deepEqual(visit.fields(), MINER)
+
+    // The same figures as the homepage, which renders the same view from the same saved miner.
+    const upgradeHtml = (await renderReturning(page, locale, { points: POINTS })).html
+    const homePage = pageLoad(memoryStorage({ [SAVED_MINER_KEY]: serializeMiner(MINER) }))
+    homePage.useSavedMiner().restore(LIMITS)
+    assert.equal(upgradeHtml, (await renderReturning(homePage, locale, { points: POINTS })).html, locale)
+    const formats = localeFormats(locale)
+    assert.ok(upgradeHtml.includes(escape(formats.money(0.2579))), locale)
+
+    // Another page of the same visit sends no second event.
+    const reload = await renderReturning(pageLoad(local, session), locale, { points: POINTS })
+    await Promise.all(reload.mounted.map(hook => hook()))
+    reload.analytics.analyticsStarted()
+    assert.deepEqual(reload.events, [], locale)
+  }
+})
+
 function escape (value) {
   return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 }
