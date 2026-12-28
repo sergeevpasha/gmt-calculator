@@ -146,7 +146,7 @@ test('an accepted first run records every address, so the next run with nothing 
   const store = memoryStore()
   const first = await run({ store, fetch: fakeFetch(() => new Response('', { status: 202 })) })
   assert.deepEqual(first.result, { outcome: 'submitted', status: 202, sent: SITEMAP_PAGES.length })
-  assert.equal(first.fetch.calls[0].body.urlList.length, 65)
+  assert.equal(first.fetch.calls[0].body.urlList.length, 71)
 
   const second = await run({ store })
   assert.equal(second.fetch.calls.length, 0)
