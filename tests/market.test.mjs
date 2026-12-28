@@ -251,7 +251,8 @@ test('the cron archives calculator prices by UTC catalog date and retains earlie
     setResponseHeader: () => {},
     readGoMining: () => reading,
     storeGoMining,
-    recordMarketPrices
+    recordMarketPrices,
+    notifyIndexNow: async () => ({ outcome: 'skipped', reason: 'not the production deployment' })
   })
   reading = { ...reading, fetchedAt: '2026-12-06T04:00:00.000Z' }
   await cron({})

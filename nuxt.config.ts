@@ -1,6 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { resolve } from 'node:path'
 import { LOCALIZED_PATHS } from './data/locales/routes'
 import { SHARE_IMAGE_ALT, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from './data/site'
+import { findIndexNowKey } from './server/indexnow-key'
 
 export default defineNuxtConfig({
   // `nuxt dev` and `nuxt build` both default to .nuxt, so a build launched while
@@ -27,7 +29,10 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     // When this build was made: the sitemap's lastmod for pages that change only with a deploy.
-    builtAt: new Date().toISOString()
+    builtAt: new Date().toISOString(),
+    // The IndexNow key the daily cron sends changed pages with. The module below reads it from the
+    // public key file, so it is written nowhere else.
+    indexNowKey: ''
   },
   nitro: {
     vercel: {
@@ -91,7 +96,10 @@ export default defineNuxtConfig({
   css: ['~/assets/css/tailwind.css'],
   modules: [
     '@nuxtjs/eslint-module',
-    'nuxt-gtag'
+    'nuxt-gtag',
+    (_options, nuxt) => {
+      nuxt.options.runtimeConfig.indexNowKey = findIndexNowKey(resolve(nuxt.options.rootDir, nuxt.options.dir.public))
+    }
   ],
   gtag: {
     id: 'G-R2TWYZL9MC',
