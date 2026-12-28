@@ -273,6 +273,11 @@ test('a returning visitor sees the saved miner\'s latest net payout and the chan
     has(`+${formats.money(0.02)}`, 'change')
     has(`+${formats.percent(0.02 / 0.2379)}`, 'relative change')
     has(copy.returning.changeDetails(formats.money(0.2379), formats.date('2026-12-26')), 'previous net payout')
+    // A sub-cent change keeps four decimals, and so does the previous day beside it.
+    const small = [{ ...POINTS[1], rewardSatPerThDay: 49.9 }, POINTS[2]]
+    const smallText = (await renderReturning(page, locale, { points: small })).html
+    assert.ok(smallText.includes(escape(`+${formats.money(0.001, 2, 4)}`)), `${locale} small change`)
+    assert.ok(smallText.includes(escape(copy.returning.changeDetails(formats.money(0.2569, 4), formats.date('2026-12-26')))), `${locale} small previous`)
     has(copy.returning.latestDetails(formats.number(50), formats.money(100000, 0)), 'day inputs')
     has(copy.returning.miner(15, formats.number(10), new Intl.NumberFormat(formats.language, { style: 'percent', maximumFractionDigits: 2 }).format(0.1)), 'miner')
 

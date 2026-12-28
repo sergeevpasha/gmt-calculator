@@ -53,6 +53,8 @@ const changeText = (value: number) => {
   const size = Math.abs(value)
   return `${value > 0 ? '+' : value < 0 ? '−' : '±'}${formats.value.money(size, 2, size < 0.01 ? 4 : 2)}`
 }
+// Beside a sub-cent change, the previous day keeps the same four decimals, so the two figures visibly add up.
+const previousText = (value: number, change: number) => Math.abs(change) < 0.01 ? formats.value.money(value, 4) : profitText(value)
 const percentText = (value: number) => `${value > 0 ? '+' : value < 0 ? '−' : '±'}${formats.value.percent(Math.abs(value))}`
 const changeClass = (value?: number) => value === undefined || Math.abs(value) < 0.00005 ? 'text-muted' : value > 0 ? 'text-green' : 'text-[#f0a0a8]'
 const tile = 'min-w-0 rounded-xl border border-border bg-[#0f111a80] px-[17px] py-[15px]'
@@ -98,7 +100,7 @@ const note = 'mt-[18px] text-[12px] leading-[1.6] text-dim'
         <span class="block text-[12px] text-muted">{{ copy.returning.change(day(payouts.previous.point.date)) }}</span>
         <strong :class="[tileValue, changeClass(payouts.change)]">{{ changeText(payouts.change) }}<small v-if="payouts.relative !== undefined" class="ml-2 font-sans text-[12px] font-normal tracking-normal">{{ percentText(payouts.relative) }}</small></strong>
         <p class="text-[12px] leading-[1.6] text-dim">
-          {{ copy.returning.changeDetails(profitText(payouts.previous.profit), day(payouts.previous.point.date)) }}
+          {{ copy.returning.changeDetails(previousText(payouts.previous.profit, payouts.change), day(payouts.previous.point.date)) }}
         </p>
       </article>
       <p v-else class="text-[12px] leading-[1.6] text-dim">
