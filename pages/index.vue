@@ -5,7 +5,9 @@ import { SITE_NAME, SITE_URL } from '~/data/site'
 import { englishHomeMeta } from '~/data/locales/en'
 import { GUIDE_PATHS, HOME_PATHS, LOCALES, MAINTENANCE_PATHS, REINVESTMENT_PATHS, REWARDS_PATHS, UPGRADE_PATHS } from '~/data/locales/routes'
 import { MINER_WARS_REWARDS_PATH } from '~/data/pages'
+import { useInvest } from '~/composables/useInvest'
 import { isRecord } from '~/utils/isRecord'
+import { readMinerLink } from '~/utils/minerLink'
 
 const { copy, formats, locale, languageTag } = useSiteLocale()
 const guideLocale = computed(() => locale.value === 'de' ? 'en' : locale.value)
@@ -21,7 +23,10 @@ if (import.meta.server) {
 const servedMarket = marketStatus.value !== 'loading'
 const btcPrice = ref<number | ''>(Math.round(market.value.btcPriceUsd * 100) / 100)
 const reward = ref<number | ''>(market.value.rewardSatPerThDay)
-const activeTab = ref<'investment' | 'nft'>('investment')
+// A link with a miner (?power=48&efficiency=15&discount=10) opens the NFT calculator with it, on the server too.
+const { minEfficiency, maxEfficiency, maxPower } = useInvest(() => market.value)
+const minerLink = readMinerLink(useRoute().query, { minEfficiency: minEfficiency(), maxEfficiency: maxEfficiency(), maxPower: maxPower() })
+const activeTab = ref<'investment' | 'nft'>(minerLink ? 'nft' : 'investment')
 // A visitor who saved their miner on an earlier visit lands on the NFT calculator with it filled in.
 const { returning } = useSavedMiner()
 watch(returning, (value) => { if (value) { activeTab.value = 'nft' } })
@@ -287,7 +292,7 @@ onBeforeUnmount(() => priceRequest?.abort())
       <InvestmentCalculatorForm :btc-price="Number(btcPrice)" :reward="reward === '' ? null : reward" :market="market" />
     </div>
     <div v-show="activeTab === 'nft'" id="nft-panel" role="tabpanel" aria-labelledby="nft-tab">
-      <NFTCalculatorForm :btc-price="Number(btcPrice)" :reward="reward === '' ? null : reward" :market="market" />
+      <NFTCalculatorForm :btc-price="Number(btcPrice)" :reward="reward === '' ? null : reward" :market="market" :link="minerLink" />
     </div>
 
     <PayoutHistory :more-link="REWARDS_PATHS[locale]" />

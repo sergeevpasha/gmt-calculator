@@ -2,7 +2,9 @@
 import { useInvest } from '~/composables/useInvest'
 import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { marketSnapshot } from '~/data/gomining'
+import { UPGRADE_PATHS } from '~/data/locales/routes'
 import { upgradeCopy } from '~/data/locales/upgrade'
+import { readMinerLink } from '~/utils/minerLink'
 
 const { locale, formats } = useSiteLocale()
 const copy = computed(() => upgradeCopy[locale.value])
@@ -26,9 +28,17 @@ const lowestEfficiency = minEfficiency()
 const highestEfficiency = maxEfficiency()
 const powerLimit = computed(maxPower)
 
-const efficiency = ref<number | ''>(highestEfficiency)
-const power = ref<number | ''>(128)
-const discount = ref<number | ''>(10)
+// A link with a miner (?power=48&efficiency=15&discount=10) fills the form, on the server too, so the page it
+// opens already shows the estimates. Fields the link leaves out, or sets out of bounds, keep the defaults.
+const start = {
+  efficiency: highestEfficiency,
+  power: 128,
+  discount: 10,
+  ...readMinerLink(useRoute().query, { minEfficiency: lowestEfficiency, maxEfficiency: highestEfficiency, maxPower: powerLimit.value })
+}
+const efficiency = ref<number | ''>(start.efficiency)
+const power = ref<number | ''>(start.power)
+const discount = ref<number | ''>(start.discount)
 const miner = computed(() => readMinerInputs(efficiency.value, power.value, discount.value))
 const { percentOff } = useUpgradeOffer()
 const options = computed(() => miner.value ? upgradeOptions(miner.value.efficiency, miner.value.power, miner.value.discount, percentOff.value) : [])
@@ -87,6 +97,7 @@ const panel = 'rounded-2xl border border-border bg-panel p-[26px] to-1100:p-[22p
             unit="%"
           />
         </div>
+        <MinerLinkCopy id="upgrade-miner-link" :path="UPGRADE_PATHS[locale]" :miner="miner" />
       </form>
 
       <section :class="panel" aria-labelledby="upgrade-results-title">
