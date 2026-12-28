@@ -81,14 +81,15 @@ const auction = computed(() => readAuction(start.value, drop.value, interval.val
 const goMiningInUnit = computed(() => unit.value === 'sat' ? usdToSat(goMiningUsd.value, rate.value) : goMiningUsd.value)
 const schedule = computed(() => auction.value && miner.value ? auctionPlan(auction.value, goMiningInUnit.value, unit.value) : undefined)
 
-const sales = computed(() => salesFeed.value?.sales ?? [])
-const latestSales = computed(() => sales.value.slice(0, 10))
+const latestSales = computed(() => salesFeed.value?.latest ?? [])
+// How many sales the feed returned, which the summary is over.
+const salesRead = computed(() => Object.values(salesFeed.value?.byEfficiency ?? {}).reduce((total, group) => total + group.count, 0))
 const goMiningPerTh = (sale: { power: number, efficiency: number }) => {
   const level = Math.min(limits.maxEfficiency, Math.max(limits.minEfficiency, Math.round(sale.efficiency)))
   return minerPrice(sale.power, level) / sale.power
 }
 const saleUsd = (sat: number) => priceInUsd(sat, 'sat', rate.value)
-const summary = computed(() => miner.value && plan.value ? salesSummary(sales.value, miner.value.efficiency, rate.value, plan.value.goMiningPerThUsd) : undefined)
+const summary = computed(() => miner.value && plan.value ? salesSummary(salesFeed.value?.byEfficiency ?? {}, miner.value.efficiency, rate.value, plan.value.goMiningPerThUsd) : undefined)
 
 const longDay = (date: string) => formats.value.date(date, { day: 'numeric', month: 'long', year: 'numeric' })
 const readTime = (iso: string) => `${formats.value.date(iso, { day: 'numeric', month: 'long', year: 'numeric' })}, ${formats.value.date(iso, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} UTC`
@@ -478,8 +479,8 @@ const unitButton = 'focus-ring h-[41px] flex-1 rounded-[7px] px-3 text-[14px] tr
         </p>
         <p v-if="summary && miner" class="mt-2 text-[14px] text-text" data-marketplace-sales-summary>
           {{ summary.count && summary.medianPerThUsd !== null
-            ? copy.salesSummary(copy.salesCount(summary.count, formats.number(summary.count, 0)), miner.efficiency, copy.perTh(usd(summary.medianPerThUsd)), versus(summary.difference))
-            : copy.salesNone(miner.efficiency) }}
+            ? copy.salesSummary(copy.salesCount(summary.count, formats.number(summary.count, 0), formats.number(salesRead, 0)), miner.efficiency, copy.perTh(usd(summary.medianPerThUsd)), versus(summary.difference))
+            : copy.salesNone(miner.efficiency, formats.number(salesRead, 0)) }}
         </p>
         <div class="focus-ring mt-3 overflow-x-auto" role="region" :aria-label="copy.salesTable" tabindex="0">
           <table class="w-full text-[13px] tabular-nums to-480:text-[12px]">

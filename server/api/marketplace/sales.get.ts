@@ -1,4 +1,4 @@
-import { parseSales, SALES_FEED_BODY, SALES_FEED_URL } from '~/utils/marketplaceSales'
+import { parseSales, SALES_FEED_BODY, SALES_FEED_URL, salesFeed } from '~/utils/marketplaceSales'
 import type { MarketplaceSales } from '~/utils/marketplaceSales'
 
 // The latest GoMining Marketplace sales for the marketplace calculator, from GoMining's public payment feed. Read at
@@ -12,7 +12,7 @@ let inflight: Promise<MarketplaceSales | undefined> | undefined
 async function readSales (): Promise<MarketplaceSales | undefined> {
   try {
     const response = await $fetch(SALES_FEED_URL, { method: 'POST', body: SALES_FEED_BODY, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT) })
-    const data = { readAt: new Date().toISOString(), sales: parseSales(response) }
+    const data = salesFeed(parseSales(response), new Date().toISOString())
     cache = { data, expiresAt: Date.now() + CACHE_TTL }
     return data
   } catch (error) {
@@ -33,5 +33,5 @@ export default defineEventHandler(async (event): Promise<MarketplaceSales> => {
   }
   // The last good reading, however old, says when it was read; with none the page says the feed couldn't be read.
   setResponseHeader(event, 'Cache-Control', 'no-store')
-  return cache?.data ?? { readAt: null, sales: [] }
+  return cache?.data ?? { readAt: null, latest: [], byEfficiency: {} }
 })

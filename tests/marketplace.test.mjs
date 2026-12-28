@@ -8,7 +8,7 @@ const {
   auctionPlan, convertPrice, MARKETPLACE_DEFAULTS, MARKETPLACE_FEE, marketplacePlan, MAX_AUCTION_DROPS, priceDifference,
   priceInUsd, readAuction, readPrice, rewardDays, sellerReceives
 } = loadModule('utils/marketplace')
-const { median, parseSales, salesSummary } = loadModule('utils/marketplaceSales')
+const { median, parseSales, salesByEfficiency, salesFeed, salesSummary } = loadModule('utils/marketplaceSales')
 const { LOCALES, MARKETPLACE_PATHS, findLocalizedPage } = loadModule('data/locales/routes')
 const { navigationPages, SITEMAP_PAGES } = loadModule('data/pages')
 const { marketplaceCopy, marketplaceSources } = loadModule('data/locales/marketplace')
@@ -192,13 +192,19 @@ test('GoMining’s sales feed keeps BTC sales of BTC miners, newest first, witho
   ])
   assert.deepEqual(plain(parseSales(null)), [])
   assert.deepEqual(plain(parseSales({ data: {} })), [])
-  const summary = salesSummary(sales, 12, RECORD.btcPriceUsd, 18.699)
+  // The page gets the latest sales and the rest by whole W/TH: 14.9355 W/TH counts as 15.
+  const byEfficiency = salesByEfficiency(sales)
+  assert.deepEqual(plain(byEfficiency), { 12: { count: 1, medianSatPerTh: 18194 }, 15: { count: 2, medianSatPerTh: 13159 } })
+  const feed = salesFeed(sales, '2026-12-28T21:38:00.000Z')
+  assert.equal(feed.readAt, '2026-12-28T21:38:00.000Z')
+  assert.equal(feed.latest.length, 3)
+  assert.equal(salesFeed([...Array(25)].map(() => sales[0]), 'x').latest.length, 10)
+  const summary = salesSummary(byEfficiency, 12, RECORD.btcPriceUsd, 18.699)
   assert.equal(summary.count, 1)
   close(summary.medianPerThUsd, 8.96, 2)
   close(summary.difference, -0.521, 3)
-  // 14.9355 W/TH counts as 15.
-  assert.equal(salesSummary(sales, 15, RECORD.btcPriceUsd, 10).count, 2)
-  assert.deepEqual({ ...salesSummary(sales, 20, RECORD.btcPriceUsd, 8.84) }, { count: 0, medianPerThUsd: null, difference: null })
+  assert.equal(salesSummary(byEfficiency, 15, RECORD.btcPriceUsd, 10).count, 2)
+  assert.deepEqual({ ...salesSummary(byEfficiency, 20, RECORD.btcPriceUsd, 8.84) }, { count: 0, medianPerThUsd: null, difference: null })
   assert.equal(median([3, 1, 2]), 2)
   assert.equal(median([4, 1, 2, 3]), 2.5)
   assert.equal(median([]), null)

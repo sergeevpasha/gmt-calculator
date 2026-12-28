@@ -16,12 +16,24 @@ export interface MarketplaceSale {
   efficiency: number
 }
 
+export interface EfficiencySales {
+  // Sales at this whole W/TH among the feed's, and their median price per TH in sat (the BTC rate converts it).
+  count: number
+  medianSatPerTh: number
+}
+
 export interface MarketplaceSales {
   // When gmt.guru read the feed, null when it couldn't.
   readAt: string | null
-  // Newest first.
-  sales: MarketplaceSale[]
+  // The latest sales, newest first.
+  latest: MarketplaceSale[]
+  // Every sale the feed returned, by W/TH rounded to whole W/TH as GoMining's price lists are. Sent instead of all
+  // the sales so the page carries a few hundred bytes, not every sale.
+  byEfficiency: Record<string, EfficiencySales>
 }
+
+// How many of the latest sales the page lists.
+export const LATEST_SALES = 10
 
 const positive = (value: unknown) => {
   const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value
@@ -56,22 +68,33 @@ export function median (values: number[]) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
 }
 
+// The feed's sales by whole W/TH: how many, and their median price per TH in sat.
+export function salesByEfficiency (sales: MarketplaceSale[]): Record<string, EfficiencySales> {
+  const groups = new Map<number, number[]>()
+  for (const sale of sales) {
+    const level = Math.round(sale.efficiency)
+    groups.set(level, [...(groups.get(level) ?? []), sale.sat / sale.power])
+  }
+  return Object.fromEntries([...groups].sort(([a], [b]) => a - b).map(([level, perTh]) => [String(level), { count: perTh.length, medianSatPerTh: Math.round(median(perTh) ?? 0) }]))
+}
+
+// What the page sends: the latest sales and the rest by W/TH.
+export function salesFeed (sales: MarketplaceSale[], readAt: string): MarketplaceSales {
+  return { readAt, latest: sales.slice(0, LATEST_SALES), byEfficiency: salesByEfficiency(sales) }
+}
+
 export interface SalesSummary {
-  // Sales at the miner's W/TH, rounded to whole W/TH as GoMining's price lists are.
   count: number
-  // Their median price per TH in USD at `btcPriceUsd`, and its difference from GoMining's price per TH.
+  // The median price per TH of the sales at the miner's W/TH, USD at `btcPriceUsd`, and its difference from
+  // GoMining's price per TH.
   medianPerThUsd: number | null
   difference: number | null
 }
 
 // The feed's sales at `efficiency` W/TH, against GoMining's price per TH for that efficiency.
-export function salesSummary (sales: MarketplaceSale[], efficiency: number, btcPriceUsd: number, goMiningPerThUsd: number): SalesSummary {
-  const matching = sales.filter(sale => Math.round(sale.efficiency) === efficiency)
-  const perTh = matching.map(sale => sale.sat / SATS_PER_BTC * btcPriceUsd / sale.power)
-  const medianPerThUsd = median(perTh)
-  return {
-    count: matching.length,
-    medianPerThUsd,
-    difference: medianPerThUsd !== null && goMiningPerThUsd > 0 ? medianPerThUsd / goMiningPerThUsd - 1 : null
-  }
+export function salesSummary (byEfficiency: Record<string, EfficiencySales>, efficiency: number, btcPriceUsd: number, goMiningPerThUsd: number): SalesSummary {
+  const group = byEfficiency[String(efficiency)]
+  if (!group?.count) { return { count: 0, medianPerThUsd: null, difference: null } }
+  const medianPerThUsd = group.medianSatPerTh / SATS_PER_BTC * btcPriceUsd
+  return { count: group.count, medianPerThUsd, difference: goMiningPerThUsd > 0 ? medianPerThUsd / goMiningPerThUsd - 1 : null }
 }
