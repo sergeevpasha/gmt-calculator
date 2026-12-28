@@ -240,5 +240,5 @@ test('the page has GoMining’s word for reward protection in each language’s 
     const sources = rewardProtectionSources(locale)
     assert.equal(sources.app.url, `https://app.gomining.com/assets/i18n/${locale}.json`)
   }
-  assert.equal(SITEMAP_PAGES.length, 85)
+  assert.equal(SITEMAP_PAGES.length, 92)
 })
