@@ -82,7 +82,7 @@ const en = {
   formula: [
     'A lock’s votes are its GOMINING × days left ÷ 1,461. That is how GoMining’s app shows votes on its lock form (MAX_DURATION = 4 × 365 + 1 days). The veGOMINING contract on Ethereum divides by 4 × 365 days instead, which gives a few more votes, so the calculator uses the app’s figure and its dates are never late.',
     'GoMining’s docs say votes decrease each week in equal steps. The contract lowers them every second in a straight line. The calculator uses the straight line: it crosses a threshold on or before the day a weekly step would, so the drop dates are the earlier ones.',
-    'Locks end on Thursdays at 00:00 UTC: the contract rounds an end down to whole weeks since 1 January 1970, a Thursday, and the app only offers Thursdays, from 7 days ahead. The latest end is 4 × 365 days from now, the contract’s limit, which is a day earlier than the app’s.',
+    'Locks end on Thursdays at 00:00 UTC: the contract rounds an end down to whole weeks since 1 January 1970, a Thursday, and the app only offers Thursdays. A lock you hold can end on any coming Thursday, the next one included, since it runs through its last week; a new lock ends at least 7 days ahead. The latest end is 4 × 365 days from now, the contract’s limit, which is a day earlier than the app’s.',
     'To keep a level until a date, the votes on that date must reach the level’s threshold, since votes only fall. Adding tokens to a lock adds tokens × days left ÷ 1,461 votes; extending it adds its tokens × the extra days ÷ 1,461. The saving is the level’s VIP discount on GoMining’s electricity (kWh price × 24 × W/TH ÷ 1,000) and service fees per TH, times your TH.'
   ],
   sourcesTitle: (date: string) => `Sources, read ${date}`,
@@ -102,6 +102,7 @@ const en = {
   errors: {
     tokens: 'Enter the GOMINING in each lock, above zero.',
     date: 'Pick an end date for each lock.',
+    ended: (first: string) => `The Thursday nearest this date, when the lock would end, has passed, so the lock has ended and gives no votes. Pick a date from ${first}.`,
     until: (first: string, last: string) => `Pick a date from ${first} to ${last}.`,
     miner: 'Enter a power above 0 TH and an energy efficiency above 0 W/TH.'
   }
@@ -189,7 +190,7 @@ const de: LockCopy = {
   formula: [
     'Die Stimmen eines Locks sind seine GOMINING × verbleibende Tage ÷ 1.461. So zeigt GoMinings App die Stimmen im Lock-Formular (MAX_DURATION = 4 × 365 + 1 Tage). Der veGOMINING-Vertrag auf Ethereum teilt stattdessen durch 4 × 365 Tage, was ein paar Stimmen mehr ergibt. Der Rechner nimmt den Wert der App, damit seine Daten nie zu spät liegen.',
     'Laut GoMinings Docs sinken die Stimmen jede Woche in gleichen Schritten. Der Vertrag senkt sie jede Sekunde gleichmäßig. Der Rechner nutzt die gerade Linie: Sie fällt am selben Tag oder früher unter eine Schwelle als ein Wochenschritt, also sind die Daten die früheren.',
-    'Locks enden donnerstags um 00:00 UTC: Der Vertrag rundet ein Ende auf ganze Wochen seit dem 1. Januar 1970 ab, einem Donnerstag, und die App bietet nur Donnerstage ab 7 Tagen an. Das späteste Ende liegt 4 × 365 Tage ab jetzt, die Grenze des Vertrags, einen Tag vor der der App.',
+    'Locks enden donnerstags um 00:00 UTC: Der Vertrag rundet ein Ende auf ganze Wochen seit dem 1. Januar 1970 ab, einem Donnerstag, und die App bietet nur Donnerstage an. Ein bestehender Lock kann an jedem kommenden Donnerstag enden, auch am nächsten, denn er läuft bis zum Ende seiner letzten Woche; ein neuer Lock endet frühestens in 7 Tagen. Das späteste Ende liegt 4 × 365 Tage ab jetzt, die Grenze des Vertrags, einen Tag vor der der App.',
     'Um eine Stufe bis zu einem Datum zu halten, müssen die Stimmen an diesem Tag ihre Schwelle erreichen, denn Stimmen sinken nur. Token in einem Lock bringen Token × verbleibende Tage ÷ 1.461 Stimmen, eine Verlängerung seine Token × zusätzliche Tage ÷ 1.461. Die Ersparnis ist der VIP-Rabatt der Stufe auf GoMinings Strom (kWh-Preis × 24 × W/TH ÷ 1.000) und Service pro TH, mal Ihre TH.'
   ],
   sourcesTitle: date => `Quellen, abgerufen am ${date}`,
@@ -209,6 +210,7 @@ const de: LockCopy = {
   errors: {
     tokens: 'Geben Sie die GOMINING jedes Locks ein, über null.',
     date: 'Wählen Sie für jeden Lock ein Enddatum.',
+    ended: first => `Der Donnerstag, der diesem Datum am nächsten liegt und an dem der Lock enden würde, ist vorbei: Der Lock ist abgelaufen und gibt keine Stimmen. Wählen Sie ein Datum ab dem ${first}.`,
     until: (first, last) => `Wählen Sie ein Datum vom ${first} bis zum ${last}.`,
     miner: 'Geben Sie eine Leistung über 0 TH und eine Energieeffizienz über 0 W/TH ein.'
   }
@@ -294,7 +296,7 @@ const es: LockCopy = {
   formula: [
     'Los votos de un bloqueo son sus GOMINING × días restantes ÷ 1461. Así muestra los votos el formulario de bloqueo de la app de GoMining (MAX_DURATION = 4 × 365 + 1 días). El contrato veGOMINING en Ethereum divide en cambio entre 4 × 365 días, lo que da algunos votos más, así que la calculadora usa la cifra de la app y sus fechas nunca llegan tarde.',
     'La documentación de GoMining dice que los votos bajan cada semana en pasos iguales. El contrato los baja cada segundo en línea recta. La calculadora usa la línea recta: cruza un umbral el mismo día o antes que un paso semanal, así que las fechas son las más tempranas.',
-    'Los bloqueos terminan los jueves a las 00:00 UTC: el contrato redondea el fin hacia abajo a semanas enteras desde el 1 de enero de 1970, un jueves, y la app solo ofrece jueves, desde 7 días después. El fin más lejano es dentro de 4 × 365 días, el límite del contrato, un día antes que el de la app.',
+    'Los bloqueos terminan los jueves a las 00:00 UTC: el contrato redondea el fin hacia abajo a semanas enteras desde el 1 de enero de 1970, un jueves, y la app solo ofrece jueves. Un bloqueo que ya tienes puede terminar cualquier jueves próximo, incluido el siguiente, porque dura hasta el final de su última semana; un bloqueo nuevo termina al menos 7 días después. El fin más lejano es dentro de 4 × 365 días, el límite del contrato, un día antes que el de la app.',
     'Para mantener un nivel hasta una fecha, los votos de ese día deben llegar a su umbral, porque los votos solo bajan. Añadir tokens a un bloqueo suma tokens × días restantes ÷ 1461 votos; ampliarlo suma sus tokens × los días extra ÷ 1461. El ahorro es el descuento VIP del nivel sobre la electricidad de GoMining (precio del kWh × 24 × W/TH ÷ 1000) y el servicio por TH, por tus TH.'
   ],
   sourcesTitle: date => `Fuentes, consultadas el ${date}`,
@@ -314,6 +316,7 @@ const es: LockCopy = {
   errors: {
     tokens: 'Introduce los GOMINING de cada bloqueo, por encima de cero.',
     date: 'Elige una fecha de fin para cada bloqueo.',
+    ended: first => `El jueves más cercano a esta fecha, en que terminaría el bloqueo, ya pasó: el bloqueo ha terminado y no da votos. Elige una fecha desde el ${first}.`,
     until: (first, last) => `Elige una fecha del ${first} al ${last}.`,
     miner: 'Introduce una potencia por encima de 0 TH y una eficiencia energética por encima de 0 W/TH.'
   }
@@ -399,7 +402,7 @@ const pt: LockCopy = {
   formula: [
     'Os votos de um bloqueio são seus GOMINING × dias restantes ÷ 1.461. É assim que o formulário de bloqueio do app da GoMining mostra os votos (MAX_DURATION = 4 × 365 + 1 dias). O contrato veGOMINING na Ethereum divide por 4 × 365 dias, o que dá alguns votos a mais, então a calculadora usa o número do app e suas datas nunca chegam tarde.',
     'A documentação da GoMining diz que os votos caem toda semana em passos iguais. O contrato os reduz a cada segundo em linha reta. A calculadora usa a linha reta: ela cruza um limite no mesmo dia ou antes de um passo semanal, então as datas são as mais cedo.',
-    'Os bloqueios terminam às quintas-feiras, 00:00 UTC: o contrato arredonda o fim para baixo em semanas inteiras desde 1º de janeiro de 1970, uma quinta-feira, e o app só oferece quintas, a partir de 7 dias. O fim mais distante é daqui a 4 × 365 dias, o limite do contrato, um dia antes do limite do app.',
+    'Os bloqueios terminam às quintas-feiras, 00:00 UTC: o contrato arredonda o fim para baixo em semanas inteiras desde 1º de janeiro de 1970, uma quinta-feira, e o app só oferece quintas. Um bloqueio que você já tem pode terminar em qualquer quinta próxima, inclusive a seguinte, pois vai até o fim da sua última semana; um bloqueio novo termina daqui a pelo menos 7 dias. O fim mais distante é daqui a 4 × 365 dias, o limite do contrato, um dia antes do limite do app.',
     'Para manter um nível até uma data, os votos desse dia precisam chegar ao limite, porque os votos só caem. Adicionar tokens a um bloqueio soma tokens × dias restantes ÷ 1.461 votos; estendê-lo soma seus tokens × os dias extras ÷ 1.461. A economia é o desconto VIP do nível sobre a eletricidade da GoMining (preço do kWh × 24 × W/TH ÷ 1.000) e o serviço por TH, vezes seus TH.'
   ],
   sourcesTitle: date => `Fontes, consultadas em ${date}`,
@@ -419,6 +422,7 @@ const pt: LockCopy = {
   errors: {
     tokens: 'Informe os GOMINING de cada bloqueio, acima de zero.',
     date: 'Escolha uma data de fim para cada bloqueio.',
+    ended: first => `A quinta-feira mais próxima desta data, quando o bloqueio terminaria, já passou: o bloqueio terminou e não dá votos. Escolha uma data a partir de ${first}.`,
     until: (first, last) => `Escolha uma data de ${first} a ${last}.`,
     miner: 'Informe um poder acima de 0 TH e uma eficiência energética acima de 0 W/TH.'
   }
@@ -504,7 +508,7 @@ const fr: LockCopy = {
   formula: [
     'Les votes d’un blocage sont ses GOMINING × jours restants ÷ 1 461. C’est ainsi que le formulaire de blocage de l’app GoMining affiche les votes (MAX_DURATION = 4 × 365 + 1 jours). Le contrat veGOMINING sur Ethereum divise plutôt par 4 × 365 jours, ce qui donne quelques votes de plus ; le calculateur prend donc le chiffre de l’app et ses dates ne sont jamais tardives.',
     'La documentation de GoMining dit que les votes baissent chaque semaine par paliers égaux. Le contrat les baisse chaque seconde en ligne droite. Le calculateur suit la ligne droite : elle passe sous un seuil le même jour qu’un palier hebdomadaire ou avant, les dates sont donc les plus précoces.',
-    'Les blocages se terminent le jeudi à 00:00 UTC : le contrat arrondit la fin aux semaines entières depuis le 1er janvier 1970, un jeudi, et l’app ne propose que des jeudis, à partir de 7 jours. La fin la plus lointaine est dans 4 × 365 jours, la limite du contrat, un jour avant celle de l’app.',
+    'Les blocages se terminent le jeudi à 00:00 UTC : le contrat arrondit la fin aux semaines entières depuis le 1er janvier 1970, un jeudi, et l’app ne propose que des jeudis. Un blocage que vous détenez peut se terminer n’importe quel jeudi à venir, y compris le prochain, car il court jusqu’à la fin de sa dernière semaine ; un nouveau blocage se termine au moins 7 jours plus tard. La fin la plus lointaine est dans 4 × 365 jours, la limite du contrat, un jour avant celle de l’app.',
     'Pour garder un niveau jusqu’à une date, les votes de ce jour doivent atteindre son seuil, puisque les votes ne font que baisser. Ajouter des jetons à un blocage ajoute jetons × jours restants ÷ 1 461 votes ; le prolonger ajoute ses jetons × les jours en plus ÷ 1 461. L’économie est la remise VIP du niveau sur l’électricité GoMining (prix du kWh × 24 × W/TH ÷ 1 000) et le service par TH, multipliée par vos TH.'
   ],
   sourcesTitle: date => `Sources, consultées le ${date}`,
@@ -524,6 +528,7 @@ const fr: LockCopy = {
   errors: {
     tokens: 'Saisissez les GOMINING de chaque blocage, au-dessus de zéro.',
     date: 'Choisissez une date de fin pour chaque blocage.',
+    ended: first => `Le jeudi le plus proche de cette date, où le blocage se terminerait, est passé : le blocage est terminé et ne donne aucun vote. Choisissez une date à partir du ${first}.`,
     until: (first, last) => `Choisissez une date du ${first} au ${last}.`,
     miner: 'Saisissez une puissance au-dessus de 0 TH et une efficacité énergétique au-dessus de 0 W/TH.'
   }
@@ -609,7 +614,7 @@ const it: LockCopy = {
   formula: [
     'I voti di un blocco sono i suoi GOMINING × giorni rimanenti ÷ 1.461. È così che il modulo di blocco dell’app GoMining mostra i voti (MAX_DURATION = 4 × 365 + 1 giorni). Il contratto veGOMINING su Ethereum divide invece per 4 × 365 giorni, che dà qualche voto in più, quindi il calcolatore usa il numero dell’app e le sue date non sono mai in ritardo.',
     'La documentazione di GoMining dice che i voti calano ogni settimana in passi uguali. Il contratto li abbassa ogni secondo in linea retta. Il calcolatore usa la linea retta: scende sotto una soglia lo stesso giorno di un passo settimanale o prima, quindi le date sono le più anticipate.',
-    'I blocchi finiscono il giovedì alle 00:00 UTC: il contratto arrotonda la fine per difetto a settimane intere dal 1° gennaio 1970, un giovedì, e l’app offre solo giovedì, da 7 giorni in poi. La fine più lontana è tra 4 × 365 giorni, il limite del contratto, un giorno prima di quello dell’app.',
+    'I blocchi finiscono il giovedì alle 00:00 UTC: il contratto arrotonda la fine per difetto a settimane intere dal 1° gennaio 1970, un giovedì, e l’app offre solo giovedì. Un blocco che hai già può finire in qualsiasi giovedì futuro, anche il prossimo, perché dura fino alla fine della sua ultima settimana; un blocco nuovo finisce tra almeno 7 giorni. La fine più lontana è tra 4 × 365 giorni, il limite del contratto, un giorno prima di quello dell’app.',
     'Per mantenere un livello fino a una data, i voti di quel giorno devono raggiungerne la soglia, perché i voti calano soltanto. Aggiungere token a un blocco aggiunge token × giorni rimanenti ÷ 1.461 voti; estenderlo aggiunge i suoi token × i giorni in più ÷ 1.461. Il risparmio è lo sconto VIP del livello sull’elettricità GoMining (prezzo del kWh × 24 × W/TH ÷ 1.000) e sul servizio per TH, per i tuoi TH.'
   ],
   sourcesTitle: date => `Fonti, consultate il ${date}`,
@@ -629,6 +634,7 @@ const it: LockCopy = {
   errors: {
     tokens: 'Inserisci i GOMINING di ogni blocco, sopra zero.',
     date: 'Scegli una data di fine per ogni blocco.',
+    ended: first => `Il giovedì più vicino a questa data, in cui il blocco finirebbe, è passato: il blocco è finito e non dà voti. Scegli una data dal ${first}.`,
     until: (first, last) => `Scegli una data dal ${first} al ${last}.`,
     miner: 'Inserisci una potenza sopra 0 TH e un’efficienza energetica sopra 0 W/TH.'
   }
@@ -714,7 +720,7 @@ const pl: LockCopy = {
   formula: [
     'Głosy blokady to jej GOMINING × pozostałe dni ÷ 1461. Tak pokazuje głosy formularz blokady w aplikacji GoMining (MAX_DURATION = 4 × 365 + 1 dni). Kontrakt veGOMINING na Ethereum dzieli przez 4 × 365 dni, co daje kilka głosów więcej, dlatego kalkulator używa liczby z aplikacji i jego daty nigdy nie są za późne.',
     'Dokumentacja GoMining podaje, że głosy spadają co tydzień o równe kroki. Kontrakt obniża je co sekundę liniowo. Kalkulator używa linii prostej: spada poniżej progu tego samego dnia co krok tygodniowy albo wcześniej, więc daty są te wcześniejsze.',
-    'Blokady kończą się w czwartki o 00:00 UTC: kontrakt zaokrągla koniec w dół do pełnych tygodni od 1 stycznia 1970, czwartku, a aplikacja oferuje tylko czwartki, od 7 dni naprzód. Najpóźniejszy koniec to 4 × 365 dni od teraz, limit kontraktu, dzień wcześniej niż w aplikacji.',
+    'Blokady kończą się w czwartki o 00:00 UTC: kontrakt zaokrągla koniec w dół do pełnych tygodni od 1 stycznia 1970, czwartku, a aplikacja oferuje tylko czwartki. Blokada, którą już masz, może kończyć się w dowolny nadchodzący czwartek, także najbliższy, bo trwa do końca swojego ostatniego tygodnia; nowa blokada kończy się najwcześniej za 7 dni. Najpóźniejszy koniec to 4 × 365 dni od teraz, limit kontraktu, dzień wcześniej niż w aplikacji.',
     'Aby utrzymać poziom do danej daty, głosy tego dnia muszą osiągnąć jego próg, bo głosy tylko spadają. Dodanie tokenów do blokady daje tokeny × pozostałe dni ÷ 1461 głosów; przedłużenie daje jej tokeny × dodatkowe dni ÷ 1461. Oszczędność to zniżka VIP poziomu na prąd GoMining (cena kWh × 24 × W/TH ÷ 1000) i serwis za TH, razy Twoje TH.'
   ],
   sourcesTitle: date => `Źródła, odczytane ${date}`,
@@ -734,6 +740,7 @@ const pl: LockCopy = {
   errors: {
     tokens: 'Wpisz GOMINING każdej blokady, powyżej zera.',
     date: 'Wybierz datę końca każdej blokady.',
+    ended: first => `Czwartek najbliższy tej dacie, w którym blokada by się kończyła, już minął: blokada się zakończyła i nie daje głosów. Wybierz datę od ${first}.`,
     until: (first, last) => `Wybierz datę od ${first} do ${last}.`,
     miner: 'Wpisz moc powyżej 0 TH i efektywność energetyczną powyżej 0 W/TH.'
   }

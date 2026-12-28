@@ -3,7 +3,7 @@ import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { marketSnapshot } from '~/data/gomining'
 import { LOCK_SOURCES_READ, lockCopy, lockSources } from '~/data/locales/lock'
 import { LOCALES, MAINTENANCE_PATHS } from '~/data/locales/routes'
-import { combinedLevel, DAY_MS, discountSaving, earliestEnd, keepLevel, latestEnd, levelDrops, MAX_LOCKS, snapEnd, totalVotes, voteLevel, weeklyDecrease, weeklyVotes, WEEK_MS } from '~/utils/lock'
+import { combinedLevel, DAY_MS, discountSaving, keepLevel, latestEnd, levelDrops, MAX_LOCKS, nextEnd, snapEnd, totalVotes, voteLevel, weeklyDecrease, weeklyVotes, WEEK_MS } from '~/utils/lock'
 import type { Lock } from '~/utils/lock'
 import { optionalNumber, VIP_LEVELS } from '~/utils/maintenance'
 
@@ -35,7 +35,8 @@ const now = useState('lock-now', () => Date.now()).value
 
 const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10)
 const parseDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(`${value}T00:00:00Z`) : NaN
-const firstEnd = earliestEnd(now)
+// A lock already held can end on any coming Thursday, the next one included.
+const firstEnd = nextEnd(now)
 const lastEnd = latestEnd(now)
 
 // Locks can be opened from a link: ?locks=10000:2030-12-26,2500:2027-06-03&vip=0&keep=7&until=2027-12-30&power=100&efficiency=15,
@@ -70,14 +71,18 @@ const power = ref<number | string>(fromQuery('power', 100))
 const efficiency = ref<number | string>(fromQuery('efficiency', 15))
 const toNumber = (value: number | string) => value === '' ? NaN : optionalNumber(value)
 
-// Each lock with the end GoMining would give it: a picked date moves to the nearest allowed Thursday.
+// Each lock with the end GoMining would give it: a picked date moves to the nearest allowed Thursday, and one
+// whose nearest Thursday has passed is a lock that has ended.
 const locks = computed(() => lockRows.value.map((row) => {
   const tokens = toNumber(row.tokens)
   const picked = parseDay(row.date)
-  return { id: row.id, tokens, end: Number.isFinite(picked) ? snapEnd(picked, now) : NaN }
+  const end = Number.isFinite(picked) ? snapEnd(picked, now) : NaN
+  return { id: row.id, tokens, end: end ?? NaN, ended: end === null }
 }))
+const endedError = computed(() => copy.value.errors.ended(day(firstEnd)))
 const lockError = computed(() => {
   if (locks.value.some(lock => !Number.isFinite(lock.tokens) || lock.tokens <= 0)) { return copy.value.errors.tokens }
+  if (locks.value.some(lock => lock.ended)) { return endedError.value }
   if (locks.value.some(lock => !Number.isFinite(lock.end))) { return copy.value.errors.date }
   return ''
 })
@@ -203,7 +208,7 @@ const button = 'focus-ring rounded-[9px] border border-border px-3 py-1.5 text-[
               </div>
             </div>
             <p :id="`lock-end-${row.id}-hint`" class="mt-2 text-[13px] text-muted">
-              {{ Number.isFinite(locks[index]?.end) ? copy.endsAt(weekday(locks[index].end)) : copy.errors.date }}
+              {{ Number.isFinite(locks[index]?.end) ? copy.endsAt(weekday(locks[index].end)) : locks[index]?.ended ? endedError : copy.errors.date }}
             </p>
           </div>
           <p :class="lead">

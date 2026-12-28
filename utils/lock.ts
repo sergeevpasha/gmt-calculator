@@ -14,7 +14,8 @@ import { estimateMaintenance, VIP_LEVELS } from '~/utils/maintenance'
 //   amount / MAX_TIME × (end − now). https://repo.sourcify.dev/1/0xe5165ba329c3ef46812aa1ba713c5f51fcbdfdae
 // - The app's lock form: YEAR = 365, MAX_DURATION = YEAR * 4 + 1, VE_CONTRACT_WEEK_DAY = 4 (Thursday). Only
 //   Thursdays can be picked, from 7 days ahead to MAX_DURATION days ahead; a date snaps to the nearest Thursday
-//   00:00 UTC, and the form shows votes as tokens × days left ÷ MAX_DURATION.
+//   00:00 UTC, and the form shows votes as tokens × days left ÷ MAX_DURATION. The 7 days are the form's minimum for
+//   opening a lock: a lock already held runs through its last week, so it can end on any coming Thursday.
 //
 // Where they differ, the calculator takes the rule that gives the earlier date, so a miner never tops up late:
 // votes divide by the app's 1461 days (fewer votes than the contract's 1460) and fall in a straight line, which
@@ -45,7 +46,13 @@ export function weekCeil (time: number) {
   return Math.ceil(time / WEEK_MS) * WEEK_MS
 }
 
-// The first end the app offers, at least 7 days ahead, and the last one the contract accepts.
+// The soonest a lock already held can end: the next Thursday 00:00 UTC after now, since a lock runs through its
+// last week.
+export function nextEnd (now: number) {
+  return weekCeil(now + 1)
+}
+
+// The first end the app's form offers for a new lock, at least 7 days ahead, and the last one the contract accepts.
 export function earliestEnd (now: number) {
   return weekCeil(now + WEEK_MS)
 }
@@ -55,15 +62,17 @@ export function latestEnd (now: number) {
 }
 
 // The end a picked date gives, the way the app's form snaps it: the nearest Thursday 00:00 UTC, the one before
-// when the nearest is past the latest end, kept between the earliest and latest ends.
-export function snapEnd (time: number, now: number) {
+// when the nearest is past the latest end, and no later than the latest end. null when that Thursday is now or
+// already past: the lock has ended, and the date isn't moved forward.
+export function snapEnd (time: number, now: number): number | null {
   const day = Math.floor(time / DAY_MS) * DAY_MS
   let offset = Math.round(day / DAY_MS) % 7
   if (offset < 0) { offset += 7 }
   if (offset > 3) { offset -= 7 }
   let end = day - offset * DAY_MS
+  if (end <= now) { return null }
   if (end > latestEnd(now)) { end -= WEEK_MS }
-  return Math.min(latestEnd(now), Math.max(earliestEnd(now), end))
+  return Math.min(latestEnd(now), end)
 }
 
 // A lock's votes at `time`: its tokens times the days left over 1461, zero once it has ended.

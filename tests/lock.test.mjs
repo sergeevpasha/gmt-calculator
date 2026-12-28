@@ -11,7 +11,7 @@ import { loadModule } from './load-module.mjs'
 const gomining = loadModule('data/gomining')
 const { marketSnapshot } = gomining
 const lock = loadModule('utils/lock')
-const { combinedLevel, discountSaving, dropTime, earliestEnd, keepLevel, latestEnd, levelDrops, lockVotes, snapEnd, totalVotes, voteLevel, weekCeil, weeklyDecrease, weeklyVotes, WEEK_MS } = lock
+const { combinedLevel, discountSaving, dropTime, earliestEnd, keepLevel, latestEnd, levelDrops, lockVotes, nextEnd, snapEnd, totalVotes, voteLevel, weekCeil, weeklyDecrease, weeklyVotes, WEEK_MS } = lock
 const lockLocales = loadModule('data/locales/lock')
 const { lockCopy, lockSources } = lockLocales
 const routes = loadModule('data/locales/routes')
@@ -37,13 +37,17 @@ const UNTIL = utc('2028-06-29')
 // An independent reading of GoMining's app: votes are tokens × days left ÷ 1461.
 const votesAt = (time, locks = [A, B]) => locks.reduce((sum, { tokens, end }) => sum + tokens * Math.max(0, end - time) / DAY / 1461, 0)
 
-test('lock ends are Thursdays at 00:00 UTC from a week ahead to 4 × 365 days, snapped like the app’s form', () => {
+test('lock ends are Thursdays at 00:00 UTC from the next one to 4 × 365 days, snapped like the app’s form', () => {
   assert.equal(new Date(0).getUTCDay(), 4)
+  // A lock already held can end on the next Thursday; the app's form opens a new one at least 7 days ahead.
+  assert.equal(nextEnd(NOW), utc('2026-12-31'))
+  assert.equal(nextEnd(utc('2026-12-31')), utc('2027-01-07'))
+  assert.equal(nextEnd(utc('2026-12-31') - 1), utc('2026-12-31'))
   assert.equal(earliestEnd(NOW), utc('2027-01-07'))
   assert.equal(latestEnd(NOW), utc('2030-12-26'))
   assert.ok(latestEnd(NOW) <= NOW + 4 * 365 * DAY)
   assert.ok(latestEnd(NOW) + WEEK_MS > NOW + 4 * 365 * DAY)
-  for (const time of [earliestEnd(NOW), latestEnd(NOW), weekCeil(NOW + 100 * DAY)]) {
+  for (const time of [nextEnd(NOW), earliestEnd(NOW), latestEnd(NOW), weekCeil(NOW + 100 * DAY)]) {
     assert.equal(new Date(time).getUTCDay(), 4)
     assert.equal(time % DAY, 0)
   }
@@ -55,7 +59,39 @@ test('lock ends are Thursdays at 00:00 UTC from a week ahead to 4 × 365 days, s
   // The nearest Thursday past the latest end gives the one before; anything out of range is kept inside it.
   assert.equal(snapEnd(utc('2030-12-30'), NOW), utc('2030-12-26'))
   assert.equal(snapEnd(utc('2035-01-01'), NOW), utc('2030-12-26'))
-  assert.equal(snapEnd(utc('2026-12-29'), NOW), utc('2027-01-07'))
+  // A date near the next Thursday keeps it, with no 7-day minimum.
+  assert.equal(snapEnd(utc('2026-12-29'), NOW), utc('2026-12-31'))
+  assert.equal(snapEnd(utc('2026-12-31'), NOW), utc('2026-12-31'))
+  assert.equal(snapEnd(utc('2027-01-01'), NOW), utc('2026-12-31'))
+  // A date whose nearest Thursday is now or past is a lock that has ended, not moved forward.
+  assert.equal(snapEnd(utc('2026-12-24'), NOW), null)
+  assert.equal(snapEnd(utc('2026-12-27'), NOW), null)
+  assert.equal(snapEnd(utc('2020-01-02'), NOW), null)
+  assert.equal(snapEnd(utc('2026-12-31'), utc('2026-12-31')), null)
+  assert.equal(snapEnd(utc('2027-01-01'), utc('2026-12-31') + 3600_000), null)
+})
+
+test('a lock ending next Thursday counts to that Thursday and its levels drop on the right day', () => {
+  // GMT CEO's case: 10,000 GOMINING to Thursday, December 31, read at 14:00 UTC on December 28, has 16.54 votes.
+  const short = { tokens: 10000, end: snapEnd(utc('2026-12-31'), NOW) }
+  assert.equal(short.end, utc('2026-12-31'))
+  const at14 = Date.parse('2026-12-28T14:00:00Z')
+  close(lockVotes(short, at14), 10000 * (58 / 24) / 1461, 'votes at 14:00')
+  assert.equal(Math.round(lockVotes(short, at14) * 100) / 100, 16.54)
+  assert.equal(voteLevel(lockVotes(short, at14)), 0)
+  assert.equal(levelDrops([short], at14).length, 0)
+
+  // 100,000 GOMINING to the same Thursday give 168.26 votes at 13:00: Silver I, then Bronze II, then nothing.
+  const big = { tokens: 100000, end: utc('2026-12-31') }
+  close(totalVotes([big], NOW), votesAt(NOW, [big]), 'votes now')
+  assert.equal(VIP_LEVELS[voteLevel(totalVotes([big], NOW))].name, 'Silver I')
+  const drops = levelDrops([big], NOW)
+  assert.deepEqual([...drops.map(drop => VIP_LEVELS[drop.level].name)], ['Silver I', 'Bronze II'])
+  close(drops[0].at, big.end - 100 * 1461 / 100000 * DAY, 'Silver I drop')
+  close(drops[1].at, big.end - 50 * 1461 / 100000 * DAY, 'Bronze II drop')
+  assert.equal(new Date(drops[0].at).toISOString().slice(0, 10), '2026-12-29')
+  assert.equal(new Date(drops[1].at).toISOString().slice(0, 10), '2026-12-30')
+  assert.deepEqual([...weeklyVotes([big], NOW).map(row => row.time)], [utc('2026-12-31')])
 })
 
 test('votes fall in a straight line to zero at each lock’s end, 7/1461 of the tokens a week', () => {
@@ -172,7 +208,7 @@ test('every language has the same copy, its own title and description, and GoMin
       const result = copy[key](...args)
       for (const arg of args) { assert.ok(result.includes(arg), `${locale}.${key} keeps ${arg}`) }
     }
-    for (const [key, args] of Object.entries({ until: ['FIRST', 'LAST'] })) {
+    for (const [key, args] of Object.entries({ until: ['FIRST', 'LAST'], ended: ['FIRST'] })) {
       const result = copy.errors[key](...args)
       for (const arg of args) { assert.ok(result.includes(arg), `${locale}.errors.${key} keeps ${arg}`) }
     }
@@ -286,7 +322,8 @@ test('the server-rendered page shows the worked example in every language', asyn
     assert.ok(page.includes(copy.formula[0]), `${locale} method`)
     for (const source of lockSources(locale)) { assert.ok(html.includes(`href="${source.url}"`), `${locale} ${source.label}`) }
     assert.ok(html.includes('id="lock-end-0"') && html.includes('value="2029-12-27"'), `${locale} end date`)
-    assert.ok(html.includes('min="2027-01-07"') && html.includes('max="2030-12-26"'), `${locale} allowed ends`)
+    assert.ok(html.includes('min="2026-12-31"') && html.includes('max="2030-12-26"'), `${locale} allowed ends`)
+    assert.ok(page.includes(copy.endRange(day(utc('2026-12-31')), day(utc('2030-12-26')))), `${locale} end range`)
   }
 })
 
@@ -305,4 +342,17 @@ test('with no link the page opens on a 4-year lock, and bad input says what to f
   // A date that isn't a Thursday shows the end GoMining would give it.
   const snapped = text((await renderLockPage('en', { locks: '1000:2028-07-03' }, marketSnapshot)).html)
   assert.ok(snapped.includes(lockCopy.en.endsAt('Thu, Jul 6, 2028')))
+  // A lock ending next Thursday keeps that end and its own votes.
+  const next = await renderLockPage('en', { locks: '10000:2026-12-31' }, marketSnapshot)
+  const nextPage = text(next.html)
+  assert.ok(nextPage.includes(lockCopy.en.endsAt('Thu, Dec 31, 2026')))
+  assert.ok(nextPage.includes(`${lockCopy.en.votesNow} ${localeFormats('en').number(votesAt(NOW, [{ tokens: 10000, end: utc('2026-12-31') }]), 2, 2)}`))
+  assert.ok(!nextPage.includes(lockCopy.en.errors.ended('Dec 31, 2026')))
+  // A date whose nearest Thursday has passed is an ended lock, an error in every language, with no results.
+  for (const locale of LOCALES) {
+    const ended = text((await renderLockPage(locale, { locks: '1000:2026-12-24' }, marketSnapshot)).html)
+    const first = localeFormats(locale).date('2026-12-31T00:00:00Z')
+    assert.ok(ended.includes(lockCopy[locale].errors.ended(first)), `${locale} ended`)
+    assert.ok(!ended.includes(lockCopy[locale].votesNow), `${locale} no votes for an ended lock`)
+  }
 })
