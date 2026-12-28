@@ -16,9 +16,10 @@ export const GUIDE_PATHS = { en: '/is-gomining-worth-it', de: '/de/lohnt-sich-go
 export const MAINTENANCE_PATHS = { en: '/maintenance-fee-calculator', de: '/de/wartungskosten-rechner', es: '/es/calculadora-tarifas-mantenimiento', pt: '/pt/calculadora-taxas-de-manutencao', fr: '/fr/calculateur-frais-de-maintenance', it: '/it/calcolatore-costi-di-manutenzione', pl: '/pl/kalkulator-oplat-za-utrzymanie' }
 export const UPGRADE_PATHS = { en: '/upgrade-calculator', de: '/de/upgrade-rechner', es: '/es/calculadora-mejoras', pt: '/pt/calculadora-de-melhorias', fr: '/fr/calculateur-ameliorations', it: '/it/calcolatore-upgrade', pl: '/pl/kalkulator-ulepszen' }
 export const REINVESTMENT_PATHS = { en: '/reinvestment-calculator', de: '/de/reinvestitionsrechner', es: '/es/calculadora-reinversion', pt: '/pt/calculadora-de-reinvestimento', fr: '/fr/calculateur-reinvestissement', it: '/it/calcolatore-reinvestimento', pl: '/pl/kalkulator-reinwestycji' }
+export const AI_MINER_PATHS = { en: '/ai-miner-calculator', de: '/de/ai-miner-rechner', es: '/es/calculadora-ai-miner', pt: '/pt/calculadora-ai-miner', fr: '/fr/calculateur-ai-miner', it: '/it/calcolatore-ai-miner', pl: '/pl/kalkulator-ai-miner' }
 
 type LocalizedPaths = { en: string } & Partial<Record<Locale, string>>
-export const LOCALIZED_PATHS: LocalizedPaths[] = [HOME_PATHS, REWARDS_PATHS, GUIDE_PATHS, MAINTENANCE_PATHS, UPGRADE_PATHS, REINVESTMENT_PATHS]
+export const LOCALIZED_PATHS: LocalizedPaths[] = [HOME_PATHS, REWARDS_PATHS, GUIDE_PATHS, MAINTENANCE_PATHS, UPGRADE_PATHS, REINVESTMENT_PATHS, AI_MINER_PATHS]
 
 export function localizedEntries (paths: LocalizedPaths) {
   return Object.entries(paths) as Array<[Locale, string]>

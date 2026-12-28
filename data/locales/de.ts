@@ -46,7 +46,7 @@ export default {
     language: 'Seitensprache',
     skip: 'Zum Hauptinhalt',
     imageAlt: 'GMT Calculator, ein Gewinnrechner für GoMining-Miner',
-    labels: { '/': 'Rechner', '/upgrade-calculator': 'Upgrades', '/reinvestment-calculator': 'Reinvestition', '/rewards': 'Tägliche Auszahlungen', '/price-per-th': 'Preis pro TH', '/maintenance-fee-calculator': 'Wartungsgebühren', '/is-gomining-worth-it': 'Lohnt sich GoMining?' },
+    labels: { '/': 'Rechner', '/upgrade-calculator': 'Upgrades', '/reinvestment-calculator': 'Reinvestition', '/rewards': 'Tägliche Auszahlungen', '/price-per-th': 'Preis pro TH', '/maintenance-fee-calculator': 'Wartungsgebühren', '/ai-miner-calculator': 'AI-Miner', '/is-gomining-worth-it': 'Lohnt sich GoMining?' },
     englishLink: 'Englisch',
     site: 'Website',
     calculatorFor: 'Gewinnrechner für',

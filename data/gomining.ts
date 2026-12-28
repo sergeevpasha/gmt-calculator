@@ -1,8 +1,8 @@
-// GoMining market data used by both calculators.
+// GoMining market data used by the calculators, the AI miner calculator included.
 //
 // Read from GoMining's public API (the same endpoints app.gomining.com calls, no token required):
 //   POST https://api.gomining.com/api/nft-income-aggregation/get-last    daily pool payout, fees and BTC rate
-//   GET  https://api.gomining.com/api/nft-collection/find-all-generative  miners GoMining sells, with prices
+//   GET  https://api.gomining.com/api/nft-collection/find-all-generative  Bitcoin and AI miners GoMining sells, with prices
 //   POST https://api.gomining.com/api/nft/get-upgrade-rate                the W/TH step tables
 //
 // Miner prices come from the price ladders GoMining publishes and the per-W/TH valuation steps from
@@ -50,12 +50,22 @@ export interface GoMiningSnapshot {
   fetchedAt: string
   income: IncomeAggregation
   presets: GenerativePreset[]
+  // The catalog's AI miners, from the same response as `presets`. `energyEfficiency` is W per TF here.
+  // Readings stored before the AI miner page existed have none.
+  aiPresets?: GenerativePreset[]
   upgrades: UpgradeRates
 }
 
 export interface MinerPreset {
   power: number
   priceUsd: number
+}
+
+// One AI miner size GoMining sells: TF of NVIDIA GPU power, its price and its energy factor.
+export interface AiMinerPreset {
+  power: number
+  priceUsd: number
+  wattsPerTf: number
 }
 
 // The miner sizes and prices GoMining lists at one efficiency.
@@ -98,6 +108,8 @@ export interface MarketData {
   ladders: EfficiencyLadder[]
   // The reference ladder, kept for display.
   miners: MinerPreset[]
+  // The AI miner sizes in the same catalog reading, smallest first. Empty when the reading has none.
+  aiMiners: AiMinerPreset[]
 }
 
 const isPositive = (value: unknown): value is number => typeof value === 'number' && value > 0
@@ -121,17 +133,24 @@ function readIncome (income: unknown): IncomeAggregation {
   }
 }
 
-// A row of one of GoMining's lists as a one-item array, or an empty one when the row is unusable, for flatMap.
-function readPreset (row: unknown): GenerativePreset[] {
+type MinerKind = 'miner' | 'ai-miner'
+
+// A row of one of GoMining's lists as a one-item array, or an empty one when the row is unusable or another
+// kind of miner, for flatMap. The live catalog labels every row. A parsed reading drops the label: its
+// `aiPresets` hold only AI miners, and its `presets`, like legacy snapshots, only Bitcoin miners at whole
+// W/TH levels.
+const readPreset = (kind: MinerKind, unlabelled: (row: Record<string, unknown>) => MinerKind | undefined) => (row: unknown): GenerativePreset[] => {
   if (!isRecord(row) || !isPositive(row.power) || !isPositive(row.energyEfficiency) || !isPositive(row.priceUsdt)) {
     return []
   }
 
-  // The live catalog labels Bitcoin miners. Legacy snapshots omit the label and use whole W/TH levels.
   const nftType = isRecord(row.metaData) ? row.metaData.nftType : undefined
-  const isBitcoinMiner = nftType === undefined ? Number.isInteger(row.energyEfficiency) : nftType === 'miner'
-  return isBitcoinMiner ? [{ power: row.power, energyEfficiency: row.energyEfficiency, priceUsdt: row.priceUsdt }] : []
+  const rowKind = nftType === undefined ? unlabelled(row) : nftType
+  return rowKind === kind ? [{ power: row.power, energyEfficiency: row.energyEfficiency, priceUsdt: row.priceUsdt }] : []
 }
+const legacyBitcoinRow = (row: Record<string, unknown>): MinerKind | undefined => Number.isInteger(row.energyEfficiency) ? 'miner' : undefined
+
+const byEfficiencyAndPower = (a: GenerativePreset, b: GenerativePreset) => a.energyEfficiency - b.energyEfficiency || a.power - b.power
 
 const readStep = (row: unknown): UpgradeStep[] =>
   isRecord(row) && typeof row.toLevel === 'number' && Number.isInteger(row.toLevel) && isAmount(row.priceUsd)
@@ -145,10 +164,15 @@ export function parseSnapshot (value: unknown): GoMiningSnapshot {
     throw new Error('GoMining snapshot is malformed')
   }
   const upgrades: Record<string, unknown> = isRecord(value.upgrades) ? value.upgrades : {}
+  // A raw catalog keeps both kinds in `presets`; a parsed reading already holds the AI miners apart.
+  const aiPresets = value.aiPresets === undefined
+    ? list(value.presets).flatMap(readPreset('ai-miner', legacyBitcoinRow))
+    : list(value.aiPresets).flatMap(readPreset('ai-miner', () => 'ai-miner'))
   return {
     fetchedAt: value.fetchedAt,
     income: readIncome(value.income),
-    presets: list(value.presets).flatMap(readPreset).sort((a, b) => a.energyEfficiency - b.energyEfficiency || a.power - b.power),
+    presets: list(value.presets).flatMap(readPreset('miner', legacyBitcoinRow)).sort(byEfficiencyAndPower),
+    aiPresets: aiPresets.sort(byEfficiencyAndPower),
     upgrades: {
       powerUpgradePriceConfig: list(upgrades.powerUpgradePriceConfig).flatMap(readStep),
       energyEfficiencyUpgradePriceConfig: list(upgrades.energyEfficiencyUpgradePriceConfig).flatMap(readStep)
@@ -170,6 +194,18 @@ export function priceOnLadder ({ presets }: EfficiencyLadder, power: number) {
   const lower = presets[index - 1]
   const upper = presets[index]
   return lower.priceUsd + (upper.priceUsd - lower.priceUsd) * (power - lower.power) / (upper.power - lower.power)
+}
+
+// One row per listed size, the cheapest if GoMining lists a size twice.
+function readAiMiners (presets: GenerativePreset[]): AiMinerPreset[] {
+  const sizes = new Map<number, AiMinerPreset>()
+  for (const { power, priceUsdt, energyEfficiency } of presets) {
+    const current = sizes.get(power)
+    if (!current || priceUsdt < current.priceUsd) {
+      sizes.set(power, { power, priceUsd: priceUsdt, wattsPerTf: energyEfficiency })
+    }
+  }
+  return [...sizes.values()].sort((a, b) => a.power - b.power)
 }
 
 export function normalizeMarket (snapshot: GoMiningSnapshot, source: MarketData['source']): MarketData {
@@ -220,7 +256,8 @@ export function normalizeMarket (snapshot: GoMiningSnapshot, source: MarketData[
     powerUpgradeSteps,
     efficiencyUpgradeSteps,
     ladders,
-    miners
+    miners,
+    aiMiners: readAiMiners(snapshot.aiPresets ?? [])
   }
 }
 

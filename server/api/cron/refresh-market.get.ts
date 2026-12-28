@@ -20,6 +20,7 @@ export default defineEventHandler(async (event) => {
     fetchedAt: snapshot.fetchedAt,
     payoutDate: market.incomeDate,
     presets: snapshot.presets.length,
+    aiPresets: snapshot.aiPresets?.length ?? 0,
     btcPriceUsd: market.btcPriceUsd
   }
 })
