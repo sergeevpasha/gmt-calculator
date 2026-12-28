@@ -41,7 +41,9 @@ test('both upgrade tables render localized daily savings separately from prices 
       const cells = cellsOf(html)
       const payback = discount === 100 ? '—' : `${formats.number(option.paybackDays, 0)} ${copy.results.days}`
       // The snapshot's payout is above maintenance, so each upgrade adds its full fee saving.
-      const expected = [formats.money(option.cost), saving, saving, payback]
+      // What it adds prints to three significant digits, so a figure below the saving's eight decimals stays visible.
+      const added = discount === 99.9999 ? formats.money(option.addedPerDay, 2, 10) : saving
+      const expected = [formats.money(option.cost), saving, added, payback]
       if (showMinerValue) { expected.push(formats.money(option.minerValue)) }
       assert.deepEqual(cells, expected, `${locale} at ${discount}% off`)
     }

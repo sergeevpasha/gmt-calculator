@@ -1,6 +1,8 @@
 import type { FaqItem, FaqValues, GOMINING_DOCS } from '../faq'
 import type { MarketData } from '../gomining'
+import { SITE_URL } from '../site'
 import type { localeFormats } from './format'
+import { LOCALES, REWARD_PROTECTION_PATHS } from './routes'
 
 export function buildPolishFaq (
   market: MarketData,
@@ -37,7 +39,9 @@ export function buildPolishFaq (
                   ` wypłaca za ten dzień zero zamiast straty: przed zniżką utrzymanie było o ${money(-net, 4)} na TH wyższe niż nagroda. Tę różnicę płaci tylko koparka bez ochrony, gdy utrzymanie jest opłacane w GOMINING bez reinwestycji. `
                 ]
               : []),
-            'Przyszłe wypłaty mogą się różnić. Przed zakupem podstaw własne dane do kalkulatora.'
+            'Przy ochronie nagród koparka, której utrzymanie przewyższa nagrodę, nie otrzymuje tego dnia nic: ',
+            { text: 'zobacz dlaczego i kiedy Twoja znów zarobi', href: `${SITE_URL}${REWARD_PROTECTION_PATHS.pl}`, hreflang: LOCALES.pl.tag },
+            '. Przyszłe wypłaty mogą się różnić. Przed zakupem podstaw własne dane do kalkulatora.'
           ]
         }
       ]

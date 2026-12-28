@@ -1,6 +1,8 @@
 import type { FaqItem, FaqValues, GOMINING_DOCS } from '../faq'
 import type { MarketData } from '../gomining'
+import { SITE_URL } from '../site'
 import type { localeFormats } from './format'
+import { LOCALES, REWARD_PROTECTION_PATHS } from './routes'
 
 export function buildItalianFaq (
   market: MarketData,
@@ -37,7 +39,9 @@ export function buildItalianFaq (
                   ` paga zero per la giornata invece di una perdita: prima dello sconto, la manutenzione superava la ricompensa di ${money(-net, 4)} per TH. Solo un miner senza protezione paga questa differenza, quando la manutenzione è pagata in GOMINING senza reinvestire. `
                 ]
               : []),
-            'Le ricompense future possono variare. Prima di acquistare, prova il calcolatore con i tuoi dati.'
+            'Con la protezione del premio, un miner la cui manutenzione supera la ricompensa non riceve nulla quel giorno: ',
+            { text: 'scopri perché e quando il tuo torna a guadagnare', href: `${SITE_URL}${REWARD_PROTECTION_PATHS.it}`, hreflang: LOCALES.it.tag },
+            '. Le ricompense future possono variare. Prima di acquistare, prova il calcolatore con i tuoi dati.'
           ]
         }
       ]

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { protectionCopy, protectionSources } from '~/data/locales/protection'
+import { LOCALES, REWARD_PROTECTION_PATHS } from '~/data/locales/routes'
+import { distinctDecimals, smallAmountDecimals } from '~/utils/rewardProtection'
 
 const { locale, formats } = useSiteLocale()
 
@@ -10,7 +12,13 @@ const { locale, formats } = useSiteLocale()
 const props = withDefaults(defineProps<{ maintenance?: number, reward?: number, breakeven: number, body?: boolean }>(), { maintenance: 0, reward: 0, body: true })
 const copy = computed(() => protectionCopy[locale.value])
 const sources = computed(() => protectionSources(locale.value))
-const money = (value: number) => Math.abs(value) < 0.01 ? formats.value.money(value, 4) : formats.value.money(value)
+// The two amounts the note compares print with as many decimals as they need to differ, up to 4, and an amount
+// below a cent with 4, so the note never reads "$1.16 a day is higher than the $1.16 reward".
+const compared = computed(() => distinctDecimals(props.maintenance, props.reward))
+const money = (value: number) => {
+  const digits = Math.max(compared.value, smallAmountDecimals(value))
+  return formats.value.money(value, digits, digits)
+}
 const breakevenText = computed(() => props.breakeven > 0
   ? copy.value.breakeven(formats.value.number(props.breakeven, 2, 2))
   : copy.value.breakevenNone)
@@ -29,6 +37,9 @@ const link = 'transition-control focus-ring rounded-sm text-purple underline dec
       {{ breakevenText }}
     </p>
     <slot />
+    <p class="mt-1.5">
+      <a :href="REWARD_PROTECTION_PATHS[locale]" :hreflang="LOCALES[locale].tag" :class="link" data-reward-protection-link>{{ copy.pageLink }}</a>
+    </p>
     <p class="mt-1.5 text-dim">
       {{ copy.sources }}
       <a :href="sources.docs.href" :hreflang="sources.docs.hreflang" :class="link" target="_blank" rel="noopener">{{ copy.docs }}</a>,

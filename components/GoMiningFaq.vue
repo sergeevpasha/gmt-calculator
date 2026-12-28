@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FunctionalComponent, VNode } from 'vue'
 import type { FaqItem, FaqText } from '~/data/faq'
+import { SITE_URL } from '~/data/site'
 
 const { copy } = useSiteLocale()
 
@@ -21,7 +22,9 @@ const RichText: FunctionalComponent<{ text: FaqText }> = ({ text }) => {
         children.push(part)
       }
     } else {
-      children.push(h('a', { href: part.href, class: linkClass, target: '_blank', rel: 'noopener', hreflang: part.hreflang ?? 'en' }, part.text))
+      // A link to another page of this site opens in the same tab; GoMining's docs open in a new one.
+      const external = !part.href.startsWith(SITE_URL)
+      children.push(h('a', { href: external ? part.href : part.href.slice(SITE_URL.length), class: linkClass, ...(external ? { target: '_blank', rel: 'noopener' } : {}), hreflang: part.hreflang ?? 'en' }, part.text))
     }
   }
   return children

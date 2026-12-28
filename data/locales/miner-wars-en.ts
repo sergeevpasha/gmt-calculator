@@ -50,6 +50,7 @@ export const en = {
   protected: 'Reward protection',
   noRecord: 'Not recorded',
   totalRow: 'Cycle',
+  roundedNote: 'Each row is rounded to whole satoshis, so the rows can add up to a satoshi more or less than the cycle total.',
   dailyHint: 'Each day is paid by the record GoMining publishes early the next UTC morning. Maintenance is electricity (kWh price × 24 × W/TH ÷ 1,000) plus service per TH, less your discount, at that day’s rates. Where it is larger than the reward, reward protection keeps the day at zero.',
   protectionOff: 'You can turn reward protection off only if you pay maintenance in GOMINING without reinvesting. Then you get the full BTC reward and the fee is charged in GOMINING, so these days aren’t zero.',
   rulesTitle: 'How Miner Wars pays BTC, by GoMining’s rules',

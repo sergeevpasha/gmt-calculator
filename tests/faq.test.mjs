@@ -4,6 +4,7 @@ import { loadModule } from './load-module.mjs'
 
 const { marketSnapshot } = loadModule('data/gomining')
 const { buildFaq, answerHtml, answerText, faqJsonLd, GOMINING_DOCS, TOKEN_DISCOUNT_MAX } = loadModule('data/faq')
+const { LOCALES, REWARD_PROTECTION_PATHS } = loadModule('data/locales/routes')
 const PAGE_URL = 'https://gmt.guru/'
 
 // What a search engine reads from an answer's HTML: the text, with each paragraph or list item on its own line.
@@ -74,11 +75,25 @@ test('the English FAQ groups payback years of 1,000 or more, as the other langua
   assert.doesNotMatch(text, /about \d{4,}/)
 })
 
-test('answers name the token GOMINING and link only to GoMining documentation', () => {
+test('answers name the token GOMINING and link only to GoMining documentation and the reward protection page', () => {
   for (const item of buildFaq(marketSnapshot)) {
     assert.doesNotMatch(answerText(item.answer), /\bGMT\b/)
     for (const link of links(item)) {
-      assert.ok(Object.values(GOMINING_DOCS).includes(link.href), `${link.href} is not a GoMining docs page`)
+      const ownPage = item.id === 'profitable' && link.href === 'https://gmt.guru/reward-protection'
+      assert.ok(ownPage || Object.values(GOMINING_DOCS).includes(link.href), `${link.href} is not a GoMining docs page`)
+    }
+  }
+})
+
+test('every language’s “Is GoMining profitable?” links the reward protection page at any payout', () => {
+  const lean = { ...marketSnapshot, rewardUsdPerThDay: 0.02, rewardSatPerThDay: 43.5 }
+  for (const [locale, path] of Object.entries(REWARD_PROTECTION_PATHS)) {
+    for (const market of [marketSnapshot, lean]) {
+      const profitable = buildFaq(market, locale).find(item => item.id === 'profitable')
+      const link = links(profitable).find(part => part.href === `https://gmt.guru${path}`)
+      assert.ok(link, `${locale} links ${path}`)
+      assert.equal(link.hreflang, LOCALES[locale].tag)
+      assert.match(faqJsonLd([profitable], PAGE_URL).mainEntity[0].acceptedAnswer.text, new RegExp(`href="https://gmt.guru${path}"`))
     }
   }
 })

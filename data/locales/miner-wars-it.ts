@@ -50,6 +50,7 @@ export const it: MinerWarsCopy = {
   protected: 'Protezione ricompensa',
   noRecord: 'Non registrato',
   totalRow: 'Ciclo',
+  roundedNote: 'Ogni riga è arrotondata al satoshi intero, quindi la somma delle righe può differire di un satoshi, in più o in meno, dal totale del ciclo.',
   dailyHint: 'Ogni giorno è pagato in base al dato che GoMining pubblica la mattina presto del giorno UTC successivo. La manutenzione è l’elettricità (prezzo del kWh × 24 × W/TH ÷ 1.000) più il servizio per TH, meno il tuo sconto, alle tariffe di quel giorno. Quando supera la ricompensa, la protezione ricompensa mantiene il giorno a zero.',
   protectionOff: 'Puoi disattivare la protezione ricompensa solo se paghi la manutenzione in GOMINING senza reinvestire. In quel caso ricevi l’intera ricompensa in BTC e la commissione viene addebitata in GOMINING, quindi questi giorni non sono a zero.',
   rulesTitle: 'Come Miner Wars paga i BTC, secondo le regole di GoMining',

@@ -13,8 +13,10 @@ import { buildFrenchFaq } from './locales/faq-fr'
 import { buildItalianFaq } from './locales/faq-it'
 import { buildPolishFaq } from './locales/faq-pl'
 import { buildPortugueseFaq } from './locales/faq-pt'
+import { REWARD_PROTECTION_PATHS } from './locales/routes'
 import type { Locale } from './locales/routes'
 import type { MarketData } from './gomining'
+import { SITE_URL } from './site'
 import { estimatePaybackDays } from '~/composables/useInvest'
 import { TOKEN_DISCOUNT_MAX } from '~/utils/maintenance'
 
@@ -106,7 +108,9 @@ export function buildFaq (market: MarketData, locale: Locale = 'en'): FaqItem[] 
                   `, not a loss: before discounts, maintenance was ${usd(-net, 4)} more than the reward per TH. Only a miner with protection off, which needs maintenance paid in GOMINING without reinvesting, pays that difference. `
                 ]
               : []),
-            'Past payouts do not tell you future ones, so check the calculators above with your own numbers before you buy.'
+            'Under reward protection, a miner whose maintenance is higher than its reward receives nothing that day: ',
+            { text: 'see why, and when yours earns again', href: `${SITE_URL}${REWARD_PROTECTION_PATHS.en}`, hreflang: 'en' },
+            '. Past payouts do not tell you future ones, so check the calculators above with your own numbers before you buy.'
           ]
         }
       ]

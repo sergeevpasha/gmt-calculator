@@ -1,4 +1,4 @@
-import { AI_MINER_PATHS, GUIDE_PATHS, LOCALIZED_PATHS, LOCK_PATHS, MAINTENANCE_PATHS, MINER_WARS_PATHS, REINVESTMENT_PATHS, SUBSCRIPTION_PATHS, UPGRADE_PATHS } from './locales/routes'
+import { AI_MINER_PATHS, GUIDE_PATHS, LOCALIZED_PATHS, LOCK_PATHS, MAINTENANCE_PATHS, MINER_WARS_PATHS, REINVESTMENT_PATHS, REWARD_PROTECTION_PATHS, SUBSCRIPTION_PATHS, UPGRADE_PATHS } from './locales/routes'
 import type { Locale } from './locales/routes'
 
 // Every page of the site, in the order the header and footer list them. The sitemap is generated from
@@ -30,6 +30,7 @@ export const SITE_PAGES: SitePage[] = [
   { path: AI_MINER_PATHS.en, label: 'AI miners', changesWith: 'prices' },
   { path: SUBSCRIPTION_PATHS.en, label: 'Subscriptions', changesWith: 'payout' },
   { path: LOCK_PATHS.en, label: 'Token locks', changesWith: 'payout', footerOnly: true },
+  { path: REWARD_PROTECTION_PATHS.en, label: 'Reward protection', changesWith: 'payout', footerOnly: true },
   { path: GUIDE_PATHS.en, label: 'Worth it?', changesWith: 'payout' }
 ]
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { UpgradeOption } from '~/composables/useInvest'
 import { protectionCopy } from '~/data/locales/protection'
+import { addedDecimals } from '~/utils/rewardProtection'
 
 const { copy, formats, locale } = useSiteLocale()
 const protection = computed(() => protectionCopy[locale.value])
@@ -19,6 +20,10 @@ function formatSaving (value: number) {
   }
   return formats.value.money(value, 2, 8)
 }
+
+// What an upgrade adds a day, to at most three significant digits and at least two decimals: $0.0726, $0.553,
+// $0.000866. Payback divides by the unrounded figure.
+const formatAdded = (value: number) => formats.value.money(value, 2, addedDecimals(value))
 
 const heading = 'sticky top-0 border-b border-border bg-panel pb-2 pl-2 text-right align-bottom font-normal text-dim first:pl-0 first:text-left'
 const cell = 'whitespace-nowrap border-b border-[#22252f] py-2 pl-2 text-right text-muted'
@@ -60,7 +65,7 @@ const cell = 'whitespace-nowrap border-b border-[#22252f] py-2 pl-2 text-right t
           {{ formatSaving(option.savingPerDay) }}
         </td>
         <td :class="[cell, option.protectedAfter ? 'text-dim' : '']" data-upgrade-added>
-          {{ formatSaving(option.addedPerDay) }}
+          {{ formatAdded(option.addedPerDay) }}
         </td>
         <td :class="cell" data-upgrade-payback>
           {{ payback(option) }}

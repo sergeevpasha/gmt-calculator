@@ -50,6 +50,7 @@ export const pl: MinerWarsCopy = {
   protected: 'Ochrona nagrody',
   noRecord: 'Brak zapisu',
   totalRow: 'Cykl',
+  roundedNote: 'Każdy wiersz jest zaokrąglony do pełnych satoshi, więc suma wierszy może różnić się od sumy cyklu o jednego satoshi w górę lub w dół.',
   dailyHint: 'Każdy dzień jest wypłacany według danych, które GoMining publikuje wcześnie rano następnego dnia UTC. Utrzymanie to prąd (cena kWh × 24 × W/TH ÷ 1000) plus serwis za TH, minus Twoja zniżka, według stawek z danego dnia. Gdy jest wyższe niż nagroda, ochrona nagrody utrzymuje dzień na zerze.',
   protectionOff: 'Ochronę nagrody możesz wyłączyć tylko wtedy, gdy płacisz za utrzymanie w GOMINING bez reinwestycji. Wtedy dostajesz pełną nagrodę w BTC, a opłata jest pobierana w GOMINING, więc te dni nie są zerowe.',
   rulesTitle: 'Jak Miner Wars wypłaca BTC według zasad GoMining',

@@ -50,6 +50,7 @@ export const pt: MinerWarsCopy = {
   protected: 'Proteção de recompensa',
   noRecord: 'Não registrado',
   totalRow: 'Ciclo',
+  roundedNote: 'Cada linha é arredondada para satoshis inteiros, então as linhas podem somar um satoshi a mais ou a menos que o total do ciclo.',
   dailyHint: 'Cada dia é pago pelo registro que a GoMining publica no início da manhã UTC seguinte. A manutenção é a eletricidade (preço do kWh × 24 × W/TH ÷ 1.000) mais o serviço por TH, menos seu desconto, às taxas daquele dia. Quando ela é maior que a recompensa, a proteção de recompensa mantém o dia em zero.',
   protectionOff: 'Você só pode desativar a proteção de recompensa se pagar a manutenção em GOMINING sem reinvestir. Aí você recebe a recompensa completa em BTC e a taxa é cobrada em GOMINING, então esses dias não ficam em zero.',
   rulesTitle: 'Como Miner Wars paga BTC, pelas regras da GoMining',
