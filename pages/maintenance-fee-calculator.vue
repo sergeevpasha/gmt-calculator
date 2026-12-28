@@ -143,8 +143,9 @@ const received = computed(() => {
   const th = Number(power.value)
   const reward = market.value.rewardUsdPerThDay
   const before = (reward - estimate.electricity - estimate.service) * th
+  // Both sides in the same order, so no discount adds exactly zero rather than a rounding residue.
+  const after = (reward - estimate.netElectricity - estimate.netService) * th
   const maintenance = (estimate.netElectricity + estimate.netService) * th
-  const after = reward * th - maintenance
   const discount = estimate.service > 0 ? (1 - estimate.netService / estimate.service) * 100 : 0
   return {
     addedPerDay: addedUsd(before, after),

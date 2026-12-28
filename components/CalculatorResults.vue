@@ -24,7 +24,7 @@ const dailyReward = computed(() => (props.result?.reward ?? 0) / 100000000 * pro
 const payback = computed(() => estimatePaybackDays(props.investment, profit.value))
 const periodUnit = computed(() => period.value === 1 ? copy.value.results.dayUnit : period.value === 30 ? copy.value.results.monthUnit : copy.value.results.yearUnit)
 const offFigures = computed(() => props.result
-  ? protection.value.offFigures(`−${formatMoney(Math.abs(props.result.profit * period.value))}`, periodUnit.value, `${formats.value.number(props.result.rateOfInvestment)}%`)
+  ? protection.value.offFigures(`−${formatMoney(Math.abs(props.result.profit * period.value))}`, periodUnit.value, `${formats.value.number(props.result.rateOfInvestment).replace('-', '−')}%`)
   : '')
 const chartViewBoxHeight = 170
 const chartGridlines = [28, 58.75, 89.5, 120.25, 151]
