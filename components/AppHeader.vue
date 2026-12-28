@@ -18,7 +18,7 @@ const currentPath = computed(() => localizedPage.value?.canonicalPath ?? route.p
         <AppLogo class="h-[26px] w-[37px] shrink-0 to-480:h-[22px] to-480:w-[31px]" />
         <span class="whitespace-nowrap font-display text-[17px] font-bold tracking-[-.3px] to-480:text-[15px]">GMT <span class="font-medium text-muted">Calculator</span></span>
       </a>
-      <!-- A row of its own under the logo and the GoMining badge: nine pages no longer fit beside the logo in any language. -->
+      <!-- A row of its own under the logo and the GoMining badge: ten pages no longer fit beside the logo in any language. -->
       <nav class="order-last flex w-full flex-wrap gap-5 gap-y-0 self-stretch border-t border-border to-480:gap-x-4" :aria-label="copy.navigation.pages">
         <a
           v-for="page in pages"
