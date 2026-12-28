@@ -90,7 +90,8 @@ const th = (value: number) => number(value, 2)
 // Per-TH amounts need more than two decimals to show at all.
 const money = (value: number, precise = false) =>
   precise || (value > 0 && value < 0.01) ? formats.value.money(value, 4, 6) : formats.value.money(value)
-const percent = (value: number) => formats.value.percent(value / 100)
+// GoMining's bonuses are whole percentages.
+const percent = (value: number) => formats.value.percent(value / 100, 0)
 const readAt = computed(() => `${formats.value.date(market.value.fetchedAt, {
   day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
 })} UTC`)
