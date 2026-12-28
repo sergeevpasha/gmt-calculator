@@ -18,10 +18,11 @@ export const UPGRADE_PATHS = { en: '/upgrade-calculator', de: '/de/upgrade-rechn
 export const REINVESTMENT_PATHS = { en: '/reinvestment-calculator', de: '/de/reinvestitionsrechner', es: '/es/calculadora-reinversion', pt: '/pt/calculadora-de-reinvestimento', fr: '/fr/calculateur-reinvestissement', it: '/it/calcolatore-reinvestimento', pl: '/pl/kalkulator-reinwestycji' }
 export const AI_MINER_PATHS = { en: '/ai-miner-calculator', de: '/de/ai-miner-rechner', es: '/es/calculadora-ai-miner', pt: '/pt/calculadora-ai-miner', fr: '/fr/calculateur-ai-miner', it: '/it/calcolatore-ai-miner', pl: '/pl/kalkulator-ai-miner' }
 export const LOCK_PATHS = { en: '/lock-calculator', de: '/de/lock-rechner', es: '/es/calculadora-bloqueo', pt: '/pt/calculadora-de-bloqueio', fr: '/fr/calculateur-blocage', it: '/it/calcolatore-blocco', pl: '/pl/kalkulator-blokady' }
+export const MINER_WARS_PATHS = { en: '/miner-wars-rewards', de: '/de/miner-wars-rechner', es: '/es/calculadora-miner-wars', pt: '/pt/calculadora-miner-wars', fr: '/fr/calculateur-miner-wars', it: '/it/calcolatore-miner-wars', pl: '/pl/kalkulator-miner-wars' }
 export const SUBSCRIPTION_PATHS = { en: '/miner-subscription-calculator', de: '/de/miner-abonnement-rechner', es: '/es/calculadora-suscripcion-minero', pt: '/pt/calculadora-assinatura-minerador', fr: '/fr/calculateur-abonnement-mineur', it: '/it/calcolatore-abbonamento-miner', pl: '/pl/kalkulator-subskrypcji-minera' }
 
 type LocalizedPaths = { en: string } & Partial<Record<Locale, string>>
-export const LOCALIZED_PATHS: LocalizedPaths[] = [HOME_PATHS, REWARDS_PATHS, GUIDE_PATHS, MAINTENANCE_PATHS, UPGRADE_PATHS, REINVESTMENT_PATHS, AI_MINER_PATHS, SUBSCRIPTION_PATHS, LOCK_PATHS]
+export const LOCALIZED_PATHS: LocalizedPaths[] = [HOME_PATHS, REWARDS_PATHS, GUIDE_PATHS, MAINTENANCE_PATHS, UPGRADE_PATHS, REINVESTMENT_PATHS, AI_MINER_PATHS, SUBSCRIPTION_PATHS, LOCK_PATHS, MINER_WARS_PATHS]
 
 export function localizedEntries (paths: LocalizedPaths) {
   return Object.entries(paths) as Array<[Locale, string]>

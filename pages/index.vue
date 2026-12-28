@@ -185,7 +185,7 @@ onBeforeUnmount(() => priceRequest?.abort())
           {{ copy.home.intro }} <a :href="UPGRADE_PATHS[locale]" :hreflang="languageTag" class="focus-ring rounded-sm text-purple underline underline-offset-2">{{ copy.home.upgradeLink }}</a> {{ copy.home.upgradeLead }}
         </p>
         <a :href="GUIDE_PATHS[guideLocale]" :hreflang="LOCALES[guideLocale].tag" class="focus-ring mt-3 inline-block rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">{{ copy.home.worthLink }}</a>
-        <a v-if="locale === 'en'" :href="MINER_WARS_REWARDS_PATH" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Calculate a Miner Wars BTC payout</a>
+        <a v-if="locale === 'en'" :href="MINER_WARS_REWARDS_PATH" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Compare Miner Wars with solo mining</a>
         <a v-if="locale === 'de'" :href="MAINTENANCE_PATHS.de" hreflang="de" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Wartungskosten und Rabatte berechnen</a>
         <a v-else-if="locale === 'pt'" :href="MAINTENANCE_PATHS.pt" hreflang="pt-BR" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Calcular taxas de manutenção e descontos</a>
         <a v-else-if="locale === 'fr'" :href="MAINTENANCE_PATHS.fr" hreflang="fr" class="focus-ring mt-3 block w-fit rounded-sm text-[14px] text-purple underline underline-offset-4 hover:text-text">Calculer les frais de maintenance et les réductions</a>
