@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { useInvest } from '~/composables/useInvest'
-import { CDN_CACHE_CONTROL, SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import { marketSnapshot } from '~/data/gomining'
 import { MARKETPLACE_POSTS, MARKETPLACE_SOURCES_READ, marketplaceCopy, marketplaceSources, telegramPost } from '~/data/locales/marketplace'
 import { LOCALES, REWARD_PROTECTION_PATHS } from '~/data/locales/routes'
 import { AUCTION_INTERVALS, auctionPlan, convertPrice, MARKETPLACE_DEFAULTS, MAX_AUCTION_DROPS, marketplacePlan, priceInUsd, readAuction, readPrice, usdToSat } from '~/utils/marketplace'
 import type { PriceUnit } from '~/utils/marketplace'
-import { salesSummary } from '~/utils/marketplaceSales'
-import type { MarketplaceSales } from '~/utils/marketplaceSales'
+import { marketplaceCacheControl, saleDifference, salesSummary } from '~/utils/marketplaceSales'
+import type { MarketplaceSale, MarketplaceSales } from '~/utils/marketplaceSales'
 import { readMinerLink } from '~/utils/minerLink'
 import { efficiencyLevels } from '~/utils/rewards'
 
@@ -28,8 +27,9 @@ const [{ data: market }, { data: history, error: historyError }, { data: salesFe
 const marketData = computed(() => market.value ?? marketSnapshot)
 const points = computed(() => history.value?.points ?? [])
 if (import.meta.server) {
-  // The figures change when the daily cron records a payout, well within an hour.
-  useRequestEvent()?.node.res.setHeader('Cache-Control', points.value.length ? CDN_CACHE_CONTROL : SHORT_CDN_CACHE_CONTROL)
+  // The figures change when the daily cron records a payout, well within an hour. Without the payouts or a reading
+  // of the sales feed, the page is rebuilt within a minute.
+  useRequestEvent()?.node.res.setHeader('Cache-Control', marketplaceCacheControl(points.value.length > 0, salesFeed.value?.readAt))
 }
 
 // A link can carry the miner (?power=100&efficiency=12&discount=20). Without one the page opens with 10 TH at
@@ -84,11 +84,12 @@ const schedule = computed(() => auction.value && miner.value ? auctionPlan(aucti
 const latestSales = computed(() => salesFeed.value?.latest ?? [])
 // How many sales the feed returned, which the summary is over.
 const salesRead = computed(() => Object.values(salesFeed.value?.byEfficiency ?? {}).reduce((total, group) => total + group.count, 0))
-const goMiningPerTh = (sale: { power: number, efficiency: number }) => {
-  const level = Math.min(limits.maxEfficiency, Math.max(limits.minEfficiency, Math.round(sale.efficiency)))
-  return minerPrice(sale.power, level) / sale.power
-}
 const saleUsd = (sat: number) => priceInUsd(sat, 'sat', rate.value)
+// Outside 12–20 W/TH GoMining has no price for the miner, so the cell shows a dash.
+const saleVersus = (sale: MarketplaceSale) => {
+  const difference = saleDifference(sale, rate.value, minerPrice)
+  return difference === null ? '—' : versus(difference)
+}
 const summary = computed(() => miner.value && plan.value ? salesSummary(salesFeed.value?.byEfficiency ?? {}, miner.value.efficiency, rate.value, plan.value.goMiningPerThUsd) : undefined)
 
 const longDay = (date: string) => formats.value.date(date, { day: 'numeric', month: 'long', year: 'numeric' })
@@ -522,7 +523,7 @@ const unitButton = 'focus-ring h-[41px] flex-1 rounded-[7px] px-3 text-[14px] tr
                   {{ usd(saleUsd(sale.sat) / sale.power) }}
                 </td>
                 <td :class="cell" class="text-muted">
-                  {{ versus(saleUsd(sale.sat) / sale.power / goMiningPerTh(sale) - 1) }}
+                  {{ saleVersus(sale) }}
                 </td>
               </tr>
             </tbody>

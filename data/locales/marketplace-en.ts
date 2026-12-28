@@ -76,7 +76,7 @@ export const en = {
   belowMark: 'below GoMining’s',
   auctionHint: 'Price after drop k = the larger of the final price and starting price − k × drop. Drops to the final price = (starting − final) ÷ drop, rounded up.',
   salesTitle: 'Latest Marketplace sales',
-  salesIntro: (time: string) => `GoMining’s public feed of Marketplace sales, read ${time}. USD is at the payout’s BTC rate. GoMining’s price per TH is for the same TH at the nearest whole W/TH.`,
+  salesIntro: (time: string) => `GoMining’s public feed of Marketplace sales, read ${time}. USD is at the payout’s BTC rate. GoMining’s price per TH is for the same TH at the nearest whole W/TH. GoMining has a price only from 12 to 20 W/TH, so other sales show no comparison.`,
   salesSummary: (count: string, efficiency: number, median: string, difference: string) => `${count} at ${efficiency} W/TH: a median of ${median}, ${difference} GoMining’s price.`,
   salesCount: (count: number, formatted: string, total: string) => `${formatted} of the latest ${total} ${count === 1 ? 'sale is' : 'sales are'}`,
   salesNone: (efficiency: number, total: string) => `None of the latest ${total} sales is at ${efficiency} W/TH.`,

@@ -78,7 +78,7 @@ export const pt: MarketplaceCopy = {
   belowMark: 'abaixo da GoMining',
   auctionHint: 'Preço depois da redução k = o maior entre o preço final e o preço inicial − k × redução. Reduções até o preço final = (inicial − final) ÷ redução, arredondado para cima.',
   salesTitle: 'Últimas vendas no Mercado',
-  salesIntro: time => `O registro público de vendas do Mercado da GoMining, lido em ${time}. USD pela cotação de BTC do pagamento. O preço por TH da GoMining é para os mesmos TH no W/TH inteiro mais próximo.`,
+  salesIntro: time => `O registro público de vendas do Mercado da GoMining, lido em ${time}. USD pela cotação de BTC do pagamento. O preço por TH da GoMining é para os mesmos TH no W/TH inteiro mais próximo. A GoMining só tem preço de 12 a 20 W/TH, então as outras vendas ficam sem comparação.`,
   salesSummary: (count, efficiency, median, difference) => `${count} a ${efficiency} W/TH: mediana de ${median}, ${difference} do preço da GoMining.`,
   salesCount: (count, formatted, total) => `${formatted} ${one(count) ? 'das últimas ' + total + ' vendas é' : 'das últimas ' + total + ' vendas são'}`,
   salesNone: (efficiency, total) => `Nenhuma das últimas ${total} vendas é a ${efficiency} W/TH.`,

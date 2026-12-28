@@ -1,3 +1,5 @@
+import { CDN_CACHE_CONTROL, SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
+import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import { isRecord } from '~/utils/isRecord'
 
 // GoMining's public feed of payments (POST api.gomining.com/api/marketplace-statistic-payment/index, no sign-in),
@@ -97,4 +99,21 @@ export function salesSummary (byEfficiency: Record<string, EfficiencySales>, eff
   if (!group?.count) { return { count: 0, medianPerThUsd: null, difference: null } }
   const medianPerThUsd = group.medianSatPerTh / SATS_PER_BTC * btcPriceUsd
   return { count: group.count, medianPerThUsd, difference: goMiningPerThUsd > 0 ? medianPerThUsd / goMiningPerThUsd - 1 : null }
+}
+
+// A sale's price per TH against GoMining's price per TH for the same TH at the sale's whole W/TH. gmt.guru has a
+// GoMining price only from 12 to 20 W/TH (EFFICIENCY_RANGE), so a sale outside it has no comparison (null) rather
+// than one against the nearest end of the range.
+export function saleDifference (sale: MarketplaceSale, btcPriceUsd: number, goMiningPrice: (power: number, efficiency: number) => number) {
+  const level = Math.round(sale.efficiency)
+  if (level < EFFICIENCY_RANGE.min || level > EFFICIENCY_RANGE.max) { return null }
+  const goMiningPerThUsd = goMiningPrice(sale.power, level) / sale.power
+  if (!(goMiningPerThUsd > 0)) { return null }
+  return sale.sat / SATS_PER_BTC * btcPriceUsd / sale.power / goMiningPerThUsd - 1
+}
+
+// The page's CDN cache: an hour when it has the payouts and a reading of the sales feed, else a minute, so a page
+// built while the store or the feed couldn't be read is rebuilt within a minute instead of an hour.
+export function marketplaceCacheControl (hasPayouts: boolean, salesReadAt: string | null | undefined) {
+  return hasPayouts && salesReadAt ? CDN_CACHE_CONTROL : SHORT_CDN_CACHE_CONTROL
 }

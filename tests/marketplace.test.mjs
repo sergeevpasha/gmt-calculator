@@ -8,7 +8,8 @@ const {
   auctionPlan, convertPrice, MARKETPLACE_DEFAULTS, MARKETPLACE_FEE, marketplacePlan, MAX_AUCTION_DROPS, priceDifference,
   priceInUsd, readAuction, readPrice, rewardDays, sellerReceives
 } = loadModule('utils/marketplace')
-const { median, parseSales, salesByEfficiency, salesFeed, salesSummary } = loadModule('utils/marketplaceSales')
+const { marketplaceCacheControl, median, parseSales, saleDifference, salesByEfficiency, salesFeed, salesSummary } = loadModule('utils/marketplaceSales')
+const { CDN_CACHE_CONTROL, SHORT_CDN_CACHE_CONTROL } = loadModule('data/cache')
 const { LOCALES, MARKETPLACE_PATHS, findLocalizedPage } = loadModule('data/locales/routes')
 const { navigationPages, SITEMAP_PAGES } = loadModule('data/pages')
 const { marketplaceCopy, marketplaceSources } = loadModule('data/locales/marketplace')
@@ -208,6 +209,31 @@ test('GoMining’s sales feed keeps BTC sales of BTC miners, newest first, witho
   assert.equal(median([3, 1, 2]), 2)
   assert.equal(median([4, 1, 2, 3]), 2.5)
   assert.equal(median([]), null)
+})
+
+test('a sale is compared with GoMining’s price only from 12 to 20 W/TH', () => {
+  // 10 TH at 12 W/TH for 181,935 sat is $89.58, $8.96 per TH against GoMining's $18.70.
+  close(saleDifference({ at: '2026-12-28T21:20:00.000Z', sat: 181935, power: 10, efficiency: 12 }, RECORD.btcPriceUsd, minerPrice), -0.521, 3)
+  // 20.4 W/TH rounds to 20, which GoMining prices: 100 TH for $807.09.
+  const twenty = saleDifference({ at: '2026-12-28T21:00:00.000Z', sat: 1639195, power: 100, efficiency: 20.4 }, RECORD.btcPriceUsd, minerPrice)
+  close(twenty, 0, 3)
+  // GoMining has no price at 28 W/TH, and none at 11 W/TH: no comparison rather than one at 20 or 12 W/TH.
+  assert.equal(saleDifference({ at: '2026-12-28T21:10:00.000Z', sat: 437700, power: 100, efficiency: 28 }, RECORD.btcPriceUsd, minerPrice), null)
+  assert.equal(saleDifference({ at: '2026-12-28T21:10:00.000Z', sat: 437700, power: 100, efficiency: 20.5 }, RECORD.btcPriceUsd, minerPrice), null)
+  assert.equal(saleDifference({ at: '2026-12-28T21:10:00.000Z', sat: 437700, power: 100, efficiency: 11.4 }, RECORD.btcPriceUsd, minerPrice), null)
+  // Every language's table intro says why.
+  for (const locale of Object.keys(LOCALES)) {
+    assert.match(marketplaceCopy[locale].salesIntro('x'), /12\D+20 W\/TH/, locale)
+  }
+})
+
+test('the page keeps the hour-long CDN cache only with payouts and a reading of the sales feed', () => {
+  assert.equal(marketplaceCacheControl(true, '2026-12-28T21:38:00.000Z'), CDN_CACHE_CONTROL)
+  // The feed couldn't be read: a reload brings the sales back within a minute.
+  assert.equal(marketplaceCacheControl(true, null), SHORT_CDN_CACHE_CONTROL)
+  assert.equal(marketplaceCacheControl(true, undefined), SHORT_CDN_CACHE_CONTROL)
+  assert.equal(marketplaceCacheControl(false, '2026-12-28T21:38:00.000Z'), SHORT_CDN_CACHE_CONTROL)
+  assert.match(SHORT_CDN_CACHE_CONTROL, /s-maxage=60\b/)
 })
 
 test('the page has GoMining’s word for the marketplace in each language’s address, title and H1', () => {
