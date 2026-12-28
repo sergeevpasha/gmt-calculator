@@ -1,5 +1,7 @@
 import { GOMINING_DOCS } from '../faq'
 import type { FaqItem } from '../faq'
+import { SITE_URL } from '../site'
+import { LOCALES, WITHDRAWAL_PATHS } from './routes'
 
 const GOMINING_TERMS = 'https://gomining.com/terms'
 const frenchSources = {
@@ -48,6 +50,11 @@ const englishFaq: FaqItem[] = [
         'GoMining says a BTC withdrawal to an external wallet requires identity verification and at least one miner created directly on the platform. You confirm the withdrawal with two-factor authentication. The fee varies and is shown before you confirm. ',
         { text: 'GoMining BTC withdrawal rules', href: GOMINING_DOCS.rewards }
       ]
+    }, {
+      paragraph: [
+        'How many days your miner takes to reach the withdrawal minimum, and what the fee costs it: ',
+        { text: 'GoMining BTC withdrawal calculator', href: `${SITE_URL}${WITHDRAWAL_PATHS.en}`, hreflang: 'en' }
+      ]
     }]
   },
   {
@@ -81,6 +88,11 @@ const germanFaq: FaqItem[] = [
         'Für eine BTC-Auszahlung an eine externe Wallet verlangt GoMining eine Identitätsprüfung und mindestens einen Miner, den du direkt auf der Plattform erstellt hast. Die Auszahlung bestätigst du per Zwei-Faktor-Authentifizierung. Die Gebühr kann sich ändern. GoMining zeigt sie vor der Bestätigung an. ',
         { text: 'GoMining-Dokumentation zur BTC-Auszahlung', href: GOMINING_DOCS.rewards }
       ]
+    }, {
+      paragraph: [
+        'Wie viele Tage dein Miner bis zum Auszahlungsminimum braucht und was ihn die Gebühr kostet: ',
+        { text: 'GoMining BTC-Auszahlungsrechner', href: `${SITE_URL}${WITHDRAWAL_PATHS.de}`, hreflang: LOCALES.de.tag }
+      ]
     }]
   },
   {
@@ -113,6 +125,11 @@ const spanishFaq: FaqItem[] = [
       paragraph: [
         'Para retirar BTC a un monedero externo, GoMining exige verificar tu identidad y tener al menos un minero creado directamente en la plataforma. El retiro se confirma con la autenticación de dos factores. La comisión es variable y aparece en pantalla antes de confirmar. ',
         { text: 'Requisitos de GoMining para retirar BTC', href: GOMINING_DOCS.rewards }
+      ]
+    }, {
+      paragraph: [
+        'Cuántos días tarda tu minero en llegar al mínimo de retiro y cuánto le cuesta la comisión: ',
+        { text: 'calculadora de retiro de BTC de GoMining', href: `${SITE_URL}${WITHDRAWAL_PATHS.es}`, hreflang: LOCALES.es.tag }
       ]
     }]
   },
@@ -444,6 +461,11 @@ const pt: typeof en = {
           'Para sacar BTC para uma carteira externa, a GoMining exige verificação de identidade e pelo menos um minerador criado diretamente na plataforma. Você confirma o saque com autenticação de dois fatores. A taxa varia e aparece antes da confirmação. ',
           { text: 'Regras da GoMining para saques de BTC', href: GOMINING_DOCS.rewards }
         ]
+      }, {
+        paragraph: [
+          'Em quantos dias seu minerador chega ao mínimo de saque e quanto a taxa custa: ',
+          { text: 'calculadora de saque de BTC da GoMining', href: `${SITE_URL}${WITHDRAWAL_PATHS.pt}`, hreflang: LOCALES.pt.tag }
+        ]
       }]
     },
     {
@@ -549,6 +571,11 @@ const fr: typeof en = {
         paragraph: [
           'Pour retirer des BTC vers un portefeuille externe, GoMining demande de vérifier votre identité et de détenir au moins un mineur créé directement sur la plateforme. Le retrait se confirme par authentification à deux facteurs. Les frais varient et s’affichent avant la confirmation. ',
           { text: 'Modalités de retrait des BTC chez GoMining', href: frenchSources.rewards, hreflang: 'fr' }
+        ]
+      }, {
+        paragraph: [
+          'Combien de jours votre mineur met à atteindre le minimum de retrait, et ce que les frais lui coûtent\u202F: ',
+          { text: 'calculateur de retrait BTC GoMining', href: `${SITE_URL}${WITHDRAWAL_PATHS.fr}`, hreflang: LOCALES.fr.tag }
         ]
       }]
     },
@@ -656,6 +683,11 @@ const it: typeof en = {
           'Per prelevare BTC verso un portafoglio esterno devi verificare la tua identità e avere almeno un miner creato direttamente su GoMining. Il prelievo richiede l’autenticazione a due fattori. La commissione varia e viene mostrata prima della conferma. ',
           { text: 'Istruzioni GoMining per il prelievo di BTC', href: italianSources.rewards, hreflang: 'it' }
         ]
+      }, {
+        paragraph: [
+          'In quanti giorni il tuo miner arriva al minimo di prelievo e quanto gli costa la commissione: ',
+          { text: 'calcolatore prelievo BTC GoMining', href: `${SITE_URL}${WITHDRAWAL_PATHS.it}`, hreflang: LOCALES.it.tag }
+        ]
       }]
     },
     {
@@ -761,6 +793,11 @@ const pl: typeof en = {
         paragraph: [
           'Aby wypłacić BTC na zewnętrzny portfel, musisz zweryfikować tożsamość i mieć co najmniej jedną koparkę utworzoną bezpośrednio na platformie GoMining. Wypłatę potwierdzasz za pomocą uwierzytelniania dwuskładnikowego. Opłata jest zmienna i zobaczysz ją przed zatwierdzeniem wypłaty. ',
           { text: 'Zasady wypłat BTC w GoMining (po angielsku)', href: polishSources.rewards, hreflang: 'en' }
+        ]
+      }, {
+        paragraph: [
+          'Po ilu dniach Twoja koparka osiągnie minimum wypłaty i ile kosztuje ją opłata: ',
+          { text: 'kalkulator wypłaty BTC z GoMining', href: `${SITE_URL}${WITHDRAWAL_PATHS.pl}`, hreflang: LOCALES.pl.tag }
         ]
       }]
     },

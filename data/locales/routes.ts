@@ -20,10 +20,11 @@ export const AI_MINER_PATHS = { en: '/ai-miner-calculator', de: '/de/ai-miner-re
 export const LOCK_PATHS = { en: '/lock-calculator', de: '/de/lock-rechner', es: '/es/calculadora-bloqueo', pt: '/pt/calculadora-de-bloqueio', fr: '/fr/calculateur-blocage', it: '/it/calcolatore-blocco', pl: '/pl/kalkulator-blokady' }
 export const MINER_WARS_PATHS = { en: '/miner-wars-rewards', de: '/de/miner-wars-rechner', es: '/es/calculadora-miner-wars', pt: '/pt/calculadora-miner-wars', fr: '/fr/calculateur-miner-wars', it: '/it/calcolatore-miner-wars', pl: '/pl/kalkulator-miner-wars' }
 export const REWARD_PROTECTION_PATHS = { en: '/reward-protection', de: '/de/belohnungsschutz', es: '/es/proteccion-de-recompensa', pt: '/pt/protecao-de-recompensa', fr: '/fr/protection-des-recompenses', it: '/it/protezione-del-premio', pl: '/pl/ochrona-nagrod' }
+export const WITHDRAWAL_PATHS = { en: '/withdrawal-calculator', de: '/de/auszahlungsrechner', es: '/es/calculadora-retiro', pt: '/pt/calculadora-de-saque', fr: '/fr/calculateur-retrait', it: '/it/calcolatore-prelievo', pl: '/pl/kalkulator-wyplaty' }
 export const SUBSCRIPTION_PATHS = { en: '/miner-subscription-calculator', de: '/de/miner-abonnement-rechner', es: '/es/calculadora-suscripcion-minero', pt: '/pt/calculadora-assinatura-minerador', fr: '/fr/calculateur-abonnement-mineur', it: '/it/calcolatore-abbonamento-miner', pl: '/pl/kalkulator-subskrypcji-minera' }
 
 type LocalizedPaths = { en: string } & Partial<Record<Locale, string>>
-export const LOCALIZED_PATHS: LocalizedPaths[] = [HOME_PATHS, REWARDS_PATHS, GUIDE_PATHS, MAINTENANCE_PATHS, UPGRADE_PATHS, REINVESTMENT_PATHS, AI_MINER_PATHS, SUBSCRIPTION_PATHS, LOCK_PATHS, MINER_WARS_PATHS, REWARD_PROTECTION_PATHS]
+export const LOCALIZED_PATHS: LocalizedPaths[] = [HOME_PATHS, REWARDS_PATHS, GUIDE_PATHS, MAINTENANCE_PATHS, UPGRADE_PATHS, REINVESTMENT_PATHS, AI_MINER_PATHS, SUBSCRIPTION_PATHS, LOCK_PATHS, MINER_WARS_PATHS, REWARD_PROTECTION_PATHS, WITHDRAWAL_PATHS]
 
 export function localizedEntries (paths: LocalizedPaths) {
   return Object.entries(paths) as Array<[Locale, string]>
