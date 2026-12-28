@@ -259,6 +259,9 @@ const heading = 'flex items-center text-[17px] font-medium'
               {{ copy.wholeCycle }}
             </p>
           </template>
+          <p v-else class="mt-4 text-[14px] leading-[1.6] text-muted" role="status">
+            {{ historyError ? copy.errors.history : copy.errors.noCycles }}
+          </p>
         </section>
 
         <section v-if="miner && switching" :class="panel" aria-labelledby="miner-wars-switch-title">
