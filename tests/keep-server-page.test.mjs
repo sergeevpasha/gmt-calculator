@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import * as path from 'node:path'
 import { test } from 'node:test'
 import { loadModule } from './load-module.mjs'
 
@@ -34,7 +35,10 @@ test('a page the server did not render is left to Nuxt', async () => {
 })
 
 test('the build manifest that every page fetched before its first navigation is turned off', () => {
-  const { default: config } = loadModule('nuxt.config', { defineNuxtConfig: config => config, process: { env: {} } })
+  const { default: config } = loadModule('nuxt.config', { defineNuxtConfig: config => config, process: { env: {} } }, {
+    'node:path': path,
+    './server/indexnow-key': { findIndexNowKey: () => '' }
+  })
   assert.equal(config.experimental.appManifest, false)
   assert.equal(config.routeRules, undefined, 'route rules would need the app manifest on the client')
 })
