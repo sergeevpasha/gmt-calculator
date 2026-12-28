@@ -210,7 +210,8 @@ const en = {
     costs: 'Longer payback periods give mining difficulty, exchange rates and fees more time to change. The estimates cover the miner price and daily maintenance. Any upgrades, reinvestment, taxes and costs to pay or withdraw are separate from the examples.',
     resale: 'Resale depends on a buyer.',
     resaleDetails: 'Payback here comes from mining rewards alone. GoMining’s terms set rules for which miners can be listed, and a sale depends on a buyer at the listed price.',
-    terms: 'GoMining terms, section 8.7'
+    terms: 'GoMining terms, section 8.7',
+    marketplace: 'What a sale brings after GoMining’s 5% commission'
   },
   check: {
     title: 'Check your own numbers',
@@ -285,7 +286,8 @@ const de: typeof en = {
     costs: 'Je länger die Amortisation dauert, desto mehr Zeit bleibt für Änderungen der Mining-Schwierigkeit, des Bitcoin-Kurses oder der Gebühren. Die Schätzungen rechnen mit dem Kaufpreis und den täglichen Wartungsgebühren. Upgrades, Reinvestitionen, Steuern sowie Kosten für Zahlung und Auszahlung kommen gegebenenfalls hinzu.',
     resale: 'Ein Wiederverkauf setzt einen Käufer voraus.',
     resaleDetails: 'Die Beispiele berechnen die Amortisation allein aus den Mining-Erträgen. Welche Miner du zum Verkauf anbieten darfst, steht in den Nutzungsbedingungen von GoMining.',
-    terms: 'GoMining-Nutzungsbedingungen, Abschnitt 8.7'
+    terms: 'GoMining-Nutzungsbedingungen, Abschnitt 8.7',
+    marketplace: 'Was ein Verkauf nach der GoMining-Provision von 5 % bringt'
   },
   check: {
     title: 'Rechne mit deinen eigenen Zahlen',
@@ -360,7 +362,8 @@ const es: typeof en = {
     costs: 'Cuanto más largo sea el plazo, más pueden variar la dificultad de minado, el precio de BTC y las tarifas. Los ejemplos incluyen el precio del minero y el mantenimiento diario. Las mejoras, la reinversión, los impuestos y las comisiones por pagar o retirar fondos se calculan aparte.',
     resale: 'La reventa depende de que encuentres comprador.',
     resaleDetails: 'Los plazos de esta guía se calculan solo con las recompensas de minado. Las condiciones de GoMining indican qué mineros puedes poner a la venta, y el precio final depende de lo que alguien esté dispuesto a pagar.',
-    terms: 'Condiciones de GoMining, apartado 8.7'
+    terms: 'Condiciones de GoMining, apartado 8.7',
+    marketplace: 'Cuánto deja una venta tras la comisión del 5 % de GoMining'
   },
   check: {
     title: 'Calcula tu propio caso',
@@ -435,7 +438,8 @@ const pt: typeof en = {
     costs: 'Quanto maior o prazo, mais tempo há para a dificuldade de mineração, a cotação do BTC e as taxas mudarem. As estimativas incluem o preço do minerador e a manutenção diária. Melhorias, reinvestimento, impostos e custos de pagamento ou saque ficam fora da conta.',
     resale: 'A revenda depende de encontrar comprador.',
     resaleDetails: 'As estimativas contam apenas as recompensas de mineração. Os termos da GoMining definem quais mineradores podem ser anunciados, e o preço da venda depende do que um comprador aceita pagar.',
-    terms: 'Termos da GoMining, seção 8.7'
+    terms: 'Termos da GoMining, seção 8.7',
+    marketplace: 'Quanto rende uma venda depois da comissão de 5% da GoMining'
   },
   check: {
     title: 'Faça as contas com seus próprios dados',
@@ -546,7 +550,8 @@ const fr: typeof en = {
     costs: 'Sur une période plus longue, les variations de la difficulté de minage, du cours du BTC et des frais peuvent faire évoluer le délai estimé. Le calcul tient compte du prix du mineur et des frais de maintenance quotidiens. Il exclut les améliorations, le réinvestissement, les impôts et les frais de paiement ou de retrait.',
     resale: 'La revente dépend de la présence d’un acheteur.',
     resaleDetails: 'Le délai de récupération repose uniquement sur les récompenses de minage. Les conditions de GoMining précisent quels mineurs peuvent être mis en vente. Le prix affiché est celui que demande le vendeur. La vente dépend de l’acceptation de ce prix par un acheteur.',
-    terms: 'Conditions d’utilisation de GoMining pour l’UE, section 8.7 (en anglais)'
+    terms: 'Conditions d’utilisation de GoMining pour l’UE, section 8.7 (en anglais)',
+    marketplace: 'Ce que rapporte une vente après la commission de 5\u202F% de GoMining'
   },
   check: {
     title: 'Faites le calcul avec vos propres chiffres',
@@ -657,7 +662,8 @@ const it: typeof en = {
     costs: 'La difficoltà di mining, il prezzo del Bitcoin e i costi possono cambiare prima che il miner si ripaghi. Le stime includono il prezzo del miner e la manutenzione giornaliera. Escludono gli upgrade, il reinvestimento, le imposte e i costi di pagamento o prelievo.',
     resale: 'Per rivendere il miner serve un acquirente.',
     resaleDetails: 'Il calcolo del recupero conta solo le ricompense del mining. I termini di GoMining stabiliscono quali miner si possono mettere in vendita. Il prezzo dell’annuncio è quello chiesto dal venditore. La vendita si conclude se un acquirente accetta quel prezzo.',
-    terms: 'Termini GoMining per l’UE, sezione 8.7 (in inglese)'
+    terms: 'Termini GoMining per l’UE, sezione 8.7 (in inglese)',
+    marketplace: 'Quanto rende una vendita dopo la commissione del 5% di GoMining'
   },
   check: {
     title: 'Prova il calcolo con i tuoi dati',
@@ -768,7 +774,8 @@ const pl: typeof en = {
     costs: 'Trudność wydobycia, kurs bitcoina i opłaty mogą się zmienić, zanim zakup się zwróci. Szacunki uwzględniają cenę koparki i dzienne opłaty za prąd i serwis. Pomijają ulepszenia, reinwestycję, podatki oraz opłaty za płatności i wypłaty.',
     resale: 'Odsprzedaż zależy od tego, czy znajdzie się kupujący.',
     resaleDetails: 'Czas zwrotu szacujemy na podstawie samych nagród z wydobycia. Regulamin GoMining określa, które koparki można wystawić na sprzedaż. Cena w ogłoszeniu to kwota, jakiej oczekuje sprzedający. Do transakcji dochodzi, gdy kupujący zaakceptuje cenę.',
-    terms: 'Regulamin GoMining dla UE, sekcja 8.7 (po angielsku)'
+    terms: 'Regulamin GoMining dla UE, sekcja 8.7 (po angielsku)',
+    marketplace: 'Ile przynosi sprzedaż po 5% prowizji GoMining'
   },
   check: {
     title: 'Sprawdź wynik dla swoich danych',

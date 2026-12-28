@@ -46,7 +46,7 @@ export default {
     language: 'Langue de la page',
     skip: 'Aller au contenu principal',
     imageAlt: 'GMT Calculator, calculateur de rentabilité pour les mineurs GoMining',
-    labels: { '/': 'Calculateur', '/upgrade-calculator': 'Améliorations', '/reinvestment-calculator': 'Réinvestissement', '/rewards': 'Récompenses quotidiennes', '/price-per-th': 'Prix par TH', '/maintenance-fee-calculator': 'Frais de maintenance', '/ai-miner-calculator': 'Miners IA', '/miner-subscription-calculator': 'Abonnements', '/lock-calculator': 'Blocages', '/reward-protection': 'Protection des récompenses', '/withdrawal-calculator': 'Retrait de BTC', '/is-gomining-worth-it': 'Rentabilité' },
+    labels: { '/': 'Calculateur', '/upgrade-calculator': 'Améliorations', '/reinvestment-calculator': 'Réinvestissement', '/rewards': 'Récompenses quotidiennes', '/price-per-th': 'Prix par TH', '/maintenance-fee-calculator': 'Frais de maintenance', '/ai-miner-calculator': 'Miners IA', '/miner-subscription-calculator': 'Abonnements', '/lock-calculator': 'Blocages', '/reward-protection': 'Protection des récompenses', '/withdrawal-calculator': 'Retrait de BTC', '/marketplace-calculator': 'Place de marché', '/is-gomining-worth-it': 'Rentabilité' },
     englishLink: 'En anglais',
     site: 'Site',
     calculatorFor: 'Calculateur de rentabilité pour',

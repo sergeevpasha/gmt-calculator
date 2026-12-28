@@ -176,7 +176,7 @@ test('the page has GoMining’s word for withdrawal in each language’s address
     assert.equal(link.hreflang, LOCALES[locale].tag)
   }
   assert.equal(descriptions.size, 7)
-  assert.equal(SITEMAP_PAGES.length, 85)
+  assert.equal(SITEMAP_PAGES.length, 92)
   // Polish says which quotes are translated from English.
   assert.match(withdrawalCopy.pl.sourcesLanguage, /przetłumaczone/)
 })
