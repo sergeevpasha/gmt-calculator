@@ -2,7 +2,7 @@
 import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { marketSnapshot } from '~/data/gomining'
 import { maintenanceCopy, maintenanceSources } from '~/data/locales/maintenance'
-import { LOCALES } from '~/data/locales/routes'
+import { LOCALES, LOCK_PATHS } from '~/data/locales/routes'
 import { MINER_WARS_REWARDS_PATH } from '~/data/pages'
 import { estimateLockVotes, estimateMaintenance, estimateVip, MAX_LOCK_YEARS, optionalNumber, VIP_LEVELS } from '~/utils/maintenance'
 import type { GoMinerAvatar, VipRatesByTier } from '~/utils/maintenance'
@@ -282,6 +282,9 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
           </div>
           <p v-if="votes !== null" class="mt-2 text-[13px] text-muted">
             {{ copy.votes(number(votes)) }} · {{ vip.lockTier.name }}
+          </p>
+          <p class="mt-2 text-[13px]">
+            <a :href="LOCK_PATHS[locale]" :hreflang="LOCALES[locale].tag" :class="link">{{ copy.lockCalculator }}</a>
           </p>
         </details>
 

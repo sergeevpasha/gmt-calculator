@@ -21,7 +21,7 @@ export const LOCK_PATHS = { en: '/lock-calculator', de: '/de/lock-rechner', es: 
 export const SUBSCRIPTION_PATHS = { en: '/miner-subscription-calculator', de: '/de/miner-abonnement-rechner', es: '/es/calculadora-suscripcion-minero', pt: '/pt/calculadora-assinatura-minerador', fr: '/fr/calculateur-abonnement-mineur', it: '/it/calcolatore-abbonamento-miner', pl: '/pl/kalkulator-subskrypcji-minera' }
 
 type LocalizedPaths = { en: string } & Partial<Record<Locale, string>>
-export const LOCALIZED_PATHS: LocalizedPaths[] = [HOME_PATHS, REWARDS_PATHS, GUIDE_PATHS, MAINTENANCE_PATHS, UPGRADE_PATHS, REINVESTMENT_PATHS, AI_MINER_PATHS, SUBSCRIPTION_PATHS]
+export const LOCALIZED_PATHS: LocalizedPaths[] = [HOME_PATHS, REWARDS_PATHS, GUIDE_PATHS, MAINTENANCE_PATHS, UPGRADE_PATHS, REINVESTMENT_PATHS, AI_MINER_PATHS, SUBSCRIPTION_PATHS, LOCK_PATHS]
 
 export function localizedEntries (paths: LocalizedPaths) {
   return Object.entries(paths) as Array<[Locale, string]>
