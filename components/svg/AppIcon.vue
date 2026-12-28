@@ -1,5 +1,5 @@
 <script setup lang="ts">
-type IconName = 'chart' | 'chip' | 'bolt' | 'arrow' | 'refresh' | 'info' | 'chevron' | 'settings' | 'clock'
+type IconName = 'chart' | 'chip' | 'bolt' | 'arrow' | 'refresh' | 'info' | 'chevron' | 'settings' | 'clock' | 'link'
 
 defineProps<{ name: IconName }>()
 
@@ -12,7 +12,8 @@ const paths: Record<IconName, string> = {
   info: 'M12 11v6m0-10v.01',
   chevron: 'M8 10l4 4 4-4',
   settings: 'M4 7h16M4 17h16M8 4v6m8 4v6',
-  clock: 'M12 7v5l3 2'
+  clock: 'M12 7v5l3 2',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'
 }
 </script>
 <template>

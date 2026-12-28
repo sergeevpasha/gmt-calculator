@@ -2,22 +2,32 @@
 import { useInvest } from '~/composables/useInvest'
 import type { MiningEstimate, UpgradeOption } from '~/composables/useInvest'
 import type { MarketData } from '~/data/gomining'
+import { HOME_PATHS } from '~/data/locales/routes'
+import type { SavedMiner } from '~/utils/savedMiner'
 
-const { copy, formats } = useSiteLocale()
+const { copy, formats, locale } = useSiteLocale()
 
-// `reward` is null while its field is empty, which is not the same as a reward of zero.
-const props = defineProps<{ btcPrice: number, reward: number | null, market: MarketData }>()
+// `reward` is null while its field is empty, which is not the same as a reward of zero. `link` holds the fields a
+// link to the page set, already checked against the calculator's bounds (utils/minerLink.ts).
+const props = defineProps<{ btcPrice: number, reward: number | null, market: MarketData, link?: Partial<SavedMiner> | null }>()
 const { nftProfitCalculator, upgradeOptions, readMinerInputs, minEfficiency, maxEfficiency, maxPower } = useInvest(() => props.market)
 const { percentOff } = useUpgradeOffer()
-const { miner: savedMiner, restore, save, forget } = useSavedMiner()
+const { miner: savedMiner, linked, restore, save, forget } = useSavedMiner()
 const lowestEfficiency = computed(() => minEfficiency())
 const highestEfficiency = computed(() => maxEfficiency())
 const powerLimit = computed(() => maxPower())
 const soldEfficiency = computed(() => props.market.referenceEfficiency)
 const DEFAULT_MINER = { efficiency: 15, power: 1, discount: 10 }
-const selectedNftEfficiency = ref<number | ''>(DEFAULT_MINER.efficiency)
-const selectedNftPower = ref<number | ''>(DEFAULT_MINER.power)
-const nftUserDiscount = ref<number | ''>(DEFAULT_MINER.discount)
+// A link's miner is rendered on the server as well, so the page it opens already shows its estimate. Fields the
+// link leaves out keep the defaults.
+const start = { ...DEFAULT_MINER, ...props.link }
+const selectedNftEfficiency = ref<number | ''>(start.efficiency)
+const selectedNftPower = ref<number | ''>(start.power)
+const nftUserDiscount = ref<number | ''>(start.discount)
+linked.value = Boolean(props.link)
+onBeforeUnmount(() => { linked.value = false })
+// What the copy-link control shares: the fields on screen, while they can be calculated.
+const shownMiner = computed(() => readMinerInputs(selectedNftEfficiency.value, selectedNftPower.value, nftUserDiscount.value))
 // Set once the visitor types in a field: the defaults are not their miner, so only their own entry is saved.
 const edited = ref(false)
 const result = ref<MiningEstimate | null>(null)
@@ -52,8 +62,8 @@ function fill ({ efficiency, power, discount }: typeof DEFAULT_MINER) {
   nftUserDiscount.value = discount
 }
 
-// A miner saved on an earlier visit replaces the defaults once the page is interactive. The server always renders
-// the defaults, so the HTML is the same for every visitor and crawler.
+// A miner saved on an earlier visit replaces the defaults once the page is interactive, unless a link's miner is
+// on screen. The server never reads the saved miner, so the HTML is the same for every visitor and crawler.
 onMounted(() => {
   const saved = restore({ minEfficiency: lowestEfficiency.value, maxEfficiency: highestEfficiency.value, maxPower: powerLimit.value })
   if (saved) { fill(saved) }
@@ -125,6 +135,7 @@ watchEffect(calculate)
           <strong class="mb-[3px] block font-medium text-[#d0cddd]">{{ copy.nft.whatEfficiencyMeans }}</strong>{{ copy.nft.efficiencyDetails(soldEfficiency) }}
         </p>
       </div>
+      <MinerLinkCopy id="nft-miner-link" :path="HOME_PATHS[locale]" :miner="shownMiner" />
     </form>
     <CalculatorResults
       :result="result"
