@@ -68,7 +68,7 @@ const note = 'mt-[18px] text-[12px] leading-[1.6] text-dim'
 </script>
 
 <template>
-  <section v-if="visible" class="mt-6 rounded-2xl border border-[#9b76f040] bg-panel bg-[image:radial-gradient(ellipse_at_10%_0%,#7950ad14,transparent_60%),none] px-[26px] py-[23px] to-800:p-5 to-480:p-[17px]" aria-labelledby="returning-title" data-returning-miner>
+  <section v-if="visible" class="rounded-2xl border border-[#9b76f040] bg-panel bg-[image:radial-gradient(ellipse_at_10%_0%,#7950ad14,transparent_60%),none] px-[26px] py-[23px] to-800:p-5 to-480:p-[17px]" aria-labelledby="returning-title" data-returning-miner>
     <div class="flex items-center gap-[13px] to-600:flex-wrap">
       <span class="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[11px] bg-[#27213e] text-[#b599ff]"><AppIcon name="chip" class="h-5 w-5" /></span>
       <div class="min-w-0 flex-1">

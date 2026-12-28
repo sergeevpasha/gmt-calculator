@@ -235,8 +235,18 @@ test('the copy control is disabled while the fields cannot be calculated, and sh
   }
 })
 
-async function renderUpgrade (locale, query) {
+// `local` is the visitor's localStorage. The server never reads it, so it must not change the HTML.
+async function renderUpgrade (locale, query, local = memoryStorage()) {
   const exports = {}
+  const { useSavedMiner } = pageLoad(local)
+  const { useRememberedMiner } = loadModule('composables/useRememberedMiner', {
+    ref: vue.ref,
+    computed: vue.computed,
+    watch: vue.watch,
+    onMounted: vue.onMounted,
+    onBeforeUnmount: vue.onBeforeUnmount,
+    useSavedMiner
+  })
   const source = compile('pages/upgrade-calculator.vue', 'upgrade-page')
   vm.runInNewContext(source, {
     exports,
@@ -252,7 +262,8 @@ async function renderUpgrade (locale, query) {
     })[name],
     ref: vue.ref,
     computed: vue.computed,
-    useSiteLocale: () => ({ locale: vue.computed(() => locale), formats: vue.computed(() => localeFormats(locale)) }),
+    useSiteLocale: () => ({ locale: vue.computed(() => locale), formats: vue.computed(() => localeFormats(locale)), copy: vue.computed(() => loadModule(`data/locales/${locale}`).default) }),
+    useRememberedMiner,
     usePageMeta () {},
     useRoute: () => ({ query }),
     useFetch: async () => ({ data: vue.shallowRef(marketSnapshot) }),
@@ -262,6 +273,8 @@ async function renderUpgrade (locale, query) {
   const app = vue.createSSRApp(exports.default)
   app.component('BaseInput', { props: ['id', 'modelValue'], template: '<input :id="id" :value="modelValue">' })
   app.component('UpgradeOfferNote', EMPTY)
+  // Renders nothing on the server, as tests/saved-miner.test.mjs checks for the real component.
+  app.component('ReturningMiner', EMPTY)
   app.component('UpgradeOptionsTable', { props: ['options'], template: '<table :data-rows="options.length"></table>' })
   app.component('MinerLinkCopy', minerLinkComponent(locale))
   app.component('AppIcon', EMPTY)
@@ -281,5 +294,18 @@ test('the upgrade calculator opens from a link in every language and ignores wha
     // Unusable values leave the page exactly as it renders without them.
     assert.equal(await renderUpgrade(locale, { power: '0', efficiency: '99', discount: 'abc' }), plain)
     assert.deepEqual(inputValues(await renderUpgrade(locale, { power: '64', efficiency: '11' })), { ...defaults, 'upgrade-power': '64' })
+  }
+})
+
+test('the upgrade calculator\'s server HTML is the same with or without a saved miner, in every language', async () => {
+  for (const locale of LOCALES) {
+    const local = memoryStorage({ [SAVED_MINER_KEY]: serializeMiner(SAVED) })
+    const plain = await renderUpgrade(locale, {})
+    assert.equal(await renderUpgrade(locale, {}, local), plain, locale)
+    assert.doesNotMatch(plain, /data-saved-miner-note|data-returning-miner/)
+    const linked = { power: '48', efficiency: '17', discount: '12.5' }
+    assert.equal(await renderUpgrade(locale, linked, local), await renderUpgrade(locale, linked), locale)
+    // Rendering reads and writes nothing in the visitor's storage.
+    assert.deepEqual([...local.map], [[SAVED_MINER_KEY, serializeMiner(SAVED)]])
   }
 })
