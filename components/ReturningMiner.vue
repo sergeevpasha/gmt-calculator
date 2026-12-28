@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useInvest } from '~/composables/useInvest'
 import type { HistoryPoint, MarketData } from '~/data/gomining'
+import { protectionCopy } from '~/data/locales/protection'
 import { afterAnalyticsStart } from '~/utils/analytics'
 import { firstTimeThisVisit, minerPayouts, RETURNING_VIEW_KEY } from '~/utils/savedMiner'
 
-const { copy, formats } = useSiteLocale()
+const { copy, formats, locale } = useSiteLocale()
+const protection = computed(() => protectionCopy[locale.value])
 
 // What a visitor's saved miner earned on the latest recorded payout day, shown when they come back. Nothing here
 // renders on the server: the miner lives in the browser only, so every crawler and new visitor gets the page
@@ -96,16 +98,22 @@ const note = 'mt-[18px] text-[12px] leading-[1.6] text-dim'
     <div v-else class="mt-5 grid gap-3" :class="payouts.previous ? 'grid-cols-2 to-600:grid-cols-[minmax(0,1fr)]' : 'max-w-[420px] grid-cols-[minmax(0,1fr)]'">
       <article :class="tile" data-returning-latest>
         <span class="block text-[12px] text-muted">{{ copy.returning.latest(day(payouts.latest.point.date)) }}</span>
-        <strong :class="[tileValue, payouts.latest.profit < 0 ? 'text-[#f0a0a8]' : '']">{{ profitText(payouts.latest.profit) }} <small class="font-sans text-[12px] font-normal tracking-normal text-dim">/ {{ copy.results.dayUnit }}</small></strong>
+        <strong :class="tileValue">{{ profitText(payouts.latest.received) }} <small class="font-sans text-[12px] font-normal tracking-normal text-dim">/ {{ copy.results.dayUnit }}</small></strong>
         <p class="text-[12px] leading-[1.6] text-dim">
           {{ copy.returning.latestDetails(formats.number(payouts.latest.point.rewardSatPerThDay), formats.money(payouts.latest.point.btcPriceUsd, 0)) }}
         </p>
+        <!-- Under reward protection the day is received as zero; its shortfall is the protection-off figure. -->
+        <RewardProtectionNote v-if="payouts.latest.profit < 0" class="mt-3" :breakeven="payouts.latest.breakeven" :body="false">
+          <p class="mt-1.5" data-protection-off>
+            {{ protection.returningProtected(formats.money(-payouts.latest.profit, 2, -payouts.latest.profit < 0.01 ? 4 : 2)) }} {{ protection.offOnly }}
+          </p>
+        </RewardProtectionNote>
       </article>
       <article v-if="payouts.previous && payouts.change !== undefined" :class="tile" data-returning-change>
         <span class="block text-[12px] text-muted">{{ copy.returning.change(day(payouts.previous.point.date)) }}</span>
         <strong :class="[tileValue, changeClass(payouts.change)]">{{ changeText(payouts.change) }}<small v-if="payouts.relative !== undefined" class="ml-2 font-sans text-[12px] font-normal tracking-normal">{{ percentText(payouts.relative) }}</small></strong>
         <p class="text-[12px] leading-[1.6] text-dim">
-          {{ copy.returning.changeDetails(previousText(payouts.previous.profit, payouts.change), day(payouts.previous.point.date)) }}
+          {{ copy.returning.changeDetails(previousText(payouts.previous.received, payouts.change), day(payouts.previous.point.date)) }}
         </p>
       </article>
       <p v-else class="text-[12px] leading-[1.6] text-dim">

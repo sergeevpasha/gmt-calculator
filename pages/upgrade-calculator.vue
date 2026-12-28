@@ -3,11 +3,13 @@ import { useInvest } from '~/composables/useInvest'
 import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { marketSnapshot } from '~/data/gomining'
 import { UPGRADE_PATHS } from '~/data/locales/routes'
+import { protectionCopy } from '~/data/locales/protection'
 import { upgradeCopy } from '~/data/locales/upgrade'
 import { readMinerLink } from '~/utils/minerLink'
 
 const { locale, formats, copy: siteCopy } = useSiteLocale()
 const copy = computed(() => upgradeCopy[locale.value])
+const protection = computed(() => protectionCopy[locale.value])
 usePageMeta(() => copy.value.title, () => copy.value.description)
 
 const { data } = await useFetch('/api/market', {
@@ -23,7 +25,7 @@ if (import.meta.server) {
     : SHORT_CDN_CACHE_CONTROL)
 }
 
-const { minEfficiency, maxEfficiency, maxPower, readMinerInputs, upgradeOptions } = useInvest(() => market.value)
+const { minEfficiency, maxEfficiency, maxPower, nftProfitCalculator, readMinerInputs, upgradeOptions } = useInvest(() => market.value)
 const lowestEfficiency = minEfficiency()
 const highestEfficiency = maxEfficiency()
 const powerLimit = computed(maxPower)
@@ -39,7 +41,12 @@ const { efficiency, power, discount, miner, savedMiner, forget, typed } = useRem
   readMinerInputs
 )
 const { percentOff } = useUpgradeOffer()
+// Priced at the payout the page reads, which is also what each upgrade adds to under reward protection.
 const options = computed(() => miner.value ? upgradeOptions(miner.value.efficiency, miner.value.power, miner.value.discount, percentOff.value) : [])
+const current = computed(() => miner.value
+  ? nftProfitCalculator(miner.value.efficiency, miner.value.power, miner.value.discount, market.value.rewardSatPerThDay, market.value.btcPriceUsd)
+  : null)
+const payout = computed(() => protection.value.upgradePayout(formats.value.number(market.value.rewardSatPerThDay, 2, 2), formats.value.money(market.value.btcPriceUsd, 0)))
 
 const rates = computed(() => {
   const date = formats.value.date(market.value.fetchedAt)
@@ -111,12 +118,22 @@ const panel = 'rounded-2xl border border-border bg-panel p-[26px] to-1100:p-[22p
           {{ copy.estimates }}
         </h2>
         <p class="mt-1 text-[12px] leading-[1.6] text-dim">
-          {{ rates }} · {{ copy.electricity }} {{ formats.money(market.kwhPriceUsd, 0, 6) }} / kWh · {{ copy.usd }}
+          {{ rates }} · {{ payout }} · {{ copy.electricity }} {{ formats.money(market.kwhPriceUsd, 0, 6) }} / kWh · {{ copy.usd }}
         </p>
+        <RewardProtectionNote
+          v-if="current?.protected"
+          class="mt-4"
+          :maintenance="current.powerCostC1 + current.serviceCostC2"
+          :reward="current.reward / 100000000 * market.btcPriceUsd"
+          :breakeven="current.breakeven"
+        />
         <UpgradeOfferNote v-if="options.length" class="mt-4" />
         <div v-if="options.length" class="focus-ring mt-4 overflow-x-auto" role="region" aria-labelledby="upgrade-results-title" tabindex="0">
           <UpgradeOptionsTable :options="options" show-miner-value />
         </div>
+        <p v-if="options.length" class="mt-3 text-[12px] leading-[1.6] text-dim">
+          {{ protection.tableNote }}
+        </p>
         <p v-else-if="miner" class="mt-4 text-[14px] leading-[1.6] text-muted">
           {{ copy.lowestEfficiency(lowestEfficiency) }}
         </p>

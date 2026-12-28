@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { estimatePaybackDays } from '~/composables/useInvest'
 import type { MiningEstimate, UpgradeOption } from '~/composables/useInvest'
+import { protectionCopy } from '~/data/locales/protection'
 
-const { copy, formats } = useSiteLocale()
+const { copy, formats, locale } = useSiteLocale()
+const protection = computed(() => protectionCopy[locale.value])
 
 const props = defineProps<{ result: MiningEstimate | null, investment: number, btcPrice: number, stale: boolean, idPrefix: string, upgrades?: UpgradeOption[], nft?: boolean }>()
 const period = ref(30)
@@ -14,10 +16,16 @@ const formatProfit = (value: number) => {
   }
   return formatMoney(value)
 }
-const profit = computed(() => props.result?.profit ?? 0)
+// What the miner receives under GoMining's reward protection, on by default: never below zero. The margin it
+// floors stays on screen as the protection-off figure (utils/rewardProtection.ts).
+const profit = computed(() => props.result?.received ?? 0)
 const annualProfit = computed(() => profit.value * 365)
 const dailyReward = computed(() => (props.result?.reward ?? 0) / 100000000 * props.btcPrice)
 const payback = computed(() => estimatePaybackDays(props.investment, profit.value))
+const periodUnit = computed(() => period.value === 1 ? copy.value.results.dayUnit : period.value === 30 ? copy.value.results.monthUnit : copy.value.results.yearUnit)
+const offFigures = computed(() => props.result
+  ? protection.value.offFigures(`−${formatMoney(Math.abs(props.result.profit * period.value))}`, periodUnit.value, `${formats.value.number(props.result.rateOfInvestment).replace('-', '−')}%`)
+  : '')
 const chartViewBoxHeight = 170
 const chartGridlines = [28, 58.75, 89.5, 120.25, 151]
 const graphMaximum = computed(() => Math.max(10, Math.ceil(Math.abs(annualProfit.value) / 4 / 10) * 10 * 4))
@@ -74,9 +82,9 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
         <div class="mt-[15px] flex items-center justify-between gap-2.5">
           <div>
             <div class="font-display text-[length:clamp(30px,3.6vw,45px)] font-[650] leading-[1.2] tracking-[-1.9px] tabular-nums [overflow-wrap:anywhere] to-800:text-[44px] to-480:text-[38px]" :class="{ 'text-[#f3a2aa]': negative }">
-              {{ formatProfit(profit * period) }}<span class="ml-[9px] font-sans text-[14px] font-normal tracking-normal text-[#ac9fbf] to-480:ml-[7px] to-480:text-[12px]">/ {{ period === 1 ? copy.results.dayUnit : period === 30 ? copy.results.monthUnit : copy.results.yearUnit }}</span>
+              {{ formatProfit(profit * period) }}<span class="ml-[9px] font-sans text-[14px] font-normal tracking-normal text-[#ac9fbf] to-480:ml-[7px] to-480:text-[12px]">/ {{ periodUnit }}</span>
             </div><p class="mt-2 text-[12px] text-[#a698b9]">
-              {{ copy.results.afterCosts }}
+              {{ result.protected ? protection.received : copy.results.afterCosts }}
             </p>
           </div><div class="grid h-[53px] w-[53px] shrink-0 place-items-center rounded-[15px] border border-[#a37bf032] bg-[#a37bf017] text-[#c4a0ff] to-1100:hidden to-800:grid to-480:hidden" aria-hidden="true">
             <AppIcon name="chart" class="h-[26px] w-[26px]" />
@@ -85,7 +93,7 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
         <div class="mb-[18px] mt-[23px] h-px bg-[#9a78bd26]" />
         <div class="grid grid-cols-[1fr_1fr_1.1fr] gap-3.5 to-480:grid-cols-[1fr_1fr] to-480:gap-x-[9px] to-480:gap-y-4">
           <div class="min-w-0">
-            <span :class="metricLabel">{{ copy.results.roi }} <AppIcon name="chart" :class="metricIcon" /></span><strong :class="[metricValue, 'to-480:text-[18px]', { 'text-green': result.rateOfInvestment > 0 }]">{{ formats.number(result.rateOfInvestment) }}<small :class="[metricUnit, result.rateOfInvestment > 0 ? 'text-green' : 'text-[#b5a8c4]']">%</small></strong>
+            <span :class="metricLabel">{{ copy.results.roi }} <AppIcon name="chart" :class="metricIcon" /></span><strong :class="[metricValue, 'to-480:text-[18px]', { 'text-green': result.receivedRateOfInvestment > 0 }]">{{ formats.number(result.receivedRateOfInvestment) }}<small :class="[metricUnit, result.receivedRateOfInvestment > 0 ? 'text-green' : 'text-[#b5a8c4]']">%</small></strong>
           </div>
           <div class="min-w-0 border-l border-[#9a78bd26] pl-[22px] to-1100:pl-[13px] to-480:pl-2.5">
             <span :class="metricLabel">{{ copy.results.payback }} <AppIcon name="clock" :class="metricIcon" /></span><strong :class="[metricValue, 'to-480:text-[18px]']">{{ payback ? formats.number(payback, 0) : '—' }}<small v-if="payback" :class="[metricUnit, 'text-[#b5a8c4]']">{{ copy.results.days }}</small></strong>
@@ -95,6 +103,17 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
           </div>
         </div>
       </div>
+      <RewardProtectionNote
+        v-if="result.protected"
+        class="mt-[17px]"
+        :maintenance="result.powerCostC1 + result.serviceCostC2"
+        :reward="dailyReward"
+        :breakeven="result.breakeven"
+      >
+        <p class="mt-1.5" data-protection-off>
+          <strong class="font-medium text-label">{{ protection.off }}</strong> <span class="tabular-nums text-[#f3a2aa]">{{ offFigures }}</span>. {{ protection.offOnly }}
+        </p>
+      </RewardProtectionNote>
       <div class="mt-[17px] overflow-hidden rounded-[14px] border border-border bg-panel px-[23px] pb-0 pt-5 to-480:px-4 to-480:pt-[19px]">
         <div class="flex items-center justify-between gap-3 to-480:flex-col to-480:items-start to-480:gap-2">
           <h3 class="text-[14px] font-medium">
@@ -182,6 +201,9 @@ const detailUnit = 'ml-[3px] text-[12px] font-normal text-dim'
         <div class="max-h-[220px] overflow-auto">
           <UpgradeOptionsTable :options="upgrades" />
         </div>
+        <p class="mt-[13px] text-[12px] leading-[1.6] text-dim">
+          {{ protection.tableNote }}
+        </p>
       </div>
 
       <p class="mt-3 text-[12px] text-dim">

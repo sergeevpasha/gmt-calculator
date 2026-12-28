@@ -1,5 +1,6 @@
 import { estimatePaybackDays } from '~/composables/useInvest'
 import { electricityUsdPerThDay, minerFeeUsd } from '~/utils/minerFees'
+import { receivedUsd } from '~/utils/rewardProtection'
 
 // A GoMining miner subscription, projected month by month.
 //
@@ -128,7 +129,7 @@ export function estimateSubscription (inputs: SubscriptionInputs, rates: Subscri
   const electricity = minerFeeUsd(electricityUsdPerThDay(rates.kwhPriceUsd, efficiency), 1, discountPercent)
   const service = minerFeeUsd(rates.serviceUsdPerThDay, 1, discountPercent)
   const maintenancePerThDay = electricity + service
-  const netPerThDay = Math.max(0, rates.rewardUsdPerThDay - maintenancePerThDay)
+  const netPerThDay = receivedUsd(rates.rewardUsdPerThDay - maintenancePerThDay)
   const planPricePerTh = priceUsd / firstPaymentTh
   const upgradePricePerTh = inputs.upgradePricePerTh ?? planPricePerTh
   const days = months * SUBSCRIPTION_DAYS_PER_MONTH

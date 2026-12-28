@@ -6,6 +6,8 @@ import { GUIDE_PATHS, HOME_PATHS, MAINTENANCE_PATHS, REWARDS_PATHS } from '~/dat
 import type { HistoryPoint } from '~/data/gomining'
 import { MINER_WARS_REWARDS_PATH } from '~/data/pages'
 import { SITE_NAME, SITE_URL } from '~/data/site'
+import { protectionCopy, protectionSources } from '~/data/locales/protection'
+import { breakevenEfficiency } from '~/utils/rewardProtection'
 import { dailyChange, efficiencyLevels, netPerTh, rewardChanges } from '~/utils/rewards'
 
 const { copy, formats, locale, languageTag } = useSiteLocale()
@@ -45,6 +47,15 @@ const changeClass = (value?: number) => value === undefined || Math.abs(value) <
 
 const changes = computed(() => rewardChanges(points.value))
 const netRows = computed(() => latest.value ? efficiencyLevels(EFFICIENCY_RANGE).map(efficiency => netPerTh(latest.value!, efficiency)) : [])
+// Under reward protection a row below zero receives 0 sat; its margin is the shortfall (utils/rewardProtection.ts).
+const protection = computed(() => protectionCopy[locale.value])
+const protectionLinks = computed(() => protectionSources(locale.value))
+const breakevens = computed(() => {
+  const point = latest.value
+  if (!point) { return '' }
+  const at = (discount: number) => formats.value.number(breakevenEfficiency({ rewardUsdPerTh: point.rewardUsdPerThDay, kwhPriceUsd: point.kwhPriceUsd, serviceUsdPerThDay: point.serviceUsdPerThDay, discount }), 2, 2)
+  return protection.value.breakevens(at(0), at(10), at(20))
+})
 // The latest payout against the one recorded before it, split into what moved it, as the sentences the page
 // shows. Rendered on the server with the rest, so the dated explanation is in the HTML itself.
 const signed = (value: number, text: string) => `${value > 0 ? '+' : value < 0 ? '−' : '±'}${text}`
@@ -294,10 +305,10 @@ const wideOnly = 'to-480:hidden'
                   {{ copy.rewards.service }}
                 </th>
                 <th scope="col" :class="th">
-                  {{ copy.rewards.netDaily }}
+                  {{ protection.margin }}
                 </th>
                 <th scope="col" :class="th">
-                  {{ copy.rewards.netSat }}
+                  {{ protection.receivedSat }}
                 </th>
               </tr>
             </thead>
@@ -318,13 +329,22 @@ const wideOnly = 'to-480:hidden'
                 <td :class="[td, row.netUsd < 0 ? 'text-[#f0a0a8]' : 'text-text']" class="font-medium">
                   {{ signedMoney(row.netUsd) }}
                 </td>
-                <td :class="td" class="text-muted">
-                  {{ signedSats(row.netSat) }}
+                <td :class="td" :data-protected="row.protected || undefined" class="text-muted">
+                  {{ signedSats(row.receivedSat) }}
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+        <p class="mt-3 max-w-[760px] text-[12px] leading-[1.6] text-dim" data-breakevens>
+          {{ breakevens }}
+        </p>
+        <p class="mt-2 max-w-[760px] text-[12px] leading-[1.6] text-dim">
+          {{ protection.rewardsNote }}
+          {{ protection.sources }}
+          <a :href="protectionLinks.docs.href" :hreflang="protectionLinks.docs.hreflang" class="text-purple underline decoration-[#a68aff66] underline-offset-[3px] hover:text-text">{{ protection.docs }}</a>,
+          <a :href="protectionLinks.app.href" :hreflang="protectionLinks.app.hreflang" class="text-purple underline decoration-[#a68aff66] underline-offset-[3px] hover:text-text">{{ protection.app }}</a>.
+        </p>
         <a :href="HOME_PATHS[locale]" class="transition-control focus-ring mt-4 inline-flex items-center gap-2 text-[14px] text-purple no-underline hover:text-text">
           {{ copy.rewards.calculatorLink }}<AppIcon name="arrow" class="h-[15px] w-[15px] shrink-0" />
         </a>

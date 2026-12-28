@@ -52,7 +52,8 @@ function calculate () {
   calculatedBtcPrice.value = props.btcPrice
   const { efficiency, power, discount } = miner
   result.value = nftProfitCalculator(efficiency, power, discount, props.reward, props.btcPrice)
-  upgrades.value = upgradeOptions(efficiency, power, discount, percentOff.value)
+  // The upgrades add what lifts the payout on screen, so they follow the reward and BTC price fields.
+  upgrades.value = upgradeOptions(efficiency, power, discount, percentOff.value, { satoshiReward: props.reward, btcPrice: props.btcPrice })
   if (edited.value) { save(miner) }
 }
 

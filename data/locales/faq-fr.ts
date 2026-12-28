@@ -10,10 +10,11 @@ export function buildFrenchFaq (
   docs: typeof GOMINING_DOCS
 ): FaqItem[] {
   const date = formatDate(market.incomeDate, { day: 'numeric', month: 'long', year: 'numeric' })
-  const result = (value: number) => value >= 0 ? `un bénéfice de ${money(value, 4)}` : `une perte de ${money(-value, 4)}`
+  // A day whose maintenance was higher pays zero under GoMining's reward protection, not a loss.
+  const result = (value: number) => value >= 0 ? `un bénéfice de ${money(value, 4)}` : 'un versement nul'
   const payback = (days: number | null, assumption: string) => {
     if (days === null) {
-      return `${assumption}, les frais de maintenance dépassent la récompense et l’investissement ne peut pas être récupéré.`
+      return `${assumption}, l’investissement ne peut pas être récupéré à ce paiement\u00A0: la maintenance dépasse la récompense et la protection des récompenses ne verse rien au mineur.`
     }
     const years = days < 730 ? '' : ` (environ ${number(days / 365, 1, 1)} ans)`
     return `${assumption}, il faudrait ${number(days, 0)} jours${years} pour récupérer l’investissement.`
@@ -29,6 +30,13 @@ export function buildFrenchFaq (
           paragraph: [
             `Le ${date}, GoMining a versé ${money(market.rewardUsdPerThDay, 4)} par TH. Les frais de maintenance d’un mineur à ${efficiency} W/TH étaient de ${money(maintenance, 4)} par TH avant réduction. `,
             `Cela représente ${result(net)} par TH sans réduction et ${result(netDiscounted)} par TH avec la réduction de ${maxDiscount}\u00A0% liée au paiement en jetons GOMINING. `,
+            ...(net < 0
+              ? [
+                  'Quand la maintenance dépasse la récompense, ',
+                  { text: 'la protection des récompenses de GoMining', href: docs.rewards },
+                  ` verse zéro pour la journée au lieu d’une perte\u00A0: avant réduction, la maintenance dépassait la récompense de ${money(-net, 4)} par TH. Seul un mineur sans protection paie cette différence, quand la maintenance est payée en GOMINING sans réinvestissement. `
+                ]
+              : []),
             'Les prochains versements peuvent varier. Saisissez vos propres données dans le calculateur avant d’acheter.'
           ]
         }

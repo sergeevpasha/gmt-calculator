@@ -1,5 +1,6 @@
 import type { HistoryPoint } from '~/data/gomining'
 import { electricityUsdPerThDay } from '~/utils/minerFees'
+import { isProtected, receivedUsd } from '~/utils/rewardProtection'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const SATS_PER_BTC = 100000000
@@ -29,8 +30,13 @@ export interface RewardChange {
 export interface NetPerTh {
   efficiency: number
   electricityUsd: number
+  // The margin: the payout less maintenance, negative when maintenance is higher (the shortfall).
   netUsd: number
   netSat: number
+  // What GoMining credits under reward protection: the margin, or 0 below zero.
+  receivedUsd: number
+  receivedSat: number
+  protected: boolean
 }
 
 const relative = (now: number, then: number) => then > 0 ? (now - then) / then : undefined
@@ -59,11 +65,13 @@ export function rewardChanges (points: HistoryPoint[], periods: number[] = [7, 3
 }
 
 // What one TH earned on a recorded day after electricity at `efficiency` W/TH and the service fee, at the
-// original USD reward and fee rates, before any discount.
+// original USD reward and fee rates, before any discount, and what reward protection credits for it.
 export function netPerTh (point: HistoryPoint, efficiency: number): NetPerTh {
   const electricityUsd = electricityUsdPerThDay(point.kwhPriceUsd, efficiency)
   const netUsd = point.rewardUsdPerThDay - electricityUsd - point.serviceUsdPerThDay
-  return { efficiency, electricityUsd, netUsd, netSat: netUsd / point.btcPriceUsd * SATS_PER_BTC }
+  const netSat = netUsd / point.btcPriceUsd * SATS_PER_BTC
+  const received = receivedUsd(netUsd)
+  return { efficiency, electricityUsd, netUsd, netSat, receivedUsd: received, receivedSat: received === 0 ? 0 : netSat, protected: isProtected(netUsd) }
 }
 
 export const efficiencyLevels = (range: { min: number, max: number }) =>

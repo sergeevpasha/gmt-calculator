@@ -240,7 +240,9 @@ async function renderLockPage (locale, query, market) {
     '~/data/locales/lock': lockLocales,
     '~/data/locales/routes': routes,
     '~/utils/lock': lock,
-    '~/utils/maintenance': maintenance
+    '~/utils/maintenance': maintenance,
+    '~/data/locales/protection': loadModule('data/locales/protection'),
+    '~/utils/rewardProtection': loadModule('utils/rewardProtection')
   }
   const exports = {}
   const headers = {}
@@ -267,6 +269,7 @@ async function renderLockPage (locale, query, market) {
   const app = vue.createSSRApp(exports.default)
   app.component('BaseInput', { props: ['id', 'modelValue'], template: '<input :id="id" :value="modelValue">' })
   app.component('BaseSelect', { props: ['id', 'modelValue', 'options'], template: '<select :id="id"><option v-for="option in options" :key="option.value" :selected="option.value === modelValue">{{ option.label }}</option></select>' })
+  app.component('RewardProtectionNote', { template: '<aside data-reward-protection><slot /></aside>' })
   return { html: await serverRenderer.renderToString(app), headers }
 }
 

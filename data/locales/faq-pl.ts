@@ -10,10 +10,11 @@ export function buildPolishFaq (
   docs: typeof GOMINING_DOCS
 ): FaqItem[] {
   const date = formatDate(market.incomeDate, { day: 'numeric', month: 'long', year: 'numeric' })
-  const result = (value: number) => value >= 0 ? `zysk ${money(value, 4)}` : `stratę ${money(-value, 4)}`
+  // A day whose maintenance was higher pays zero under GoMining's reward protection, not a loss.
+  const result = (value: number) => value >= 0 ? `zysk ${money(value, 4)}` : 'zerową wypłatę'
   const payback = (days: number | null, assumption: string) => {
     if (days === null) {
-      return `${assumption} inwestycja się nie zwróci, ponieważ koszty utrzymania przekraczają nagrodę.`
+      return `${assumption} inwestycja się nie zwróci przy tej wypłacie: utrzymanie przewyższa nagrodę, a ochrona nagród nic koparce nie wypłaca.`
     }
     const years = days < 730 ? '' : ` (ok. ${number(days / 365, 1, 1)} roku)`
     return `${assumption} inwestycja zwróciłaby się po ${number(days, 0)} dniach${years}.`
@@ -29,6 +30,13 @@ export function buildPolishFaq (
           paragraph: [
             `W dniu ${date} pula GoMining wypłaciła ${money(market.rewardUsdPerThDay, 4)} za TH. Koszty utrzymania koparki o efektywności ${efficiency} W/TH wynosiły przed zniżką ${money(maintenance, 4)} za TH. `,
             `W przeliczeniu na 1 TH dawało to ${result(net)} bez zniżki oraz ${result(netDiscounted)} przy zniżce ${maxDiscount}% za opłacanie kosztów w tokenach GOMINING. `,
+            ...(net < 0
+              ? [
+                  'Gdy utrzymanie przewyższa nagrodę, ',
+                  { text: 'ochrona nagród GoMining', href: docs.rewards },
+                  ` wypłaca za ten dzień zero zamiast straty: przed zniżką utrzymanie było o ${money(-net, 4)} na TH wyższe niż nagroda. Tę różnicę płaci tylko koparka bez ochrony, gdy utrzymanie jest opłacane w GOMINING bez reinwestycji. `
+                ]
+              : []),
             'Przyszłe wypłaty mogą się różnić. Przed zakupem podstaw własne dane do kalkulatora.'
           ]
         }

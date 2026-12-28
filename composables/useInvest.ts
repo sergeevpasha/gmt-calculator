@@ -2,6 +2,7 @@ import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import { priceOnLadder } from '~/data/gomining'
 import type { MarketData } from '~/data/gomining'
 import { electricityUsdPerThDay, minerFeeUsd } from '~/utils/minerFees'
+import { addedUsd, breakevenEfficiency, isProtected, protectedPaybackDays, receivedUsd, receivesMore } from '~/utils/rewardProtection'
 
 export const INVESTMENT_BUDGETS = [500, 1000, 5000, 10000] as const
 
@@ -14,8 +15,15 @@ export interface UpgradeOption {
   listCost: number
   // Electricity saved per day at the current discount, USD.
   savingPerDay: number
-  // Days for the saving to repay the upgrade, or null when it never does.
+  // What the upgrade adds to the miner's received payout per day under reward protection, USD: received at the
+  // target minus received now, at the same payout. Equal to the saving when the miner earns at both levels.
+  addedPerDay: number
+  // Days for what the upgrade adds to repay it, or null when it adds nothing at this payout.
   paybackDays: number | null
+  // Days for the fee saving to repay the upgrade with reward protection off, or null when it never does.
+  feePaybackDays: number | null
+  // The miner is still under reward protection at the target efficiency.
+  protectedAfter: boolean
   // GoMining-based value of this miner at the target efficiency, USD.
   minerValue: number
 }
@@ -23,16 +31,25 @@ export interface UpgradeOption {
 export interface MiningEstimate {
   // Satoshi per day.
   reward: number
-  // USD per day after electricity and service fees, before display rounding.
+  // USD per day after electricity and service fees, before display rounding: the margin, negative when
+  // maintenance is higher than the reward. What a miner with reward protection off is left with.
   profit: number
+  // USD per day GoMining credits under reward protection, which is on by default: the margin, or 0 below zero.
+  received: number
+  // Maintenance is higher than the reward, so reward protection holds the day at zero.
+  protected: boolean
   // Electricity, USD per day.
   powerCostC1: number
   // Service fee, USD per day.
   serviceCostC2: number
   // Price of the miner, USD.
   price: number
-  // Annual return on the investment, %.
+  // Annual return on the investment with reward protection off, from the margin, %.
   rateOfInvestment: number
+  // Annual return on the investment under reward protection, from what the miner receives, %.
+  receivedRateOfInvestment: number
+  // The W/TH below which this miner earns at this payout and discount (utils/rewardProtection.ts).
+  breakeven: number
   power: number
   efficiency: number
 }
@@ -205,19 +222,32 @@ export const useInvest = (getMarket: () => MarketData) => {
   }
 
   // Every efficiency upgrade open to this miner, what it costs with `percentOff` taken off GoMining's list
-  // price, and what it saves each day.
-  function upgradeOptions (efficiency: number, power: number, userDiscount: number, percentOff = 0) {
+  // price, what it saves on fees each day and what it adds to the payout the miner receives under reward
+  // protection. `payout` is the sat reward per TH and BTC rate to price that at; it defaults to the market's.
+  function upgradeOptions (efficiency: number, power: number, userDiscount: number, percentOff = 0, payout?: { satoshiReward: number, btcPrice: number }) {
     const options: UpgradeOption[] = []
-    const { kwhPriceUsd } = getMarket()
+    const market = getMarket()
+    const satoshiReward = payout?.satoshiReward ?? market.rewardSatPerThDay
+    const btcPrice = payout?.btcPrice ?? market.btcPriceUsd
+    const marginNow = estimate(efficiency, power, userDiscount, satoshiReward, btcPrice).profit
     for (let target = efficiency - 1; target >= minEfficiency(); target--) {
       const listCost = efficiencyUpgradeCost(efficiency, target, power)
       const cost = discountedUpgradeCost(listCost, percentOff)
       const wattsSaved = (efficiency - target) * power
+      const { savingPerDay, paybackDays: feePaybackDays } = upgradeSavings(cost, wattsSaved, market.kwhPriceUsd, userDiscount)
+      const marginAfter = estimate(target, power, userDiscount, satoshiReward, btcPrice).profit
+      // A miner that earns before and after gains exactly the fee saving, so it keeps the exact decimal payback.
+      const earnsThroughout = !isProtected(marginNow) && !isProtected(marginAfter)
+      const addedPerDay = earnsThroughout ? savingPerDay : addedUsd(marginNow, marginAfter)
       options.push({
         efficiency: target,
         cost,
         listCost,
-        ...upgradeSavings(cost, wattsSaved, kwhPriceUsd, userDiscount),
+        savingPerDay,
+        addedPerDay,
+        paybackDays: earnsThroughout ? feePaybackDays : protectedPaybackDays(cost, addedPerDay),
+        feePaybackDays,
+        protectedAfter: isProtected(marginAfter),
         minerValue: minerPrice(power, target)
       })
     }
@@ -225,6 +255,8 @@ export const useInvest = (getMarket: () => MarketData) => {
   }
 
   function rateOfInvestment (moneyToSpend: number, potentialProfit: number) {
+    // A miner that receives nothing returns 0%, also when it costs nothing.
+    if (potentialProfit === 0) { return 0 }
     return round(365 / (moneyToSpend / potentialProfit) * 100)
   }
 
@@ -244,14 +276,19 @@ export const useInvest = (getMarket: () => MarketData) => {
       margin = exactMargin(satoshiReward, btcPrice, kwhPriceUsd, efficiency, serviceUsdPerThDay, userDiscount)
     }
     const profit = margin * power
+    const received = receivedUsd(profit)
 
     return {
       reward: satoshiReward * power,
       profit,
+      received,
+      protected: isProtected(profit),
       powerCostC1: electricityUsd * power,
       serviceCostC2: serviceUsd * power,
       price,
       rateOfInvestment: rateOfInvestment(investment ?? price, profit),
+      receivedRateOfInvestment: rateOfInvestment(investment ?? price, received),
+      breakeven: breakevenEfficiency({ rewardUsdPerTh: rewardUsd, kwhPriceUsd, serviceUsdPerThDay, discount: userDiscount }),
       power,
       efficiency
     }
@@ -270,8 +307,9 @@ export const useInvest = (getMarket: () => MarketData) => {
       .reduce((cheapest, option) => option.price < cheapest.price ? option : cheapest)
   }
 
-  // Finds the miner with the highest daily profit for the budget. An efficiency of 0 compares 12 to 20 W/TH.
-  // Equal profits prefer the cheaper miner.
+  // Finds the miner that receives the most each day for the budget. An efficiency of 0 compares 12 to 20 W/TH.
+  // Miners that all receive zero under reward protection are ranked by their margin, so a less efficient one is
+  // never picked for flooring to the same zero, and equal figures prefer the cheaper miner.
   function bestOption (moneyToSpend: number, btcPrice: number, satoshiReward: number, userDiscount: number, efficiency: number = 0): MiningEstimate {
     const efficiencies = efficiency ? [efficiency] : Array.from({ length: maxEfficiency() - minEfficiency() + 1 }, (_, index) => maxEfficiency() - index)
     const powerLimit = maxPower()
@@ -285,7 +323,7 @@ export const useInvest = (getMarket: () => MarketData) => {
         }
 
         const candidate = estimate(level, power, userDiscount, satoshiReward, btcPrice, moneyToSpend)
-        if (!best || candidate.profit > best.profit || (candidate.profit === best.profit && cost < best.price)) {
+        if (!best || receivesMore({ margin: candidate.profit, price: cost }, { margin: best.profit, price: best.price })) {
           best = candidate
         }
       }
@@ -294,10 +332,14 @@ export const useInvest = (getMarket: () => MarketData) => {
     return best ?? {
       reward: 0,
       profit: 0,
+      received: 0,
+      protected: false,
       powerCostC1: 0,
       serviceCostC2: 0,
       price: 0,
       rateOfInvestment: 0,
+      receivedRateOfInvestment: 0,
+      breakeven: Infinity,
       power: 0,
       efficiency: efficiencies[0]
     }

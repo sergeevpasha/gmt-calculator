@@ -2,13 +2,16 @@
 import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { marketSnapshot } from '~/data/gomining'
 import { maintenanceCopy, maintenanceSources } from '~/data/locales/maintenance'
+import { protectionCopy } from '~/data/locales/protection'
 import { LOCALES, LOCK_PATHS } from '~/data/locales/routes'
 import { MINER_WARS_REWARDS_PATH } from '~/data/pages'
 import { estimateLockVotes, estimateMaintenance, estimateVip, MAX_LOCK_YEARS, optionalNumber, VIP_LEVELS } from '~/utils/maintenance'
 import type { GoMinerAvatar, VipRatesByTier } from '~/utils/maintenance'
+import { addedUsd, breakevenEfficiency, isProtected } from '~/utils/rewardProtection'
 
 const { locale, formats } = useSiteLocale()
 const copy = computed(() => maintenanceCopy[locale.value])
+const protection = computed(() => protectionCopy[locale.value])
 const sourceLocale = computed(() => locale.value === 'de' || locale.value === 'pl' ? 'en' : locale.value)
 const sourceLanguage = computed(() => LOCALES[sourceLocale.value].tag)
 const sources = computed(() => maintenanceSources[sourceLocale.value])
@@ -16,7 +19,7 @@ const sources = computed(() => maintenanceSources[sourceLocale.value])
 usePageMeta(() => copy.value.title, () => copy.value.description)
 
 const { data } = await useFetch('/api/market', {
-  pick: ['incomeDate', 'kwhPriceUsd', 'serviceUsdPerThDay', 'source'],
+  pick: ['incomeDate', 'kwhPriceUsd', 'serviceUsdPerThDay', 'rewardUsdPerThDay', 'source'],
   timeout: 10000
 })
 const market = computed(() => data.value ?? marketSnapshot)
@@ -132,6 +135,27 @@ const savings = computed(() => {
   return rows
 })
 const dailySavings = computed(() => savings.value.reduce((total, row) => total + row.dailyUsd, 0))
+// What the discounts add to what the farm receives under GoMining's reward protection at the latest payout:
+// received with them minus received without them, neither below zero (utils/rewardProtection.ts).
+const received = computed(() => {
+  const estimate = calculation.value.estimate
+  if (!estimate) { return null }
+  const th = Number(power.value)
+  const reward = market.value.rewardUsdPerThDay
+  const before = (reward - estimate.electricity - estimate.service) * th
+  // Both sides in the same order, so no discount adds exactly zero rather than a rounding residue.
+  const after = (reward - estimate.netElectricity - estimate.netService) * th
+  const maintenance = (estimate.netElectricity + estimate.netService) * th
+  const discount = estimate.service > 0 ? (1 - estimate.netService / estimate.service) * 100 : 0
+  return {
+    addedPerDay: addedUsd(before, after),
+    protectedBefore: isProtected(before),
+    protectedAfter: isProtected(after),
+    maintenance,
+    reward: reward * th,
+    breakeven: breakevenEfficiency({ rewardUsdPerTh: reward, kwhPriceUsd: market.value.kwhPriceUsd, serviceUsdPerThDay: market.value.serviceUsdPerThDay, discount })
+  }
+})
 
 const panel = 'min-w-0 rounded-2xl border border-border bg-panel p-[26px] to-1100:p-[22px] to-480:p-[17px]'
 const lead = 'text-[12px] leading-[1.6] text-dim'
@@ -410,11 +434,36 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
                     {{ money(dailySavings * period.days) }}
                   </td>
                 </tr>
+                <tr v-if="received" data-maintenance-added>
+                  <th scope="row" :class="cell">
+                    {{ protection.addedRow }}
+                  </th>
+                  <td v-for="period in periods" :key="period.label" :class="cell" :data-added="received.addedPerDay * period.days">
+                    {{ money(received.addedPerDay * period.days) }}
+                  </td>
+                </tr>
               </tfoot>
             </table>
           </div>
           <p class="mt-3" :class="lead">
             {{ copy.savingsHint }}
+          </p>
+          <p v-if="received" class="mt-2" :class="lead">
+            {{ protection.addedHint(payoutDate) }}
+          </p>
+          <RewardProtectionNote
+            v-if="received?.protectedAfter"
+            class="mt-3"
+            :maintenance="received.maintenance"
+            :reward="received.reward"
+            :breakeven="received.breakeven"
+          >
+            <p class="mt-1.5" data-protection-discount>
+              {{ protection.addsNothing(payoutDate) }}
+            </p>
+          </RewardProtectionNote>
+          <p v-else-if="received?.protectedBefore" class="mt-2" :class="lead" data-protection-discount>
+            {{ protection.addsPart(payoutDate) }}
           </p>
         </section>
       </div>

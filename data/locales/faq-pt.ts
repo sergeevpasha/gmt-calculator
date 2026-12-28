@@ -10,10 +10,11 @@ export function buildPortugueseFaq (
   docs: typeof GOMINING_DOCS
 ): FaqItem[] {
   const date = formatDate(market.incomeDate, { day: 'numeric', month: 'long', year: 'numeric' })
-  const result = (value: number) => value >= 0 ? `lucro de ${money(value, 4)}` : `prejuízo de ${money(-value, 4)}`
+  // A day whose maintenance was higher pays zero under GoMining's reward protection, not a loss.
+  const result = (value: number) => value >= 0 ? `lucro de ${money(value, 4)}` : 'zero'
   const payback = (days: number | null, assumption: string) => {
     if (days === null) {
-      return `${assumption}, o investimento não se paga porque as taxas de manutenção superam a recompensa.`
+      return `${assumption}, o investimento não se paga com este pagamento: a manutenção supera a recompensa e a proteção de recompensa não paga nada ao minerador.`
     }
     const years = days < 730 ? '' : ` (cerca de ${number(days / 365, 1, 1)} anos)`
     return `${assumption}, você recuperaria o investimento em ${number(days, 0)} dias${years}.`
@@ -29,6 +30,13 @@ export function buildPortugueseFaq (
           paragraph: [
             `Em ${date}, a GoMining pagou ${money(market.rewardUsdPerThDay, 4)} por TH. A manutenção de um minerador de ${efficiency} W/TH custou ${money(maintenance, 4)} por TH antes dos descontos. `,
             `O resultado por TH foi de ${result(net)} sem desconto e de ${result(netDiscounted)} com o desconto de ${maxDiscount}% pelo pagamento em tokens GOMINING. `,
+            ...(net < 0
+              ? [
+                  'Quando a manutenção é maior que a recompensa, ',
+                  { text: 'a proteção de recompensa da GoMining', href: docs.rewards },
+                  ` paga zero no dia em vez de um prejuízo: antes dos descontos, a manutenção superou a recompensa em ${money(-net, 4)} por TH. Só um minerador sem proteção paga essa diferença, quando a manutenção é paga em GOMINING sem reinvestir. `
+                ]
+              : []),
             'Os próximos pagamentos podem variar. Use os seus dados na calculadora antes de comprar.'
           ]
         }

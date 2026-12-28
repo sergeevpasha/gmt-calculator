@@ -10,10 +10,11 @@ export function buildItalianFaq (
   docs: typeof GOMINING_DOCS
 ): FaqItem[] {
   const date = formatDate(market.incomeDate, { day: 'numeric', month: 'long', year: 'numeric' })
-  const result = (value: number) => value >= 0 ? `un profitto di ${money(value, 4)}` : `una perdita di ${money(-value, 4)}`
+  // A day whose maintenance was higher pays zero under GoMining's reward protection, not a loss.
+  const result = (value: number) => value >= 0 ? `un profitto di ${money(value, 4)}` : 'pari a zero'
   const payback = (days: number | null, assumption: string) => {
     if (days === null) {
-      return `${assumption}, i costi di manutenzione superano la ricompensa e l’investimento non si ripaga.`
+      return `${assumption}, l’investimento non si ripaga con questo pagamento: la manutenzione supera la ricompensa e la protezione del premio non paga nulla al miner.`
     }
     const years = days < 730 ? '' : ` (circa ${number(days / 365, 1, 1)} anni)`
     return `${assumption}, servirebbero ${number(days, 0)} giorni${years} per recuperare l’investimento.`
@@ -29,6 +30,13 @@ export function buildItalianFaq (
           paragraph: [
             `Il ${date} GoMining ha pagato ${money(market.rewardUsdPerThDay, 4)} per TH. Per un miner a ${efficiency} W/TH, i costi di manutenzione prima dello sconto erano di ${money(maintenance, 4)} per TH. `,
             `Il risultato giornaliero per TH era ${result(net)} senza sconto e ${result(netDiscounted)} con lo sconto del ${maxDiscount}% per il pagamento in token GOMINING. `,
+            ...(net < 0
+              ? [
+                  'Quando la manutenzione supera la ricompensa, ',
+                  { text: 'la protezione del premio di GoMining', href: docs.rewards },
+                  ` paga zero per la giornata invece di una perdita: prima dello sconto, la manutenzione superava la ricompensa di ${money(-net, 4)} per TH. Solo un miner senza protezione paga questa differenza, quando la manutenzione è pagata in GOMINING senza reinvestire. `
+                ]
+              : []),
             'Le ricompense future possono variare. Prima di acquistare, prova il calcolatore con i tuoi dati.'
           ]
         }

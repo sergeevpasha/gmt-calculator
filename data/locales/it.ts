@@ -119,7 +119,7 @@ export default {
     electricity: 'Elettricità',
     serviceFee: 'Commissione di servizio',
     upgrade: 'Conviene fare un upgrade?',
-    upgradeDetails: 'Quanto chiede GoMining per migliorare l’efficienza del miner e quanto tempo serve per recuperare la spesa grazie al risparmio di elettricità.',
+    upgradeDetails: 'Quanto chiede GoMining per migliorare l’efficienza del miner e quanto tempo serve per recuperare la spesa con ciò che l’upgrade aggiunge al pagamento.',
     yearNote: 'Le stime annuali si basano su 365 giorni senza reinvestimento.',
     empty: 'Stima non disponibile',
     fixInputs: 'Correggi i valori nel modulo per ottenere una stima.'

@@ -132,7 +132,7 @@ export default {
     electricity: 'Electricity',
     serviceFee: 'Service fee',
     upgrade: 'Worth upgrading?',
-    upgradeDetails: "GoMining's price to improve this miner's efficiency, and how long the electricity saving takes to repay it.",
+    upgradeDetails: "GoMining's price to improve this miner's efficiency, and how long what the upgrade adds to your payout takes to repay it.",
     yearNote: 'Annual estimates use 365 days, without reinvestment.',
     empty: 'No estimate yet',
     fixInputs: 'Fix the inputs in the form to see one.'

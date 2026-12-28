@@ -119,7 +119,7 @@ export default {
     electricity: 'Strom',
     serviceFee: 'Servicegebühr',
     upgrade: 'Lohnt sich ein Upgrade?',
-    upgradeDetails: 'Die Kosten für effizientere Stufen bei GoMining und die Zeit, bis die Stromersparnis diese Kosten deckt.',
+    upgradeDetails: 'Die Kosten für effizientere Stufen bei GoMining und die Zeit, bis das, was das Upgrade mehr auszahlt, diese Kosten deckt.',
     yearNote: 'Für ein Jahr rechnen wir mit 365 Tagen ohne Reinvestition.',
     empty: 'Noch keine Schätzung',
     fixInputs: 'Korrigiere die Eingaben im Formular, um eine Schätzung zu sehen.'

@@ -119,7 +119,7 @@ export default {
     electricity: 'Energia elétrica',
     serviceFee: 'Taxa de serviço',
     upgrade: 'Vale a pena melhorar a eficiência?',
-    upgradeDetails: 'Compare o custo de cada melhoria e em quanto tempo a economia de energia cobre esse custo.',
+    upgradeDetails: 'Compare o custo de cada melhoria e em quanto tempo o que ela acrescenta ao pagamento cobre esse custo.',
     yearNote: 'A estimativa anual considera 365 dias sem reinvestimento.',
     empty: 'Ainda não há uma estimativa',
     fixInputs: 'Corrija os dados no formulário para ver a estimativa.'
