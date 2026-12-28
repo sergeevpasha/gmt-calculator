@@ -119,7 +119,7 @@ export default {
     electricity: 'Électricité',
     serviceFee: 'Frais de service',
     upgrade: 'Faut-il améliorer son efficacité\u202F?',
-    upgradeDetails: 'Comparez le coût de chaque amélioration GoMining et le temps nécessaire pour le compenser grâce aux économies d’électricité.',
+    upgradeDetails: 'Comparez le coût de chaque amélioration GoMining et le temps nécessaire pour le compenser grâce à ce qu’elle ajoute à votre paiement.',
     yearNote: 'Les estimations annuelles sont calculées sur 365 jours, sans réinvestissement.',
     empty: 'Aucune estimation pour le moment',
     fixInputs: 'Corrigez les valeurs du formulaire pour obtenir une estimation.'

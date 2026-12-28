@@ -119,7 +119,7 @@ export default {
     electricity: 'Electricidad',
     serviceFee: 'Tarifa de servicio',
     upgrade: '¿Compensa mejorar la eficiencia?',
-    upgradeDetails: 'Compara el coste de cada mejora y el tiempo que tardarías en recuperarlo con el ahorro de electricidad.',
+    upgradeDetails: 'Compara el coste de cada mejora y el tiempo que tardarías en recuperarlo con lo que añade a tu pago.',
     yearNote: 'Un año de la estimación equivale a 365 días sin reinversión.',
     empty: 'Aún no hay una estimación',
     fixInputs: 'Corrige los datos del formulario para ver una estimación.'

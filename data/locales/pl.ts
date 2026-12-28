@@ -119,7 +119,7 @@ export default {
     electricity: 'Energia elektryczna',
     serviceFee: 'Opłata serwisowa',
     upgrade: 'Czy warto ulepszyć koparkę?',
-    upgradeDetails: 'Sprawdź, ile GoMining pobiera za poprawę efektywności koparki i po jakim czasie oszczędność na prądzie pokryje koszt ulepszenia.',
+    upgradeDetails: 'Sprawdź, ile GoMining pobiera za poprawę efektywności koparki i po jakim czasie to, o ile ulepszenie zwiększa wypłatę, pokryje jego koszt.',
     yearNote: 'Szacunki roczne obejmują 365 dni bez reinwestycji.',
     empty: 'Brak szacunku',
     fixInputs: 'Popraw dane w formularzu, aby zobaczyć wynik.'
