@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useInvest } from '~/composables/useInvest'
 import type { HistoryPoint, MarketData } from '~/data/gomining'
+import { afterAnalyticsStart } from '~/utils/analytics'
 import { firstTimeThisVisit, minerPayouts, RETURNING_VIEW_KEY } from '~/utils/savedMiner'
 
 const { copy, formats } = useSiteLocale()
@@ -18,14 +19,18 @@ const status = ref<'loading' | 'ready' | 'error'>(props.points ? 'ready' : 'load
 const points = computed(() => props.points ?? loaded.value)
 const visible = computed(() => returning.value && miner.value !== null)
 
+const { gtag } = useGtag()
 let reported = false
-// One event per visit, without the miner's values, so the weekly report can count returning miners.
+// One event per visit, without the miner's values, so the weekly report can count returning miners. It waits
+// for the analytics plugin to grant consent: queued any earlier, it would stop nuxt-gtag from loading gtag.js.
 function report () {
   if (reported) { return }
   reported = true
-  let session: Storage | undefined
-  try { session = window.sessionStorage } catch {}
-  if (firstTimeThisVisit(session, RETURNING_VIEW_KEY)) { useGtag().gtag('event', 'returning_miner_view') }
+  afterAnalyticsStart(() => {
+    let session: Storage | undefined
+    try { session = window.sessionStorage } catch {}
+    if (firstTimeThisVisit(session, RETURNING_VIEW_KEY)) { gtag('event', 'returning_miner_view') }
+  })
 }
 
 onMounted(async () => {

@@ -202,7 +202,7 @@ function compile (file, id) {
 const returningSource = compile('components/ReturningMiner.vue', 'returning-miner')
 
 // Renders the returning view as the server does, then runs its mount hook as the browser would.
-async function renderReturning (page, locale, props) {
+async function renderReturning (page, locale, props, { analytics = loadModule('utils/analytics'), useGtag } = {}) {
   const formats = localeFormats(locale)
   const copy = loadModule(`data/locales/${locale}`).default
   const mounted = []
@@ -213,7 +213,8 @@ async function renderReturning (page, locale, props) {
     vue,
     'vue/server-renderer': serverRenderer,
     '~/composables/useInvest': { useInvest },
-    '~/utils/savedMiner': savedMiner
+    '~/utils/savedMiner': savedMiner,
+    '~/utils/analytics': analytics
   }
   vm.runInNewContext(returningSource, {
     exports,
@@ -223,14 +224,14 @@ async function renderReturning (page, locale, props) {
     onMounted: hook => mounted.push(hook),
     useSiteLocale: () => ({ copy: vue.shallowRef(copy), formats: vue.shallowRef(formats) }),
     useSavedMiner: page.useSavedMiner,
-    useGtag: () => ({ gtag: (...args) => events.push(args) }),
+    useGtag: useGtag ?? (() => ({ gtag: (...args) => events.push(args) })),
     $fetch: (url, options) => { requests.push({ url, options }); return Promise.resolve({ points: POINTS }) },
     AbortSignal,
     Intl,
     window: page.window
   })
   const html = await serverRenderer.renderToString(vue.createSSRApp(exports.default, { market: marketSnapshot, ...props }))
-  return { html, mounted, events, requests, copy, formats }
+  return { html, mounted, events, requests, copy, formats, analytics }
 }
 
 test('without a saved miner, the server and the browser render no returning view', async () => {
@@ -294,20 +295,90 @@ test('a returning visitor sees the saved miner\'s latest net payout and the chan
   }
 })
 
-test('the returning view sends one analytics event per visit, without the miner\'s values', async () => {
+test('the returning view sends one analytics event per visit, without the miner\'s values, once analytics has started', async () => {
   const local = memoryStorage({ [SAVED_MINER_KEY]: serializeMiner(MINER) })
   const session = memoryStorage()
   const first = await renderReturning(pageLoad(local, session), 'en', { points: POINTS })
   await Promise.all(first.mounted.map(hook => hook()))
+  // Nothing is queued before the analytics plugin has granted consent.
+  assert.deepEqual(first.events, [])
+  assert.equal(session.map.size, 0)
+  first.analytics.analyticsStarted()
   assert.deepEqual(first.events, [['event', 'returning_miner_view']])
 
   // A reload in the same visit sends nothing more; a new visit sends it again.
   const reload = await renderReturning(pageLoad(local, session), 'en', { points: POINTS })
   await Promise.all(reload.mounted.map(hook => hook()))
+  reload.analytics.analyticsStarted()
   assert.deepEqual(reload.events, [])
   const nextVisit = await renderReturning(pageLoad(local, memoryStorage()), 'en', { points: POINTS })
+  nextVisit.analytics.analyticsStarted()
+  // Once analytics has started, for example after moving between pages, the event goes out straight away.
   await Promise.all(nextVisit.mounted.map(hook => hook()))
   assert.deepEqual(nextVisit.events, [['event', 'returning_miner_view']])
+})
+
+// nuxt-gtag's own browser code, loaded as the page loads it, so the tests below exercise its rule that gtag.js
+// is injected only while the dataLayer holds nothing but its own `js` and `config` entries.
+function nuxtGtag (window) {
+  const runtime = resolve(root, 'node_modules/nuxt-gtag/dist/runtime')
+  const load = (file, imports) => {
+    const source = typescript.transpileModule(readFileSync(resolve(runtime, file), 'utf8'), { compilerOptions: { module: typescript.ModuleKind.CommonJS, target: typescript.ScriptTarget.ES2022 } }).outputText
+    const exports = {}
+    vm.runInNewContext(source, { exports, require: name => imports[name], window, process: { client: true, server: false }, console })
+    return exports
+  }
+  const scripts = []
+  const imports = {
+    useHead: head => scripts.push(...head.script.map(script => script.src)),
+    useRuntimeConfig: () => ({ public: { gtag: { id: 'G-TEST', config: {} } } })
+  }
+  const gtag = load('gtag.mjs', {})
+  const { useGtag } = load('composables/useGtag.mjs', { '../gtag.mjs': gtag, '#imports': imports })
+  // nuxt-gtag's plugin with `initialConsent: false`: the queue starts, the script waits for consent.
+  gtag.initGtag({ id: 'G-TEST', config: {} })
+  return { useGtag, scripts, queued: () => [...window.dataLayer].map(entry => entry[0] === 'event' ? [...entry] : entry[0]) }
+}
+
+// Loads the page as a browser does: nuxt-gtag starts its queue, the page mounts, then the analytics plugin runs
+// once Nuxt is ready.
+async function visitWithAnalytics (local, session) {
+  const page = pageLoad(local, session)
+  const gtag = nuxtGtag(page.window)
+  const analytics = loadModule('utils/analytics')
+  const ready = []
+  const plugin = loadModule('plugins/analytics.client', { defineNuxtPlugin: setup => setup, onNuxtReady: callback => ready.push(callback), useGtag: gtag.useGtag }, { '@vercel/analytics': { inject: () => {} }, '~/utils/analytics': analytics })
+  plugin.default({ runWithContext: callback => callback() })
+  const view = await renderReturning(page, 'en', { points: POINTS }, { analytics, useGtag: gtag.useGtag })
+  await Promise.all(view.mounted.map(hook => hook()))
+  const beforeReady = { scripts: [...gtag.scripts], queued: gtag.queued() }
+  for (const callback of ready) { callback() }
+  return { beforeReady, scripts: gtag.scripts, queued: gtag.queued() }
+}
+
+test('a returning visit still loads gtag.js and queues exactly one returning_miner_view after consent', async () => {
+  const script = 'https://www.googletagmanager.com/gtag/js?id=G-TEST'
+  const local = memoryStorage({ [SAVED_MINER_KEY]: serializeMiner(MINER) })
+  const session = memoryStorage()
+  const back = await visitWithAnalytics(local, session)
+  assert.deepEqual(back.beforeReady, { scripts: [], queued: ['js', 'config'] })
+  assert.deepEqual(back.scripts, [script])
+  assert.deepEqual(back.queued, ['js', 'config', ['event', 'returning_miner_view']])
+
+  // A reload in the same visit loads gtag.js and sends no second event.
+  const reload = await visitWithAnalytics(local, session)
+  assert.deepEqual([reload.scripts, reload.queued], [[script], ['js', 'config']])
+
+  // A new visitor's requests are unchanged: gtag.js with its page_view, and no returning event.
+  const fresh = await visitWithAnalytics(memoryStorage(), memoryStorage())
+  assert.deepEqual([fresh.scripts, fresh.queued], [[script], ['js', 'config']])
+
+  // The rule this guards against: anything queued before consent and nuxt-gtag injects no gtag.js.
+  const window = {}
+  const early = nuxtGtag(window)
+  window.dataLayer.push(['event', 'returning_miner_view'])
+  early.useGtag().grantConsent()
+  assert.deepEqual(early.scripts, [])
 })
 
 test('while the recorded series loads, the view already names the saved miner', async () => {
