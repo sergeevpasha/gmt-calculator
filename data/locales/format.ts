@@ -9,8 +9,8 @@ export function localeFormats (locale: Locale) {
     new Intl.NumberFormat(language, { style: 'currency', currency: 'USD', minimumFractionDigits, maximumFractionDigits }).format(value)
   const date = (value: string, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) =>
     new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' }).format(new Date(value))
-  const percent = (value: number) =>
-    new Intl.NumberFormat(language, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)
+  const percent = (value: number, digits = 1) =>
+    new Intl.NumberFormat(language, { style: 'percent', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
 
   return { language, number, money, date, percent }
 }

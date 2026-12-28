@@ -46,7 +46,7 @@ export default {
     language: 'Langue de la page',
     skip: 'Aller au contenu principal',
     imageAlt: 'GMT Calculator, calculateur de rentabilité pour les mineurs GoMining',
-    labels: { '/': 'Calculateur', '/upgrade-calculator': 'Améliorations', '/reinvestment-calculator': 'Réinvestissement', '/rewards': 'Récompenses quotidiennes', '/price-per-th': 'Prix par TH', '/maintenance-fee-calculator': 'Frais de maintenance', '/ai-miner-calculator': 'Miners IA', '/is-gomining-worth-it': 'Rentabilité' },
+    labels: { '/': 'Calculateur', '/upgrade-calculator': 'Améliorations', '/reinvestment-calculator': 'Réinvestissement', '/rewards': 'Récompenses quotidiennes', '/price-per-th': 'Prix par TH', '/maintenance-fee-calculator': 'Frais de maintenance', '/ai-miner-calculator': 'Miners IA', '/miner-subscription-calculator': 'Abonnements', '/is-gomining-worth-it': 'Rentabilité' },
     englishLink: 'En anglais',
     site: 'Site',
     calculatorFor: 'Calculateur de rentabilité pour',
