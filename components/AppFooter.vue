@@ -3,7 +3,7 @@ import { navigationPages } from '~/data/pages'
 import { LOCALES } from '~/data/locales/routes'
 
 const { copy, locale } = useSiteLocale()
-const pages = computed(() => navigationPages(locale.value))
+const pages = computed(() => navigationPages(locale.value, { footer: true }))
 </script>
 
 <template>

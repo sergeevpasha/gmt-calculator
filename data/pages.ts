@@ -1,4 +1,4 @@
-import { AI_MINER_PATHS, GUIDE_PATHS, LOCALIZED_PATHS, MAINTENANCE_PATHS, REINVESTMENT_PATHS, SUBSCRIPTION_PATHS, UPGRADE_PATHS } from './locales/routes'
+import { AI_MINER_PATHS, GUIDE_PATHS, LOCALIZED_PATHS, LOCK_PATHS, MAINTENANCE_PATHS, REINVESTMENT_PATHS, SUBSCRIPTION_PATHS, UPGRADE_PATHS } from './locales/routes'
 import type { Locale } from './locales/routes'
 
 // Every page of the site, in the order the header and footer list them. The sitemap is generated from
@@ -7,10 +7,14 @@ import type { Locale } from './locales/routes'
 // `changesWith` says what makes a page's content change, which is what its sitemap lastmod reports:
 // `deploy` pages change when the site is rebuilt. `payout` and `prices` pages also change
 // when the daily cron records a new payout or reads the latest catalog.
+//
+// `footerOnly` pages are linked from the footer and listed in the sitemap but left out of the header, whose
+// row of ten links is full in every language.
 export interface SitePage {
   path: string
   label: string
   changesWith: 'deploy' | 'payout' | 'prices'
+  footerOnly?: boolean
 }
 
 export const MINER_WARS_REWARDS_PATH = '/miner-wars-rewards'
@@ -25,6 +29,7 @@ export const SITE_PAGES: SitePage[] = [
   { path: MAINTENANCE_PATHS.en, label: 'Maintenance fees', changesWith: 'payout' },
   { path: AI_MINER_PATHS.en, label: 'AI miners', changesWith: 'prices' },
   { path: SUBSCRIPTION_PATHS.en, label: 'Subscriptions', changesWith: 'payout' },
+  { path: LOCK_PATHS.en, label: 'Token locks', changesWith: 'payout', footerOnly: true },
   { path: GUIDE_PATHS.en, label: 'Worth it?', changesWith: 'payout' }
 ]
 
@@ -36,8 +41,9 @@ export const SITEMAP_PAGES = [
   })
 ]
 
-export function navigationPages (locale: Locale) {
-  return SITE_PAGES.map((page) => {
+// The header's links by default; the footer passes `{ footer: true }` to list every page.
+export function navigationPages (locale: Locale, { footer = false } = {}) {
+  return SITE_PAGES.filter(page => footer || !page.footerOnly).map((page) => {
     const translation = LOCALIZED_PATHS.find(paths => paths.en === page.path)?.[locale]
     return { ...page, basePath: page.path, path: translation ?? page.path, language: translation ? locale : 'en' }
   })

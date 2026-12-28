@@ -29,6 +29,7 @@ const en = {
   timeLeft: 'Time left',
   yearsUnit: 'years',
   votes: (count: string) => `About ${count} veGOMINING votes`,
+  lockCalculator: 'See how the votes fall week by week and when each VIP level drops in the lock calculator',
   avatarDetails: 'GoMiner avatar and Platinum+',
   avatar: 'Active GoMiner avatar',
   avatars: {
@@ -110,6 +111,7 @@ const de: typeof en = {
   timeLeft: 'Restlaufzeit',
   yearsUnit: 'Jahre',
   votes: count => `Etwa ${count} veGOMINING-Stimmen`,
+  lockCalculator: 'Im Lock-Rechner sehen, wie die Stimmen Woche für Woche sinken und wann jede VIP-Stufe endet',
   avatarDetails: 'GoMiner-Avatar und Platinum+',
   avatar: 'Aktiver GoMiner-Avatar',
   avatars: {
@@ -191,6 +193,7 @@ const es: typeof en = {
   timeLeft: 'Tiempo restante',
   yearsUnit: 'años',
   votes: count => `Aproximadamente ${count} votos veGOMINING`,
+  lockCalculator: 'Mira en la calculadora de bloqueos cómo bajan los votos cada semana y cuándo pierdes cada nivel VIP',
   avatarDetails: 'Avatar GoMiner y Platinum+',
   avatar: 'Avatar GoMiner activo',
   avatars: {
@@ -272,6 +275,7 @@ const pt: typeof en = {
   timeLeft: 'Tempo restante',
   yearsUnit: 'anos',
   votes: count => `Cerca de ${count} votos veGOMINING`,
+  lockCalculator: 'Veja na calculadora de bloqueio como os votos caem semana a semana e quando cada nível VIP termina',
   avatarDetails: 'Avatar GoMiner e Platinum+',
   avatar: 'Avatar GoMiner ativo',
   avatars: {
@@ -353,6 +357,7 @@ const fr: typeof en = {
   timeLeft: 'Durée restante',
   yearsUnit: 'ans',
   votes: count => `Environ ${count} votes veGOMINING`,
+  lockCalculator: 'Voir dans le calculateur de blocage comment les votes baissent chaque semaine et quand chaque niveau VIP se perd',
   avatarDetails: 'Avatar GoMiner et Platinum+',
   avatar: 'Avatar GoMiner actif',
   avatars: {
@@ -434,6 +439,7 @@ const it: typeof en = {
   timeLeft: 'Durata residua',
   yearsUnit: 'anni',
   votes: count => `Circa ${count} voti veGOMINING`,
+  lockCalculator: 'Scopri nel calcolatore dei blocchi come calano i voti ogni settimana e quando perdi ogni livello VIP',
   avatarDetails: 'Avatar GoMiner e Platinum+',
   avatar: 'Avatar GoMiner attivo',
   avatars: {
@@ -515,6 +521,7 @@ const pl: typeof en = {
   timeLeft: 'Czas do końca blokady',
   yearsUnit: 'lata',
   votes: count => `Przybliżona liczba głosów veGOMINING: ${count}`,
+  lockCalculator: 'Zobacz w kalkulatorze blokady, jak głosy spadają co tydzień i kiedy tracisz każdy poziom VIP',
   avatarDetails: 'Awatar GoMiner i subskrypcja Platinum+',
   avatar: 'Aktywny awatar GoMiner',
   avatars: {
