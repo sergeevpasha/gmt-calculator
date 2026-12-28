@@ -17,6 +17,14 @@ export default defineNuxtConfig({
     }
   },
   devtools: { enabled: true },
+  experimental: {
+    // The app manifest (/_nuxt/builds/meta/<buildId>.json) only carries client-side route rules and
+    // the hourly check for a newer deploy, and the site has no route rules. Every page fetched it
+    // before its first navigation, and a failed fetch, or a 404 for HTML older than the latest
+    // deploy, turned the page into the noindex error page. A navigation after a deploy still reloads
+    // the page when its chunk is gone, through Nuxt's chunk-reload plugin.
+    appManifest: false
+  },
   runtimeConfig: {
     // When this build was made: the sitemap's lastmod for pages that change only with a deploy.
     builtAt: new Date().toISOString()
