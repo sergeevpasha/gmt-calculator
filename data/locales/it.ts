@@ -46,7 +46,7 @@ export default {
     language: 'Lingua della pagina',
     skip: 'Vai al contenuto principale',
     imageAlt: 'GMT Calculator, calcolatore di redditività per i miner GoMining',
-    labels: { '/': 'Calcolatore', '/upgrade-calculator': 'Upgrade', '/reinvestment-calculator': 'Reinvestimento', '/rewards': 'Ricompense giornaliere', '/price-per-th': 'Prezzo per TH', '/maintenance-fee-calculator': 'Costi di manutenzione', '/ai-miner-calculator': 'Miner AI', '/miner-subscription-calculator': 'Abbonamenti', '/is-gomining-worth-it': 'Conviene?' },
+    labels: { '/': 'Calcolatore', '/upgrade-calculator': 'Upgrade', '/reinvestment-calculator': 'Reinvestimento', '/rewards': 'Ricompense giornaliere', '/price-per-th': 'Prezzo per TH', '/maintenance-fee-calculator': 'Costi di manutenzione', '/ai-miner-calculator': 'Miner AI', '/miner-subscription-calculator': 'Abbonamenti', '/lock-calculator': 'Blocchi', '/is-gomining-worth-it': 'Conviene?' },
     englishLink: 'In inglese',
     site: 'Sito',
     calculatorFor: 'Calcolatore di redditività per',
