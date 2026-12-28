@@ -230,6 +230,21 @@ export default {
     perTh: 'Per TH',
     btc: 'BTC price'
   },
+  returning: {
+    miner: (efficiency: number, power: string, discount: string) => `${efficiency} W / TH · ${power} TH · ${discount} discount`,
+    latest: (date: string) => `Net payout on ${date} (UTC)`,
+    latestDetails: (sats: string, rate: string) => `GoMining paid ${sats} sat / TH that day at ${rate} BTC. This is what your miner kept after electricity and service fees with your discount.`,
+    change: (date: string) => `Change from ${date} (UTC)`,
+    changeDetails: (usd: string, date: string) => `${usd} on ${date}, the payout recorded before.`,
+    title: 'Welcome back: your saved miner',
+    savedHere: 'Kept in this browser only and filled in below.',
+    savedNote: 'Saved in this browser only, for your next visit.',
+    forget: 'Forget this miner',
+    oneDay: 'Only one payout day is recorded so far, so there is no earlier day to compare with yet.',
+    loading: 'Loading the latest recorded payout…',
+    error: 'The recorded payouts are unavailable right now. Your miner is still filled in below.',
+    empty: 'No payout is recorded yet. Your miner is filled in below.'
+  },
   sources: {
     endpointPayout: 'Payout, fees and BTC rate',
     endpointPrices: 'Miner prices',

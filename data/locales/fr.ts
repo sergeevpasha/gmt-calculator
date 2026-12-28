@@ -216,6 +216,21 @@ export default {
     perTh: 'Par TH',
     btc: 'Cours du BTC'
   },
+  returning: {
+    miner: (efficiency: number, power: string, discount: string) => `${efficiency} W/TH · ${power} TH · réduction de ${discount}`,
+    latest: (date: string) => `Versement net du ${date} (UTC)`,
+    latestDetails: (sats: string, rate: string) => `Ce jour-là, GoMining a versé ${sats} sat/TH avec un BTC à ${rate}. C’est ce que votre mineur a conservé après les frais d’électricité et de service, avec votre réduction.`,
+    change: (date: string) => `Évolution depuis le ${date} (UTC)`,
+    changeDetails: (usd: string, date: string) => `${usd} le ${date}, le versement enregistré précédent.`,
+    title: 'Bon retour : votre mineur enregistré',
+    savedHere: 'Conservé uniquement dans ce navigateur et prérempli ci-dessous.',
+    savedNote: 'Conservé uniquement dans ce navigateur pour votre prochaine visite.',
+    forget: 'Oublier ce mineur',
+    oneDay: 'Un seul jour de versement est enregistré pour l’instant, il n’y a donc pas encore de jour précédent à comparer.',
+    loading: 'Chargement du dernier versement enregistré…',
+    error: 'Les versements enregistrés sont momentanément indisponibles. Votre mineur reste prérempli ci-dessous.',
+    empty: 'Aucun versement n’est encore enregistré. Votre mineur est prérempli ci-dessous.'
+  },
   sources: {
     endpointPayout: 'Versement, frais et cours du BTC',
     endpointPrices: 'Prix des mineurs',

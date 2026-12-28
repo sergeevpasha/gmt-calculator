@@ -9,13 +9,17 @@ const { copy, formats } = useSiteLocale()
 const props = defineProps<{ btcPrice: number, reward: number | null, market: MarketData }>()
 const { nftProfitCalculator, upgradeOptions, readMinerInputs, minEfficiency, maxEfficiency, maxPower } = useInvest(() => props.market)
 const { percentOff } = useUpgradeOffer()
+const { miner: savedMiner, restore, save, forget } = useSavedMiner()
 const lowestEfficiency = computed(() => minEfficiency())
 const highestEfficiency = computed(() => maxEfficiency())
 const powerLimit = computed(() => maxPower())
 const soldEfficiency = computed(() => props.market.referenceEfficiency)
-const selectedNftEfficiency = ref<number | ''>(15)
-const selectedNftPower = ref<number | ''>(1)
-const nftUserDiscount = ref<number | ''>(10)
+const DEFAULT_MINER = { efficiency: 15, power: 1, discount: 10 }
+const selectedNftEfficiency = ref<number | ''>(DEFAULT_MINER.efficiency)
+const selectedNftPower = ref<number | ''>(DEFAULT_MINER.power)
+const nftUserDiscount = ref<number | ''>(DEFAULT_MINER.discount)
+// Set once the visitor types in a field: the defaults are not their miner, so only their own entry is saved.
+const edited = ref(false)
 const result = ref<MiningEstimate | null>(null)
 const upgrades = ref<UpgradeOption[]>([])
 const investment = computed(() => result.value ? result.value.price : 0)
@@ -39,7 +43,28 @@ function calculate () {
   const { efficiency, power, discount } = miner
   result.value = nftProfitCalculator(efficiency, power, discount, props.reward, props.btcPrice)
   upgrades.value = upgradeOptions(efficiency, power, discount, percentOff.value)
+  if (edited.value) { save(miner) }
 }
+
+function fill ({ efficiency, power, discount }: typeof DEFAULT_MINER) {
+  selectedNftEfficiency.value = efficiency
+  selectedNftPower.value = power
+  nftUserDiscount.value = discount
+}
+
+// A miner saved on an earlier visit replaces the defaults once the page is interactive. The server always renders
+// the defaults, so the HTML is the same for every visitor and crawler.
+onMounted(() => {
+  const saved = restore({ minEfficiency: lowestEfficiency.value, maxEfficiency: highestEfficiency.value, maxPower: powerLimit.value })
+  if (saved) { fill(saved) }
+})
+
+// Forgetting the miner, here or in the returning view, puts the calculator back to what a new visitor sees.
+watch(savedMiner, (value) => {
+  if (value) { return }
+  edited.value = false
+  fill(DEFAULT_MINER)
+})
 
 // Recalculates whenever anything it reads changes: the fields above, the market assumptions, GoMining's data or
 // the upgrade promo code.
@@ -47,7 +72,7 @@ watchEffect(calculate)
 </script>
 <template>
   <div class="grid grid-cols-[355px_minmax(0,1fr)] gap-6 [align-items:start] to-1100:grid-cols-[310px_minmax(0,1fr)] to-1100:gap-[18px] to-800:grid-cols-1">
-    <form class="rounded-2xl border border-border bg-panel p-[26px] to-1100:p-[22px] to-480:p-5">
+    <form class="rounded-2xl border border-border bg-panel p-[26px] to-1100:p-[22px] to-480:p-5" @input="edited = true">
       <div class="mb-[7px] flex items-center gap-2.5">
         <AppIcon name="chip" class="h-[19px] w-[19px] text-purple" /><h2 class="text-[17px] font-[550] tracking-[-.3px]">
           {{ copy.nft.heading }}
@@ -86,6 +111,12 @@ watchEffect(calculate)
           unit="%"
         />
       </div>
+      <p v-if="savedMiner" class="mb-[15px] flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-[1.5] text-dim" data-saved-miner-note>
+        {{ copy.returning.savedNote }}
+        <button type="button" class="transition-control focus-ring rounded-sm text-purple underline decoration-[#a68aff66] underline-offset-[3px] hover:text-text" @click="forget">
+          {{ copy.returning.forget }}
+        </button>
+      </p>
       <p v-if="error" class="mb-[15px] text-[14px] leading-[1.5] text-[#ffb0b6]" role="alert">
         {{ error }}
       </p>
