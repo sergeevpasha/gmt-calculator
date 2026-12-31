@@ -11,9 +11,9 @@ import { loadModule } from './load-module.mjs'
 const gomining = loadModule('data/gomining')
 const { marketSnapshot, normalizeMarket, parseSnapshot } = gomining
 const aiMiner = loadModule('utils/aiMiner')
-const { estimateAiMiner, netPerTfDayToPayBack, TERM_DAYS_PER_MONTH } = aiMiner
+const { AI_CREDIT_RATE, aiCreditsPerDay, estimateAiMiner, netPerTfDayToPayBack, TERM_DAYS_PER_MONTH } = aiMiner
 const aiMinerLocales = loadModule('data/locales/ai-miner')
-const { aiMinerCopy, aiMinerSources } = aiMinerLocales
+const { aiCreditSources, aiMinerCopy, aiMinerSources } = aiMinerLocales
 const routes = loadModule('data/locales/routes')
 const { AI_MINER_PATHS, findLocalizedPage } = routes
 const { localeFormats } = loadModule('data/locales/format')
@@ -98,6 +98,26 @@ test('a deal that maintenance outweighs never pays back, and bad input yields no
   close(netPerTfDayToPayBack({ power: 1, priceUsd: 23.99 }), 23.99 / 365, 'break-even')
 })
 
+test('without a deal a miner brings GoMining’s AI credits: 16.484 per TF a day, one data entry', () => {
+  assert.deepEqual(plain(AI_CREDIT_RATE), { creditsPerTfDay: 16.484, read: '2026-12-31' })
+  close(aiCreditsPerDay(1), 16.484, '1 TF')
+  close(aiCreditsPerDay(100), 1648.4, '100 TF')
+  close(aiCreditsPerDay(128), 2109.952, '128 TF')
+  close(aiCreditsPerDay(10), 164.84, 'an Other size of 10 TF')
+  close(aiCreditsPerDay(2.5), 41.21, 'an Other size of 2.5 TF')
+  // A rate change is that one entry: the figure follows it.
+  close(aiCreditsPerDay(100, 17), 1700, 'another rate')
+  for (const power of [0, -1, NaN, Infinity]) { assert.equal(aiCreditsPerDay(power), null, String(power)) }
+
+  // One decimal with each locale's separators.
+  const shown = locale => [1, 100, 128].map(power => localeFormats(locale).number(aiCreditsPerDay(power), 1, 1))
+  assert.deepEqual(shown('en'), ['16.5', '1,648.4', '2,110.0'])
+  assert.deepEqual(shown('de'), ['16,5', '1.648,4', '2.110,0'])
+  for (const locale of LOCALES) {
+    assert.equal(shown(locale)[1].replace(/[^0-9]/g, ''), '16484', locale)
+  }
+})
+
 test('the catalog keeps AI miners apart and leaves every Bitcoin figure as it was', () => {
   const withAi = parseSnapshot(rawCatalog)
   const without = parseSnapshot(snapshot)
@@ -159,6 +179,17 @@ test('every language edition has the full copy, its own metadata and working sou
     assert.ok(copy.catalogRead('DATE').includes('DATE'), locale)
     assert.ok(copy.catalogHint('DATE', '0,43').includes('0,43'), locale)
     assert.ok(copy.energyHint('0,43').includes('0,43'), locale)
+    assert.ok(copy.creditsHint('16.484', 'DATE').includes('16.484') && copy.creditsHint('16.484', 'DATE').includes('DATE'), locale)
+    assert.ok(copy.choiceSources('DATE').includes('DATE'), locale)
+    assert.equal(copy.choice.length, 6, locale)
+    // The intro, the description, the note for a deal ending before payback and both payback explanations name USDC.
+    for (const text of [copy.intro, copy.description, copy.termShort, copy.paybackHint, copy.formula[1]]) {
+      assert.match(text, /USDC/, locale)
+    }
+    const credits = aiCreditSources(locale)
+    assert.equal(credits.length, 2)
+    assert.match(credits[0].url, /^https:\/\/gomining\.com\/([a-z]{2}\/)?blog\/gomining-ai-credits$/)
+    assert.match(credits[1].url, /^https:\/\/docs\.gomining\.com\/[a-zA-Z-]+\/product\/miners\/ai-credits$/)
     const sources = aiMinerSources(locale)
     assert.equal(sources.length, 4)
     for (const source of sources) {
@@ -168,6 +199,11 @@ test('every language edition has the full copy, its own metadata and working sou
   assert.equal(titles.size, 7)
   assert.equal(aiMinerSources('pl')[0].url, 'https://docs.gomining.com/en/product/miners/ai-miners')
   assert.equal(aiMinerSources('pt')[1].url, 'https://gomining.com/br/ai-miners')
+  // GoMining's AI credit post and FAQ in the visitor's language; neither has a Polish edition.
+  assert.deepEqual(plain(aiCreditSources('de').map(source => source.url)), ['https://gomining.com/de/blog/gomining-ai-credits', 'https://docs.gomining.com/de/product/miners/ai-credits'])
+  assert.deepEqual(plain(aiCreditSources('pt').map(source => source.url)), ['https://gomining.com/br/blog/gomining-ai-credits', 'https://docs.gomining.com/pt-BR/product/miners/ai-credits'])
+  assert.deepEqual(plain(aiCreditSources('pl')), plain(aiCreditSources('en')))
+  assert.deepEqual(plain(aiCreditSources('en').map(source => source.url)), ['https://gomining.com/blog/gomining-ai-credits', 'https://docs.gomining.com/en/product/miners/ai-credits'])
 })
 
 async function renderAiMinerPage (locale, query, market) {
@@ -261,4 +297,56 @@ test('the page explains what to enter before a deal, and falls back without GoMi
   assert.ok(fallback.html.includes(' selected>Andere Größe</option>'))
   const { money } = localeFormats('de')
   assert.ok(text(fallback.html).includes(`${money(0.5)} ${aiMinerCopy.de.netPerDay}`), 'own size without an energy factor')
+})
+
+test('every language shows a size’s AI credits before any deal, unmoved by the discount', async () => {
+  const market = normalizeMarket(parseSnapshot(rawCatalog), 'live')
+  for (const locale of LOCALES) {
+    const copy = aiMinerCopy[locale]
+    const { number, date } = localeFormats(locale)
+    const read = date('2026-12-31T12:00:00Z')
+    const hint = copy.creditsHint(number(16.484, 3), read)
+    for (const [query, credits] of [[{ size: '1' }, 16.484], [{ size: '100' }, 1648.4], [{ size: '128' }, 2109.952], [{ size: '128', discount: '40' }, 2109.952], [{}, 16 * 16.484]]) {
+      const page = text((await renderAiMinerPage(locale, query, market)).html)
+      assert.ok(page.includes(`${number(credits, 1, 1)} ${copy.creditsPerDay}`), `${locale} ${JSON.stringify(query)}`)
+      assert.ok(page.includes(text(hint)), `${locale} rate label`)
+      assert.ok(page.includes(copy.empty), `${locale} no deal yet`)
+    }
+    // An Other size needs only its TF.
+    const other = text((await renderAiMinerPage(locale, { size: '10' }, market)).html)
+    assert.ok(other.includes(`${number(164.84, 1, 1)} ${copy.creditsPerDay}`), `${locale} other size`)
+    const zero = text((await renderAiMinerPage(locale, { size: '0' }, market)).html)
+    assert.ok(zero.includes(copy.creditsMissing), `${locale} no size`)
+
+    // The section gives GoMining's rules and cites its post and FAQ with the read date.
+    const { html } = await renderAiMinerPage(locale, {}, market)
+    const page = text(html)
+    assert.ok(page.includes(copy.choiceTitle), locale)
+    for (const rule of copy.choice) { assert.ok(page.includes(text(rule)), `${locale} rule`) }
+    assert.ok(page.includes(text(copy.choiceSources(read))), `${locale} read date`)
+    for (const source of aiCreditSources(locale)) { assert.ok(html.includes(`href="${source.url}"`), `${locale} ${source.url}`) }
+  }
+  const en = text((await renderAiMinerPage('en', { size: '128' }, market)).html)
+  assert.ok(en.includes(`2,110.0 ${aiMinerCopy.en.creditsPerDay}`))
+})
+
+test('a deal that ends before payback says the miner then brings AI credits, and no discount reads $0.00', async () => {
+  const market = normalizeMarket(parseSnapshot(rawCatalog), 'live')
+  const query = { size: '128', rate: '0.035', energy: '0.05', service: '0.0025', term: '12' }
+  for (const locale of LOCALES) {
+    const copy = aiMinerCopy[locale]
+    const { money } = localeFormats(locale)
+    const { html } = await renderAiMinerPage(locale, query, market)
+    const page = text(html)
+    assert.ok(page.includes(text(copy.termShort)), `${locale} term short`)
+    assert.ok(page.includes(text(copy.paybackHint)), `${locale} payback hint`)
+    assert.ok(page.includes(text(copy.formula[1])), `${locale} payback explanation`)
+    const [, ...rows] = breakdownRows(html)
+    const byLabel = Object.fromEntries(rows.map(([label, ...values]) => [label, values]))
+    assert.deepEqual(byLabel[copy.discountRow], [money(0), money(0), money(0)], `${locale} no discount`)
+    assert.ok(!page.includes(`−${money(0)}`), `${locale} no −0`)
+    // A deal without maintenance fees leaves no negative zero either.
+    const free = text((await renderAiMinerPage(locale, { size: '128', rate: '0.035' }, market)).html)
+    assert.ok(!free.includes(`−${money(0)}`), `${locale} free deal`)
+  }
 })

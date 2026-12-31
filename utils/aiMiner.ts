@@ -85,6 +85,17 @@ export function estimateAiMiner (miner: AiMiner, deal: AiMinerDeal): AiMinerEsti
   }
 }
 
+// Without a deal an AI miner brings AI credits instead of USDC: GoMining's rate per TF per day, after maintenance, and
+// the day it was read. The final amount depends on the miner's maintenance discounts, by an amount GoMining doesn't
+// publish, and the rate may change. Credits have no monetary value, so they stay out of the payout, ROI and payback.
+// https://docs.gomining.com/en/product/miners/ai-credits
+export const AI_CREDIT_RATE = { creditsPerTfDay: 16.484, read: '2026-12-31' }
+
+// AI credits a day for a miner of `power` TF without a deal, or null for a power that isn't above zero.
+export function aiCreditsPerDay (power: number, creditsPerTfDay = AI_CREDIT_RATE.creditsPerTfDay) {
+  return Number.isFinite(power) && power > 0 ? power * creditsPerTfDay : null
+}
+
 // The net payout per TF per day that pays the price back in `days`: what a deal has to leave after maintenance.
 export function netPerTfDayToPayBack ({ power, priceUsd }: Pick<AiMiner, 'power' | 'priceUsd'>, days = DAYS_PER_YEAR) {
   return priceUsd / power / days
