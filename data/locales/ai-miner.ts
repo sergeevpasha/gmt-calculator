@@ -4,10 +4,10 @@ import type { Locale } from './routes'
 // (Payout, Maintenance, Net reward, Annual ROI, Term, Rate), so a visitor can match each field to the deal screen.
 const en = {
   title: 'GoMining AI miner calculator: payout, ROI and payback',
-  description: "Estimate a GoMining AI miner's daily payout after electricity and service, its annual ROI and payback from GoMining's prices and your deal's rate.",
+  description: "Estimate a GoMining AI miner's USDC payout under a deal after electricity and service, its ROI and payback, and the AI credits it brings without a deal.",
   headingPrefix: 'GoMining',
   heading: 'AI miner calculator',
-  intro: "An AI miner is NVIDIA GPU power, measured in TF, that you rent to a compute buyer under a fixed-term deal. Pick a size at GoMining's price, enter the rate and fees from the deal you see in the app, and see what it pays after maintenance, its annual ROI and how long it takes to pay back.",
+  intro: "An AI miner is NVIDIA GPU power, measured in TF. Under a fixed-term deal you rent it to a compute buyer for daily USDC payouts; without a deal it brings AI credits, a budget for requests to AI models. Pick a size at GoMining's price to see its AI credits, then enter the rate and fees from a deal you see in the app to see what it pays after maintenance, its annual ROI and how long it takes to pay back.",
   miner: 'Your AI miner',
   size: 'Miner size',
   otherSize: 'Other size',
@@ -51,9 +51,10 @@ const en = {
   payback: 'Payback',
   paybackDays: (days: string) => `${days} days`,
   paybackNever: 'Never at this deal: maintenance takes the whole payout.',
+  paybackHint: 'Payback counts days under a deal only: between deals the miner brings AI credits instead of USDC, and those days add nothing to it.',
   termNet: (months: string) => `Net reward over ${months} months`,
   termShare: (share: string) => `${share} of the price`,
-  termShort: 'The deal ends before the miner pays for itself. The price isn’t refunded when it ends; you can then pick another deal.',
+  termShort: 'The deal ends before the miner pays for itself. The price isn’t refunded when it ends. Until you pick another deal, the miner brings AI credits instead of USDC, and those days add nothing to payback.',
   termCovers: 'The deal pays back the price before it ends.',
   catalog: 'GoMining’s AI miner prices',
   catalogHint: (date: string, watts: string) => `From GoMining’s public catalog, read ${date}. Every size uses ${watts} W per TF.`,
@@ -67,9 +68,27 @@ const en = {
   method: 'How the calculator works',
   formula: [
     'Payout is the deal’s rate per TF per day × TF. Electricity is TF × W per TF × 24 ÷ 1,000 × the energy rate per kWh, and service is the service rate per TF per day × TF. Your maintenance discount comes off both. The net reward is the payout minus maintenance.',
-    'Annual ROI follows GoMining’s definition: net reward per day × 365 ÷ purchase price × 100. Payback is the price ÷ the net reward per day, rounded up to whole days.',
+    'Annual ROI follows GoMining’s definition: net reward per day × 365 ÷ purchase price × 100. Payback is the price ÷ the net reward per day, rounded up to whole days, and counts days under a deal only: between deals the miner brings AI credits instead of USDC, and those days add nothing to it.',
     'The price and the energy factor are GoMining’s figures. The rate, the fees, the discount and the term are yours, from the deal you choose. A buyer’s rate is not a promise from GoMining, and a first deal may pay out less than the price.'
   ],
+  creditsTitle: 'Without a deal: AI credits',
+  creditsPerDay: 'AI credits a day',
+  creditsHint: (rate: string, date: string) => `GoMining’s rate after maintenance: ${rate} AI credits per TF a day, read ${date}. Your maintenance discounts change the final amount and GoMining may change the rate, so the discount field doesn’t move this figure. AI credits have no USD value, so they stay out of the payout, ROI and payback.`,
+  creditsMissing: 'Enter the miner’s computing power to see the AI credits it brings without a deal.',
+  choiceTitle: 'A deal or AI credits?',
+  choice: [
+    'Each AI miner brings one or the other: under a deal, daily payouts in USDC; without a deal, daily AI credits. With several miners, some can be on deals while the others bring credits.',
+    'Choosing a deal switches the miner to USDC from that day: no credits on that day or while the deal runs. When the deal ends, it brings credits again until you choose a new deal, if one is available.',
+    'Credits are added once a day, with the daily AI miner calculation. Maintenance is taken from them before they reach your balance: there’s no separate charge, and no GOMINING is taken, even if you pay maintenance in tokens.',
+    'The balance and history are under Mining → AI credits in the app. Rewards shows them on their own line, outside your total rewards.',
+    'AI credits are a budget for requests to AI models, in AI chat and through the API, both marked Coming soon in the app. They aren’t money or crypto and have no monetary value: you can’t buy, withdraw, transfer, sell, exchange or redeem them.',
+    'If you sell the miner, the credits you’ve received stay yours, and a miner listed for sale without a deal keeps bringing them.'
+  ],
+  choiceSources: (date: string) => `GoMining’s rules, read ${date}`,
+  creditSources: {
+    post: 'AI Credits Are Live in the GoMining App, December 30, 2026',
+    faq: 'AI Credits FAQ'
+  },
   sourcesTitle: (date: string) => `GoMining sources, read ${date}`,
   sources: {
     docs: 'AI miners and annual ROI',
@@ -88,10 +107,10 @@ type AiMinerCopy = typeof en
 
 const de: AiMinerCopy = {
   title: 'GoMining AI-Miner-Rechner: Auszahlung, ROI und Amortisation',
-  description: 'Berechnen Sie die tägliche Auszahlung eines GoMining AI-Miners nach Strom und Service, den jährlichen ROI und die Amortisation aus GoMining-Preisen und Ihrem Vertragssatz.',
+  description: 'Berechnen Sie die USDC-Auszahlung eines GoMining AI-Miners im Vertrag nach Strom und Service, ROI und Amortisation sowie seine AI-Credits ohne Vertrag.',
   headingPrefix: 'GoMining:',
   heading: 'AI-Miner-Rechner',
-  intro: 'Ein AI-Miner ist NVIDIA-GPU-Leistung in TF, die Sie über einen befristeten Vertrag an einen Käufer von Rechenleistung vermieten. Wählen Sie eine Größe zum GoMining-Preis, übernehmen Sie Vergütungssatz und Gebühren aus dem Vertrag in der App und sehen Sie die Auszahlung nach Wartung, den jährlichen ROI und die Amortisationsdauer.',
+  intro: 'Ein AI-Miner ist NVIDIA-GPU-Leistung in TF. Mit einem befristeten Vertrag vermieten Sie sie an einen Käufer von Rechenleistung und erhalten tägliche Auszahlungen in USDC; ohne Vertrag bringt sie AI-Credits, ein Budget für Anfragen an AI-Modelle. Wählen Sie eine Größe zum GoMining-Preis, um ihre AI-Credits zu sehen, und übernehmen Sie dann Vergütungssatz und Gebühren aus einem Vertrag in der App: Sie sehen die Auszahlung nach Wartung, den jährlichen ROI und die Amortisationsdauer.',
   miner: 'Ihr AI-Miner',
   size: 'Größe des Miners',
   otherSize: 'Andere Größe',
@@ -135,9 +154,10 @@ const de: AiMinerCopy = {
   payback: 'Amortisation',
   paybackDays: days => `${days} Tage`,
   paybackNever: 'Bei diesem Vertrag nie: Die Wartung verbraucht die ganze Auszahlung.',
+  paybackHint: 'Die Amortisation zählt nur Tage im Vertrag: Zwischen zwei Verträgen bringt der Miner AI-Credits statt USDC, und diese Tage tragen nichts dazu bei.',
   termNet: months => `Netto-Belohnung über ${months} Monate`,
   termShare: share => `${share} des Preises`,
-  termShort: 'Der Vertrag endet, bevor sich der Miner amortisiert hat. Der Kaufpreis wird am Vertragsende nicht erstattet; danach können Sie einen anderen Vertrag wählen.',
+  termShort: 'Der Vertrag endet, bevor sich der Miner amortisiert hat. Der Kaufpreis wird am Vertragsende nicht erstattet. Bis Sie einen anderen Vertrag wählen, bringt der Miner AI-Credits statt USDC, und diese Tage tragen nichts zur Amortisation bei.',
   termCovers: 'Der Vertrag spielt den Preis vor seinem Ende wieder ein.',
   catalog: 'AI-Miner-Preise von GoMining',
   catalogHint: (date, watts) => `Aus dem öffentlichen Katalog von GoMining, abgerufen am ${date}. Jede Größe rechnet mit ${watts} W pro TF.`,
@@ -151,9 +171,27 @@ const de: AiMinerCopy = {
   method: 'So rechnet der Rechner',
   formula: [
     'Die Auszahlung ist der Vergütungssatz pro TF und Tag × TF. Strom ist TF × W pro TF × 24 ÷ 1.000 × Energiepreis pro kWh, Service ist der Servicesatz pro TF und Tag × TF. Ihr Wartungsrabatt gilt für beides. Die Netto-Belohnung ist die Auszahlung abzüglich Wartung.',
-    'Der jährliche ROI folgt der Definition von GoMining: Netto-Belohnung pro Tag × 365 ÷ Kaufpreis × 100. Die Amortisation ist der Preis ÷ Netto-Belohnung pro Tag, aufgerundet auf ganze Tage.',
+    'Der jährliche ROI folgt der Definition von GoMining: Netto-Belohnung pro Tag × 365 ÷ Kaufpreis × 100. Die Amortisation ist der Preis ÷ Netto-Belohnung pro Tag, aufgerundet auf ganze Tage. Die Amortisation zählt nur Tage im Vertrag: Zwischen zwei Verträgen bringt der Miner AI-Credits statt USDC, und diese Tage tragen nichts dazu bei.',
     'Preis und Energiefaktor sind Angaben von GoMining. Vergütungssatz, Gebühren, Rabatt und Laufzeit sind Ihre Angaben aus dem gewählten Vertrag. Der Satz eines Käufers ist kein Versprechen von GoMining, und ein erster Vertrag kann weniger auszahlen als den Kaufpreis.'
   ],
+  creditsTitle: 'Ohne Vertrag: AI-Credits',
+  creditsPerDay: 'AI-Credits pro Tag',
+  creditsHint: (rate, date) => `Satz von GoMining nach Wartung: ${rate} AI-Credits pro TF und Tag, abgerufen am ${date}. Ihre Wartungsrabatte ändern den endgültigen Betrag, und GoMining kann den Satz ändern; das Rabattfeld verändert diese Zahl daher nicht. AI-Credits haben keinen Wert in USD und fließen weder in die Auszahlung noch in ROI oder Amortisation ein.`,
+  creditsMissing: 'Geben Sie die Rechenleistung des Miners ein, um die AI-Credits zu sehen, die er ohne Vertrag bringt.',
+  choiceTitle: 'Vertrag oder AI-Credits?',
+  choice: [
+    'Jeder AI-Miner bringt das eine oder das andere: mit Vertrag tägliche Auszahlungen in USDC, ohne Vertrag täglich AI-Credits. Mit mehreren Minern können einige im Vertrag sein, während andere Credits bringen.',
+    'Wenn Sie einen Vertrag wählen, wechselt der Miner ab diesem Tag zu USDC: keine Credits an diesem Tag und während der Laufzeit. Endet der Vertrag, bringt er wieder Credits, bis Sie einen neuen Vertrag wählen, falls einer verfügbar ist.',
+    'Credits werden einmal am Tag mit der täglichen Berechnung der AI-Miner gutgeschrieben. Die Wartung wird abgezogen, bevor sie Ihr Guthaben erreichen: Es gibt keine eigene Abbuchung, und es wird kein GOMINING genommen, auch wenn Sie die Wartung in Token bezahlen.',
+    'Guthaben und Verlauf finden Sie in der App unter Mining → AI-Credits. Belohnung zeigt sie in einer eigenen Zeile, außerhalb Ihrer Gesamtbelohnungen.',
+    'AI-Credits sind ein Budget für Anfragen an AI-Modelle, im AI-Chat und über die API, die in der App beide als „Demnächst“ markiert sind. Sie sind weder Geld noch Kryptowährung und haben keinen Geldwert: Sie können sie nicht kaufen, auszahlen, übertragen, verkaufen, tauschen oder einlösen.',
+    'Verkaufen Sie den Miner, bleiben die erhaltenen Credits bei Ihnen, und ein ohne Vertrag zum Verkauf gelisteter Miner bringt weiter Credits.'
+  ],
+  choiceSources: date => `Regeln von GoMining, abgerufen am ${date}`,
+  creditSources: {
+    post: 'AI-Credits jetzt in der GoMining-App, 30. Dezember 2026',
+    faq: 'FAQ zu AI-Credits'
+  },
   sourcesTitle: date => `Quellen von GoMining, abgerufen am ${date}`,
   sources: {
     docs: 'AI-Miner und jährlicher ROI',
@@ -170,10 +208,10 @@ const de: AiMinerCopy = {
 
 const es: AiMinerCopy = {
   title: 'Calculadora de miner de IA de GoMining: pago, ROI y recuperación',
-  description: 'Calcula el pago diario de un miner de IA de GoMining tras electricidad y servicio, su ROI anual y su recuperación con los precios de GoMining y la tarifa de tu contrato.',
+  description: 'Calcula el pago en USDC de un miner de IA de GoMining con contrato tras electricidad y servicio, su ROI y recuperación, y los créditos de IA que da sin contrato.',
   headingPrefix: 'Calculadora de',
   heading: 'miner de IA',
-  intro: 'Un miner de IA es potencia de GPU NVIDIA, medida en TF, que alquilas a un comprador de cómputo con un contrato de plazo fijo. Elige un tamaño al precio de GoMining, introduce la tarifa y las comisiones del contrato que ves en la app y consulta el pago tras el mantenimiento, el ROI anual y el tiempo de recuperación.',
+  intro: 'Un miner de IA es potencia de GPU NVIDIA, medida en TF. Con un contrato de plazo fijo la alquilas a un comprador de cómputo y recibes pagos diarios en USDC; sin contrato te da créditos de IA, un presupuesto para solicitudes a modelos de IA. Elige un tamaño al precio de GoMining para ver sus créditos de IA e introduce la tarifa y las comisiones de un contrato que ves en la app para consultar el pago tras el mantenimiento, el ROI anual y el tiempo de recuperación.',
   miner: 'Tu miner de IA',
   size: 'Tamaño del miner',
   otherSize: 'Otro tamaño',
@@ -217,9 +255,10 @@ const es: AiMinerCopy = {
   payback: 'Recuperación',
   paybackDays: days => `${days} días`,
   paybackNever: 'Nunca con este contrato: el mantenimiento se lleva todo el pago.',
+  paybackHint: 'La recuperación solo cuenta los días con contrato: entre contratos el miner da créditos de IA en lugar de USDC, y esos días no le suman nada.',
   termNet: months => `Recompensa neta en ${months} meses`,
   termShare: share => `${share} del precio`,
-  termShort: 'El contrato termina antes de que el miner se pague solo. El precio de compra no se reembolsa al terminar; después puedes elegir otro contrato.',
+  termShort: 'El contrato termina antes de que el miner se pague solo. El precio de compra no se reembolsa al terminar. Hasta que elijas otro contrato, el miner da créditos de IA en lugar de USDC, y esos días no suman nada a la recuperación.',
   termCovers: 'El contrato recupera el precio antes de terminar.',
   catalog: 'Precios de los miners de IA de GoMining',
   catalogHint: (date, watts) => `Del catálogo público de GoMining, consultado el ${date}. Todos los tamaños usan ${watts} W por TF.`,
@@ -233,9 +272,27 @@ const es: AiMinerCopy = {
   method: 'Cómo calcula la calculadora',
   formula: [
     'El pago es la tarifa del contrato por TF al día × TF. La electricidad es TF × W por TF × 24 ÷ 1000 × el precio de la energía por kWh, y el servicio es la tarifa de servicio por TF al día × TF. Tu descuento de mantenimiento se aplica a ambos. La recompensa neta es el pago menos el mantenimiento.',
-    'El ROI anual sigue la definición de GoMining: recompensa neta al día × 365 ÷ precio de compra × 100. La recuperación es el precio ÷ la recompensa neta al día, redondeada al día entero superior.',
+    'El ROI anual sigue la definición de GoMining: recompensa neta al día × 365 ÷ precio de compra × 100. La recuperación es el precio ÷ la recompensa neta al día, redondeada al día entero superior. La recuperación solo cuenta los días con contrato: entre contratos el miner da créditos de IA en lugar de USDC, y esos días no le suman nada.',
     'El precio y el factor energético son datos de GoMining. La tarifa, las comisiones, el descuento y el plazo son tuyos, del contrato que elijas. La tarifa de un comprador no es una promesa de GoMining, y un primer contrato puede pagar menos que el precio.'
   ],
+  creditsTitle: 'Sin contrato: créditos de IA',
+  creditsPerDay: 'créditos de IA al día',
+  creditsHint: (rate, date) => `Tasa de GoMining tras el mantenimiento: ${rate} créditos de IA por TF al día, consultada el ${date}. Tus descuentos de mantenimiento cambian la cantidad final y GoMining puede cambiar la tasa, así que el campo de descuento no mueve esta cifra. Los créditos de IA no tienen valor en USD y quedan fuera del pago, el ROI y la recuperación.`,
+  creditsMissing: 'Introduce la potencia de cálculo del miner para ver los créditos de IA que da sin contrato.',
+  choiceTitle: '¿Contrato o créditos de IA?',
+  choice: [
+    'Cada miner de IA da una cosa u otra: con contrato, pagos diarios en USDC; sin contrato, créditos de IA cada día. Si tienes varios, unos pueden estar con contrato mientras otros dan créditos.',
+    'Al elegir un contrato, el miner pasa a USDC desde ese día: no da créditos ese día ni mientras dura el contrato. Cuando termina, vuelve a dar créditos hasta que elijas un contrato nuevo, si hay alguno disponible.',
+    'Los créditos se añaden una vez al día, con el cálculo diario de los miners de IA. El mantenimiento se descuenta de ellos antes de que lleguen a tu saldo: no hay un cargo aparte y no se cobra GOMINING, aunque pagues el mantenimiento con tokens.',
+    'El saldo y el historial están en la app, en Minería → Créditos de IA. Recompensas los muestra en su propia línea, fuera del total de tus recompensas.',
+    'Los créditos de IA son un presupuesto para solicitudes a modelos de IA, en el chat de IA y a través de la API, ambos marcados como «Muy pronto» en la app. No son dinero ni criptomoneda y no tienen valor monetario: no se pueden comprar, retirar, transferir, vender, intercambiar ni canjear.',
+    'Si vendes el miner, los créditos que ya recibiste se quedan contigo, y un miner a la venta sin contrato sigue dando créditos.'
+  ],
+  choiceSources: date => `Reglas de GoMining, consultadas el ${date}`,
+  creditSources: {
+    post: 'Los créditos de IA ya están en la aplicación de GoMining, 30 de diciembre de 2026',
+    faq: 'Preguntas frecuentes sobre los créditos de IA'
+  },
   sourcesTitle: date => `Fuentes de GoMining, consultadas el ${date}`,
   sources: {
     docs: 'Miners de IA y ROI anual',
@@ -252,10 +309,10 @@ const es: AiMinerCopy = {
 
 const pt: AiMinerCopy = {
   title: 'Calculadora de miner de IA da GoMining: pagamento, ROI e retorno',
-  description: 'Calcule o pagamento diário de um miner de IA da GoMining após eletricidade e serviço, o ROI anual e o prazo de retorno com os preços da GoMining e a taxa do seu contrato.',
+  description: 'Calcule o pagamento em USDC de um miner de IA da GoMining com contrato após eletricidade e serviço, o ROI e o retorno, e os créditos de IA sem contrato.',
   headingPrefix: 'Calculadora de',
   heading: 'miner de IA',
-  intro: 'Um miner de IA é poder de GPU NVIDIA, medido em TF, que você aluga a um comprador de computação por um contrato de prazo fixo. Escolha um tamanho pelo preço da GoMining, informe a taxa e as tarifas do contrato que você vê no app e veja o pagamento após a manutenção, o ROI anual e em quanto tempo o valor volta.',
+  intro: 'Um miner de IA é poder de GPU NVIDIA, medido em TF. Com um contrato de prazo fixo você o aluga a um comprador de computação e recebe pagamentos diários em USDC; sem contrato, ele gera créditos de IA, um orçamento para solicitações a modelos de IA. Escolha um tamanho pelo preço da GoMining para ver seus créditos de IA e informe a taxa e as tarifas de um contrato que você vê no app para ver o pagamento após a manutenção, o ROI anual e em quanto tempo o valor volta.',
   miner: 'Seu miner de IA',
   size: 'Tamanho do miner',
   otherSize: 'Outro tamanho',
@@ -299,9 +356,10 @@ const pt: AiMinerCopy = {
   payback: 'Retorno',
   paybackDays: days => `${days} dias`,
   paybackNever: 'Nunca com este contrato: a manutenção consome todo o pagamento.',
+  paybackHint: 'O retorno conta só os dias com contrato: entre contratos o miner gera créditos de IA em vez de USDC, e esses dias não somam nada a ele.',
   termNet: months => `Recompensa líquida em ${months} meses`,
   termShare: share => `${share} do preço`,
-  termShort: 'O contrato termina antes de o miner se pagar. O preço de compra não é reembolsado no fim do contrato; depois você pode escolher outro.',
+  termShort: 'O contrato termina antes de o miner se pagar. O preço de compra não é reembolsado no fim do contrato. Até você escolher outro, o miner gera créditos de IA em vez de USDC, e esses dias não somam nada ao retorno.',
   termCovers: 'O contrato devolve o preço antes de terminar.',
   catalog: 'Preços dos miners de IA da GoMining',
   catalogHint: (date, watts) => `Do catálogo público da GoMining, consultado em ${date}. Todos os tamanhos usam ${watts} W por TF.`,
@@ -315,9 +373,27 @@ const pt: AiMinerCopy = {
   method: 'Como a calculadora funciona',
   formula: [
     'O pagamento é a taxa do contrato por TF por dia × TF. A eletricidade é TF × W por TF × 24 ÷ 1.000 × o preço da energia por kWh, e o serviço é a taxa de serviço por TF por dia × TF. Seu desconto de manutenção vale para os dois. A recompensa líquida é o pagamento menos a manutenção.',
-    'O ROI anual segue a definição da GoMining: recompensa líquida por dia × 365 ÷ preço de compra × 100. O retorno é o preço ÷ a recompensa líquida por dia, arredondado para cima em dias inteiros.',
+    'O ROI anual segue a definição da GoMining: recompensa líquida por dia × 365 ÷ preço de compra × 100. O retorno é o preço ÷ a recompensa líquida por dia, arredondado para cima em dias inteiros. O retorno conta só os dias com contrato: entre contratos o miner gera créditos de IA em vez de USDC, e esses dias não somam nada a ele.',
     'O preço e o fator de energia são dados da GoMining. A taxa, as tarifas, o desconto e o prazo são seus, do contrato que você escolher. A taxa de um comprador não é uma promessa da GoMining, e um primeiro contrato pode pagar menos que o preço.'
   ],
+  creditsTitle: 'Sem contrato: créditos de IA',
+  creditsPerDay: 'créditos de IA por dia',
+  creditsHint: (rate, date) => `Taxa da GoMining após a manutenção: ${rate} créditos de IA por TF por dia, consultada em ${date}. Seus descontos de manutenção mudam o valor final e a GoMining pode mudar a taxa, por isso o campo de desconto não altera este número. Os créditos de IA não têm valor em USD e ficam fora do pagamento, do ROI e do retorno.`,
+  creditsMissing: 'Informe o poder de computação do miner para ver os créditos de IA que ele gera sem contrato.',
+  choiceTitle: 'Contrato ou créditos de IA?',
+  choice: [
+    'Cada miner de IA gera uma coisa ou outra: com contrato, pagamentos diários em USDC; sem contrato, créditos de IA todos os dias. Com vários miners, alguns podem estar em contrato enquanto outros geram créditos.',
+    'Ao escolher um contrato, o miner passa para USDC a partir daquele dia: não gera créditos nesse dia nem enquanto o contrato durar. Quando ele termina, volta a gerar créditos até você escolher um novo contrato, se houver algum disponível.',
+    'Os créditos são adicionados uma vez por dia, com o cálculo diário dos miners de IA. A manutenção é descontada deles antes de chegarem ao seu saldo: não há cobrança separada e não se cobra GOMINING, mesmo que você pague a manutenção com tokens.',
+    'O saldo e o histórico ficam no app, em Mineração → Créditos de IA. Recompensas os mostra em uma linha própria, fora do total das suas recompensas.',
+    'Os créditos de IA são um orçamento para solicitações a modelos de IA, no chat de IA e pela API, ambos marcados como “Em breve” no app. Não são dinheiro nem criptomoeda e não têm valor monetário: não podem ser comprados, sacados, transferidos, vendidos, trocados nem resgatados.',
+    'Se você vender o miner, os créditos já recebidos continuam com você, e um miner à venda sem contrato continua gerando créditos.'
+  ],
+  choiceSources: date => `Regras da GoMining, consultadas em ${date}`,
+  creditSources: {
+    post: 'Os créditos de IA já estão no aplicativo GoMining, 30 de dezembro de 2026',
+    faq: 'Perguntas frequentes sobre créditos de IA'
+  },
   sourcesTitle: date => `Fontes da GoMining, consultadas em ${date}`,
   sources: {
     docs: 'Miners de IA e ROI anual',
@@ -334,10 +410,10 @@ const pt: AiMinerCopy = {
 
 const fr: AiMinerCopy = {
   title: 'Calculateur de miner IA GoMining : versement, ROI et amortissement',
-  description: 'Estimez le versement quotidien d’un miner IA GoMining après électricité et service, son ROI annuel et son amortissement à partir des prix GoMining et du tarif de votre contrat.',
+  description: 'Estimez le versement en USDC d’un miner IA GoMining sous contrat après électricité et service, son ROI et son amortissement, et ses crédits IA sans contrat.',
   headingPrefix: 'Calculateur de',
   heading: 'miner IA GoMining',
-  intro: 'Un miner IA est de la puissance GPU NVIDIA, mesurée en TF, que vous louez à un acheteur de calcul dans le cadre d’un contrat à durée fixe. Choisissez une taille au prix GoMining, saisissez le tarif et les frais du contrat affiché dans l’application, et voyez le versement après maintenance, le ROI annuel et le délai d’amortissement.',
+  intro: 'Un miner IA est de la puissance GPU NVIDIA, mesurée en TF. Sous un contrat à durée fixe, vous la louez à un acheteur de calcul contre des versements quotidiens en USDC ; sans contrat, elle vous rapporte des crédits IA, un budget pour des requêtes à des modèles d’IA. Choisissez une taille au prix GoMining pour voir ses crédits IA, puis saisissez le tarif et les frais d’un contrat affiché dans l’application pour voir le versement après maintenance, le ROI annuel et le délai d’amortissement.',
   miner: 'Votre miner IA',
   size: 'Taille du miner',
   otherSize: 'Autre taille',
@@ -381,9 +457,10 @@ const fr: AiMinerCopy = {
   payback: 'Amortissement',
   paybackDays: days => `${days} jours`,
   paybackNever: 'Jamais avec ce contrat : la maintenance absorbe tout le versement.',
+  paybackHint: 'L’amortissement ne compte que les jours sous contrat : entre deux contrats, le miner rapporte des crédits IA au lieu d’USDC, et ces jours n’y ajoutent rien.',
   termNet: months => `Récompense nette sur ${months} mois`,
   termShare: share => `${share} du prix`,
-  termShort: 'Le contrat se termine avant que le miner soit amorti. Le prix d’achat n’est pas remboursé à la fin du contrat ; vous pourrez ensuite en choisir un autre.',
+  termShort: 'Le contrat se termine avant que le miner soit amorti. Le prix d’achat n’est pas remboursé à la fin du contrat. Jusqu’à ce que vous en choisissiez un autre, le miner rapporte des crédits IA au lieu d’USDC, et ces jours n’ajoutent rien à l’amortissement.',
   termCovers: 'Le contrat rembourse le prix avant sa fin.',
   catalog: 'Prix des miners IA GoMining',
   catalogHint: (date, watts) => `D’après le catalogue public de GoMining, relevé le ${date}. Chaque taille compte ${watts} W par TF.`,
@@ -397,9 +474,27 @@ const fr: AiMinerCopy = {
   method: 'Comment fonctionne le calculateur',
   formula: [
     'Le versement est le tarif du contrat par TF et par jour × TF. L’électricité vaut TF × W par TF × 24 ÷ 1 000 × le prix de l’énergie par kWh, et le service vaut le tarif de service par TF et par jour × TF. Votre réduction sur la maintenance s’applique aux deux. La récompense nette est le versement moins la maintenance.',
-    'Le ROI annuel suit la définition de GoMining : récompense nette par jour × 365 ÷ prix d’achat × 100. L’amortissement est le prix ÷ la récompense nette par jour, arrondi au jour entier supérieur.',
+    'Le ROI annuel suit la définition de GoMining : récompense nette par jour × 365 ÷ prix d’achat × 100. L’amortissement est le prix ÷ la récompense nette par jour, arrondi au jour entier supérieur. L’amortissement ne compte que les jours sous contrat : entre deux contrats, le miner rapporte des crédits IA au lieu d’USDC, et ces jours n’y ajoutent rien.',
     'Le prix et le facteur énergétique sont des données GoMining. Le tarif, les frais, la réduction et la durée sont les vôtres, issus du contrat que vous choisissez. Le tarif d’un acheteur n’est pas une promesse de GoMining, et un premier contrat peut verser moins que le prix.'
   ],
+  creditsTitle: 'Sans contrat : crédits IA',
+  creditsPerDay: 'crédits IA par jour',
+  creditsHint: (rate, date) => `Taux de GoMining après maintenance : ${rate} crédits IA par TF et par jour, relevé le ${date}. Vos réductions sur la maintenance changent le montant final et GoMining peut modifier le taux ; le champ de réduction ne change donc pas ce chiffre. Les crédits IA n’ont pas de valeur en USD et restent hors du versement, du ROI et de l’amortissement.`,
+  creditsMissing: 'Saisissez la puissance de calcul du miner pour voir les crédits IA qu’il rapporte sans contrat.',
+  choiceTitle: 'Contrat ou crédits IA ?',
+  choice: [
+    'Chaque miner IA rapporte l’un ou l’autre : sous contrat, des versements quotidiens en USDC ; sans contrat, des crédits IA chaque jour. Avec plusieurs miners, certains peuvent être sous contrat pendant que les autres rapportent des crédits.',
+    'Choisir un contrat fait passer le miner aux USDC dès ce jour : aucun crédit ce jour-là ni pendant le contrat. À la fin du contrat, il rapporte de nouveau des crédits jusqu’à ce que vous choisissiez un nouveau contrat, s’il y en a un de disponible.',
+    'Les crédits sont ajoutés une fois par jour, avec le calcul quotidien des miners IA. La maintenance en est déduite avant qu’ils n’arrivent sur votre solde : pas de prélèvement séparé, et aucun GOMINING n’est pris, même si vous payez la maintenance en tokens.',
+    'Le solde et l’historique sont dans l’application, sous Minage → Crédits IA. Récompenses les affiche sur leur propre ligne, hors du total de vos récompenses.',
+    'Les crédits IA sont un budget pour des requêtes à des modèles d’IA, dans le chat IA et via l’API, tous deux marqués « Bientôt disponible » dans l’application. Ce ne sont ni de l’argent ni une cryptomonnaie et ils n’ont aucune valeur monétaire : impossible de les acheter, retirer, transférer, vendre, échanger ou convertir.',
+    'Si vous vendez le miner, les crédits déjà reçus restent à vous, et un miner mis en vente sans contrat continue de rapporter des crédits.'
+  ],
+  choiceSources: date => `Règles de GoMining, relevées le ${date}`,
+  creditSources: {
+    post: 'Les crédits IA sont disponibles dans l’application GoMining, 30 décembre 2026',
+    faq: 'FAQ sur les crédits IA'
+  },
   sourcesTitle: date => `Sources GoMining, consultées le ${date}`,
   sources: {
     docs: 'Miners IA et ROI annuel',
@@ -416,10 +511,10 @@ const fr: AiMinerCopy = {
 
 const it: AiMinerCopy = {
   title: 'Calcolatore miner AI GoMining: pagamento, ROI e rientro',
-  description: 'Calcola il pagamento giornaliero di un miner AI GoMining al netto di elettricità e servizio, il ROI annuo e i tempi di rientro con i prezzi GoMining e la tariffa del tuo contratto.',
+  description: 'Calcola il pagamento in USDC di un miner AI GoMining con contratto al netto di elettricità e servizio, ROI e rientro, e i crediti AI che porta senza contratto.',
   headingPrefix: 'Calcolatore',
   heading: 'miner AI GoMining',
-  intro: 'Un miner AI è potenza GPU NVIDIA, misurata in TF, che noleggi a un acquirente di calcolo con un contratto a durata fissa. Scegli una taglia al prezzo GoMining, inserisci la tariffa e i costi del contratto che vedi nell’app e scopri il pagamento al netto della manutenzione, il ROI annuo e quanto ci vuole per rientrare della spesa.',
+  intro: 'Un miner AI è potenza GPU NVIDIA, misurata in TF. Con un contratto a durata fissa la noleggi a un acquirente di calcolo e ricevi pagamenti giornalieri in USDC; senza contratto ti porta crediti AI, un budget per richieste a modelli di AI. Scegli una taglia al prezzo GoMining per vedere i suoi crediti AI, poi inserisci la tariffa e i costi di un contratto che vedi nell’app per scoprire il pagamento al netto della manutenzione, il ROI annuo e quanto ci vuole per rientrare della spesa.',
   miner: 'Il tuo miner AI',
   size: 'Taglia del miner',
   otherSize: 'Altra taglia',
@@ -463,9 +558,10 @@ const it: AiMinerCopy = {
   payback: 'Rientro',
   paybackDays: days => `${days} giorni`,
   paybackNever: 'Mai con questo contratto: la manutenzione assorbe tutto il pagamento.',
+  paybackHint: 'Il rientro conta solo i giorni con un contratto: tra un contratto e l’altro il miner porta crediti AI invece di USDC, e quei giorni non vi aggiungono nulla.',
   termNet: months => `Ricompensa netta in ${months} mesi`,
   termShare: share => `${share} del prezzo`,
-  termShort: 'Il contratto finisce prima che il miner si ripaghi. Il prezzo d’acquisto non viene rimborsato alla fine del contratto; poi puoi sceglierne un altro.',
+  termShort: 'Il contratto finisce prima che il miner si ripaghi. Il prezzo d’acquisto non viene rimborsato alla fine del contratto. Finché non ne scegli un altro, il miner porta crediti AI invece di USDC, e quei giorni non aggiungono nulla al rientro.',
   termCovers: 'Il contratto ripaga il prezzo prima di finire.',
   catalog: 'Prezzi dei miner AI GoMining',
   catalogHint: (date, watts) => `Dal catalogo pubblico di GoMining, rilevato il ${date}. Ogni taglia usa ${watts} W per TF.`,
@@ -479,9 +575,27 @@ const it: AiMinerCopy = {
   method: 'Come funziona il calcolatore',
   formula: [
     'Il pagamento è la tariffa del contratto per TF al giorno × TF. L’elettricità è TF × W per TF × 24 ÷ 1.000 × il prezzo dell’energia per kWh, e il servizio è la tariffa di servizio per TF al giorno × TF. Il tuo sconto sulla manutenzione vale per entrambi. La ricompensa netta è il pagamento meno la manutenzione.',
-    'Il ROI annuo segue la definizione di GoMining: ricompensa netta al giorno × 365 ÷ prezzo d’acquisto × 100. Il rientro è il prezzo ÷ la ricompensa netta al giorno, arrotondato per eccesso ai giorni interi.',
+    'Il ROI annuo segue la definizione di GoMining: ricompensa netta al giorno × 365 ÷ prezzo d’acquisto × 100. Il rientro è il prezzo ÷ la ricompensa netta al giorno, arrotondato per eccesso ai giorni interi. Il rientro conta solo i giorni con un contratto: tra un contratto e l’altro il miner porta crediti AI invece di USDC, e quei giorni non vi aggiungono nulla.',
     'Il prezzo e il fattore energetico sono dati di GoMining. La tariffa, i costi, lo sconto e la durata sono tuoi, dal contratto che scegli. La tariffa di un acquirente non è una promessa di GoMining, e un primo contratto può pagare meno del prezzo.'
   ],
+  creditsTitle: 'Senza contratto: crediti AI',
+  creditsPerDay: 'crediti AI al giorno',
+  creditsHint: (rate, date) => `Tasso di GoMining al netto della manutenzione: ${rate} crediti AI per TF al giorno, letto il ${date}. I tuoi sconti sulla manutenzione cambiano l’importo finale e GoMining può cambiare il tasso, quindi il campo dello sconto non sposta questa cifra. I crediti AI non hanno valore in USD e restano fuori da pagamento, ROI e rientro.`,
+  creditsMissing: 'Inserisci la potenza di calcolo del miner per vedere i crediti AI che porta senza contratto.',
+  choiceTitle: 'Contratto o crediti AI?',
+  choice: [
+    'Ogni miner AI porta l’una o l’altra cosa: con un contratto, pagamenti giornalieri in USDC; senza contratto, crediti AI ogni giorno. Con più miner, alcuni possono essere sotto contratto mentre gli altri portano crediti.',
+    'Scegliendo un contratto, il miner passa agli USDC da quel giorno: niente crediti quel giorno né per tutta la durata del contratto. Quando il contratto finisce, torna a portare crediti finché non ne scegli uno nuovo, se ce n’è uno disponibile.',
+    'I crediti vengono aggiunti una volta al giorno, con il calcolo giornaliero dei miner AI. La manutenzione viene detratta prima che arrivino al tuo saldo: nessun addebito separato e nessun GOMINING trattenuto, anche se paghi la manutenzione in token.',
+    'Saldo e cronologia sono nell’app, in Mining → Crediti AI. Premi li mostra su una riga a parte, fuori dal totale delle tue ricompense.',
+    'I crediti AI sono un budget per richieste a modelli di AI, nella chat AI e tramite API, entrambe segnate come “Prossimamente” nell’app. Non sono denaro né criptovaluta e non hanno valore monetario: non si possono comprare, prelevare, trasferire, vendere, scambiare né riscattare.',
+    'Se vendi il miner, i crediti già ricevuti restano tuoi, e un miner in vendita senza contratto continua a portare crediti.'
+  ],
+  choiceSources: date => `Regole di GoMining, lette il ${date}`,
+  creditSources: {
+    post: 'I crediti AI sono attivi nell’app GoMining, 30 dicembre 2026',
+    faq: 'FAQ sui crediti AI'
+  },
   sourcesTitle: date => `Fonti GoMining, consultate il ${date}`,
   sources: {
     docs: 'Miner AI e ROI annuo',
@@ -498,10 +612,10 @@ const it: AiMinerCopy = {
 
 const pl: AiMinerCopy = {
   title: 'Kalkulator minera AI GoMining: wypłata, ROI i zwrot',
-  description: 'Oblicz dzienną wypłatę minera AI GoMining po kosztach prądu i serwisu, jego roczny ROI i czas zwrotu na podstawie cen GoMining i stawki z Twojej umowy.',
+  description: 'Oblicz wypłatę w USDC minera AI GoMining z umową po kosztach prądu i serwisu, jego ROI i czas zwrotu oraz kredyty AI, które daje bez umowy.',
   headingPrefix: 'Kalkulator',
   heading: 'minera AI GoMining',
-  intro: 'Miner AI to moc GPU NVIDIA mierzona w TF, którą wynajmujesz kupującemu moc obliczeniową na podstawie umowy na czas określony. Wybierz rozmiar w cenie GoMining, wpisz stawkę i opłaty z umowy widocznej w aplikacji i zobacz wypłatę po kosztach utrzymania, roczny ROI oraz czas zwrotu.',
+  intro: 'Miner AI to moc GPU NVIDIA mierzona w TF. Na podstawie umowy na czas określony wynajmujesz ją kupującemu moc obliczeniową i dostajesz codzienne wypłaty w USDC; bez umowy daje kredyty AI, czyli budżet na zapytania do modeli AI. Wybierz rozmiar w cenie GoMining, aby zobaczyć jego kredyty AI, a potem wpisz stawkę i opłaty z umowy widocznej w aplikacji i zobacz wypłatę po kosztach utrzymania, roczny ROI oraz czas zwrotu.',
   miner: 'Twój miner AI',
   size: 'Rozmiar minera',
   otherSize: 'Inny rozmiar',
@@ -545,9 +659,10 @@ const pl: AiMinerCopy = {
   payback: 'Zwrot',
   paybackDays: days => `${days} dni`,
   paybackNever: 'Nigdy przy tej umowie: utrzymanie pochłania całą wypłatę.',
+  paybackHint: 'Zwrot liczy tylko dni z umową: między umowami miner daje kredyty AI zamiast USDC, a te dni nic do niego nie dodają.',
   termNet: months => `Nagroda netto przez ${months} mies.`,
   termShare: share => `${share} ceny`,
-  termShort: 'Umowa kończy się, zanim miner się zwróci. Cena zakupu nie jest zwracana po zakończeniu umowy; potem możesz wybrać inną.',
+  termShort: 'Umowa kończy się, zanim miner się zwróci. Cena zakupu nie jest zwracana po zakończeniu umowy. Dopóki nie wybierzesz innej, miner daje kredyty AI zamiast USDC, a te dni nic nie dodają do zwrotu.',
   termCovers: 'Umowa zwraca cenę przed swoim końcem.',
   catalog: 'Ceny minerów AI GoMining',
   catalogHint: (date, watts) => `Z publicznego katalogu GoMining, odczytane ${date}. Każdy rozmiar zużywa ${watts} W na TF.`,
@@ -561,9 +676,27 @@ const pl: AiMinerCopy = {
   method: 'Jak liczy kalkulator',
   formula: [
     'Wypłata to stawka z umowy za TF dziennie × TF. Prąd to TF × W na TF × 24 ÷ 1000 × cena energii za kWh, a serwis to stawka serwisowa za TF dziennie × TF. Twoja zniżka na utrzymanie obejmuje oba koszty. Nagroda netto to wypłata minus utrzymanie.',
-    'Roczny ROI liczony jest według definicji GoMining: nagroda netto dziennie × 365 ÷ cena zakupu × 100. Zwrot to cena ÷ nagroda netto dziennie, zaokrąglona w górę do pełnych dni.',
+    'Roczny ROI liczony jest według definicji GoMining: nagroda netto dziennie × 365 ÷ cena zakupu × 100. Zwrot to cena ÷ nagroda netto dziennie, zaokrąglona w górę do pełnych dni. Zwrot liczy tylko dni z umową: między umowami miner daje kredyty AI zamiast USDC, a te dni nic do niego nie dodają.',
     'Cena i współczynnik energii to dane GoMining. Stawka, opłaty, zniżka i okres umowy to Twoje dane z wybranej umowy. Stawka kupującego nie jest obietnicą GoMining, a pierwsza umowa może wypłacić mniej, niż wynosi cena.'
   ],
+  creditsTitle: 'Bez umowy: kredyty AI',
+  creditsPerDay: 'kredytu AI dziennie',
+  creditsHint: (rate, date) => `Stawka GoMining po kosztach utrzymania: ${rate} kredytu AI za TF dziennie, odczytana ${date}. Twoje zniżki na utrzymanie zmieniają ostateczną kwotę, a GoMining może zmienić stawkę, więc pole zniżki nie zmienia tej liczby. Kredyty AI nie mają wartości w USD i nie wchodzą do wypłaty, ROI ani zwrotu.`,
+  creditsMissing: 'Wpisz moc obliczeniową minera, aby zobaczyć kredyty AI, które daje bez umowy.',
+  choiceTitle: 'Umowa czy kredyty AI?',
+  choice: [
+    'Każdy miner AI daje jedno albo drugie: z umową codzienne wypłaty w USDC, bez umowy codzienne kredyty AI. Przy kilku minerach część może mieć umowy, a pozostałe dawać kredyty.',
+    'Wybranie umowy przełącza minera na USDC od tego dnia: bez kredytów w tym dniu ani w czasie trwania umowy. Po jej zakończeniu znów daje kredyty, dopóki nie wybierzesz nowej umowy, jeśli jakaś jest dostępna.',
+    'Kredyty są dodawane raz dziennie, razem z codziennym rozliczeniem minerów AI. Utrzymanie jest od nich odejmowane, zanim trafią na Twoje saldo: nie ma osobnej opłaty i nie jest pobierany GOMINING, nawet jeśli płacisz za utrzymanie w tokenach.',
+    'Saldo i historię znajdziesz w aplikacji w Mining → AI credits. Ekran Rewards pokazuje je w osobnym wierszu, poza sumą nagród.',
+    'Kredyty AI to budżet na zapytania do modeli AI, w czacie AI i przez API, oba oznaczone w aplikacji jako „Coming soon”. Nie są pieniędzmi ani kryptowalutą i nie mają wartości pieniężnej: nie można ich kupić, wypłacić, przelać, sprzedać, wymienić ani spieniężyć.',
+    'Jeśli sprzedasz minera, otrzymane kredyty zostają u Ciebie, a miner wystawiony na sprzedaż bez umowy dalej daje kredyty.'
+  ],
+  choiceSources: date => `Zasady GoMining, odczytane ${date}`,
+  creditSources: {
+    post: 'AI Credits Are Live in the GoMining App, December 30, 2026',
+    faq: 'AI Credits FAQ'
+  },
   sourcesTitle: date => `Źródła GoMining, odczytane ${date}`,
   sources: {
     docs: 'AI miners and annual ROI',
@@ -607,5 +740,16 @@ export function aiMinerSources (locale: Locale) {
     { label: sources.page, url: site(paths.site), language: paths.language },
     { label: sources.agreement, url: AGREEMENT_URL, language: 'en' as Locale },
     { label: sources.catalog, url: CATALOG_URL, language: 'en' as Locale }
+  ]
+}
+
+// GoMining's December 30, 2026 post and AI Credits FAQ, in the visitor's language where GoMining has one: the post is
+// at gomining.com/<site path>blog/..., the FAQ in the docs. Neither has a Polish edition, so Polish links English.
+export function aiCreditSources (locale: Locale) {
+  const { creditSources } = aiMinerCopy[locale]
+  const paths = sourcePaths[locale]
+  return [
+    { label: creditSources.post, url: `https://gomining.com/${paths.site}blog/gomining-ai-credits`, language: paths.language },
+    { label: creditSources.faq, url: `https://docs.gomining.com/${paths.docs}/product/miners/ai-credits`, language: paths.language }
   ]
 }

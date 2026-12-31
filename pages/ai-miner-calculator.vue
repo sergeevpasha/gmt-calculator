@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { SHORT_CDN_CACHE_CONTROL } from '~/data/cache'
 import { marketSnapshot } from '~/data/gomining'
-import { AI_MINER_SOURCES_READ, aiMinerCopy, aiMinerSources } from '~/data/locales/ai-miner'
+import { AI_MINER_SOURCES_READ, aiCreditSources, aiMinerCopy, aiMinerSources } from '~/data/locales/ai-miner'
 import { LOCALES } from '~/data/locales/routes'
-import { DAYS_PER_MONTH, DAYS_PER_YEAR, estimateAiMiner, isValidDeal, isValidMiner, netPerTfDayToPayBack } from '~/utils/aiMiner'
+import { AI_CREDIT_RATE, aiCreditsPerDay, DAYS_PER_MONTH, DAYS_PER_YEAR, estimateAiMiner, isValidDeal, isValidMiner, netPerTfDayToPayBack } from '~/utils/aiMiner'
 import { optionalNumber } from '~/utils/maintenance'
 
 const { locale, formats } = useSiteLocale()
 const copy = computed(() => aiMinerCopy[locale.value])
 const sources = computed(() => aiMinerSources(locale.value))
+const creditSources = computed(() => aiCreditSources(locale.value))
 
 usePageMeta(() => copy.value.title, () => copy.value.description)
 
@@ -87,6 +88,11 @@ const readAt = computed(() => `${formats.value.date(market.value.fetchedAt, {
   day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
 })} UTC`)
 const sourcesRead = computed(() => formats.value.date(`${AI_MINER_SOURCES_READ}T12:00:00Z`))
+// What the miner brings without a deal: GoMining's AI credits, from the size alone and before any deal is entered.
+// GoMining's rate is already after maintenance, so the discount field doesn't move it, and credits have no USD value.
+const creditsPerDay = computed(() => aiCreditsPerDay(miner.value.power))
+const creditRate = computed(() => number(AI_CREDIT_RATE.creditsPerTfDay, 3))
+const creditRateRead = computed(() => formats.value.date(`${AI_CREDIT_RATE.read}T12:00:00Z`))
 const watts = computed(() => number(miner.value.wattsPerTf || catalog.value[0]?.wattsPerTf || 0))
 
 const sizeOptions = computed(() => [
@@ -293,7 +299,7 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
                       <span :class="{ 'pl-3': row.part }">{{ row.label }}</span>
                     </th>
                     <td v-for="period in periods" :key="period.label" :class="[cell, row.part ? 'text-dim' : 'text-muted']">
-                      {{ row.sign }}{{ money(row.daily * period.days) }}
+                      {{ row.daily > 0 ? row.sign : '' }}{{ money(row.daily * period.days) }}
                     </td>
                   </tr>
                 </tbody>
@@ -332,8 +338,8 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
                 <dd class="mt-1 font-display text-[24px] font-[650] tabular-nums">
                   {{ calculation.estimate.paybackDays === null ? '–' : copy.paybackDays(number(calculation.estimate.paybackDays, 0)) }}
                 </dd>
-                <dd v-if="calculation.estimate.paybackDays === null" class="mt-1" :class="lead">
-                  {{ copy.paybackNever }}
+                <dd class="mt-1" :class="lead">
+                  {{ calculation.estimate.paybackDays === null ? copy.paybackNever : copy.paybackHint }}
                 </dd>
               </div>
               <div v-if="calculation.estimate.term" class="col-span-2 rounded-xl border border-border p-4 to-480:col-span-1">
@@ -350,6 +356,24 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
               </div>
             </dl>
           </template>
+        </section>
+
+        <section :class="panel" aria-labelledby="ai-miner-credits-title">
+          <h2 id="ai-miner-credits-title" class="flex items-center text-[17px] font-medium">
+            {{ copy.creditsTitle }} <span :class="goMiningTag">{{ copy.goMining }}</span>
+          </h2>
+          <template v-if="creditsPerDay !== null">
+            <p class="mt-3 flex flex-wrap items-baseline gap-x-2 font-display text-[length:clamp(26px,3vw,34px)] font-[650] leading-tight tabular-nums" aria-live="polite">
+              {{ formats.number(creditsPerDay, 1, 1) }}
+              <span class="font-sans text-[14px] font-normal text-muted">{{ copy.creditsPerDay }}</span>
+            </p>
+            <p class="mt-2" :class="lead">
+              {{ copy.creditsHint(creditRate, creditRateRead) }}
+            </p>
+          </template>
+          <p v-else class="mt-3 text-[14px] leading-[1.6] text-muted">
+            {{ copy.creditsMissing }}
+          </p>
         </section>
 
         <section :class="panel" aria-labelledby="ai-miner-catalog-title">
@@ -401,6 +425,28 @@ const link = 'focus-ring text-purple decoration-[#a68aff60] underline-offset-2 h
         </section>
       </div>
     </div>
+
+    <section class="mt-6" :class="panel" aria-labelledby="ai-miner-choice-title">
+      <h2 id="ai-miner-choice-title" class="text-[17px] font-medium">
+        {{ copy.choiceTitle }}
+      </h2>
+      <ul class="mt-2 max-w-[820px] list-disc space-y-1.5 pl-5 text-[14px] leading-[1.7] text-muted">
+        <li v-for="rule in copy.choice" :key="rule">
+          {{ rule }}
+        </li>
+      </ul>
+      <h3 class="mt-5 text-[14px] font-medium text-label">
+        {{ copy.choiceSources(creditRateRead) }}
+      </h3>
+      <p v-if="copy.sourcesLanguage" class="mt-2" :class="lead">
+        {{ copy.sourcesLanguage }}
+      </p>
+      <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[13px]">
+        <li v-for="source in creditSources" :key="source.url" :lang="locale === 'pl' ? 'en' : undefined">
+          <a :class="link" :hreflang="LOCALES[source.language].tag" :href="source.url">{{ source.label }}</a>
+        </li>
+      </ul>
+    </section>
 
     <section class="mt-6" :class="panel" aria-labelledby="ai-miner-method-title">
       <h2 id="ai-miner-method-title" class="text-[17px] font-medium">
