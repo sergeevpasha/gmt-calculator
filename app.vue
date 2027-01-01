@@ -2,7 +2,7 @@
 import { localizedEntries, LOCALES } from '~/data/locales/routes'
 import { SITE_URL } from '~/data/site'
 
-// One address per page. The .vercel.app alias, a trailing slash and any tracking query all render the
+// One address per page. A trailing slash and any tracking query both render the
 // same page, and this is what tells search engines which of those spellings is the real one.
 const route = useRoute()
 const { localizedPage, locale, languageTag, copy } = useSiteLocale()

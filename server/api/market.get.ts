@@ -1,4 +1,3 @@
-import { waitUntil } from '@vercel/functions'
 import { marketSnapshot, normalizeMarket } from '~/data/gomining'
 import type { MarketData } from '~/data/gomining'
 
@@ -53,10 +52,8 @@ export default defineEventHandler(async (event): Promise<MarketData> => {
   let data = cache && cache.expiresAt > Date.now() ? cache.data : undefined
   if (!data) {
     inflight = inflight ?? refreshMarket().finally(() => { inflight = undefined })
-    // Server-rendered pages: the upgrade calculator and the homepage. Both call this route through Nitro's
-    // local fetch, so register with the outer Vercel invocation before the page can serve saved rates.
+    // An SSR request can return the saved reading while other requests share the in-flight refresh.
     if (['upgrade', 'page'].includes(String(getQuery(event).for))) {
-      waitUntil(inflight)
       data = await readPageMarket(inflight)
     } else {
       data = await inflight

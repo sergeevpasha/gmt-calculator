@@ -205,15 +205,15 @@ test('only production submits, and only with a key', async () => {
   assert.equal(keyless.fetch.calls.length, 0)
 })
 
-test('notifyIndexNow submits only when Vercel says this is production', async () => {
-  for (const [VERCEL_ENV, expected] of [['production', 'submitted'], ['preview', 'skipped'], [undefined, 'skipped']]) {
+test('notifyIndexNow submits only on the production worker', async () => {
+  for (const [MARKET_ENV, expected] of [['production', 'submitted'], ['preview', 'skipped'], [undefined, 'skipped']]) {
     const store = memoryStore()
     const requests = fakeFetch()
     const { notifyIndexNow } = loadModule('server/utils/indexnow', {
       URL,
       AbortSignal,
       fetch: requests.fetch,
-      process: { env: { VERCEL_ENV } },
+      process: { env: { MARKET_ENV } },
       useRuntimeConfig: () => ({ builtAt: '2026-12-28T15:00:00.000Z', indexNowKey: key }),
       useStorage: name => { assert.equal(name, 'market'); return store },
       readSitemapInput: async () => ({ siteUrl: SITE, pages: SITEMAP_PAGES, builtAt: '2026-12-28T15:00:00.000Z', latestPayout: '2026-12-29', latestPrice: '2026-12-29' }),
@@ -221,7 +221,7 @@ test('notifyIndexNow submits only when Vercel says this is production', async ()
       console: { info () {}, error () {} }
     })
     const result = await notifyIndexNow()
-    assert.equal(result.outcome, expected, `VERCEL_ENV=${VERCEL_ENV}`)
+    assert.equal(result.outcome, expected, `MARKET_ENV=${MARKET_ENV}`)
     assert.equal(requests.calls.length, expected === 'submitted' ? 1 : 0)
   }
 })

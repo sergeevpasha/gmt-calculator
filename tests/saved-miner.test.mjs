@@ -350,7 +350,7 @@ async function visitWithAnalytics (local, session) {
   const gtag = nuxtGtag(page.window)
   const analytics = loadModule('utils/analytics')
   const ready = []
-  const plugin = loadModule('plugins/analytics.client', { defineNuxtPlugin: setup => setup, onNuxtReady: callback => ready.push(callback), useGtag: gtag.useGtag }, { '@vercel/analytics': { inject: () => {} }, '~/utils/analytics': analytics })
+  const plugin = loadModule('plugins/analytics.client', { defineNuxtPlugin: setup => setup, onNuxtReady: callback => ready.push(callback), useGtag: gtag.useGtag }, { '~/utils/analytics': analytics })
   plugin.default({ runWithContext: callback => callback() })
   const view = await renderReturning(page, 'en', { points: POINTS }, { analytics, useGtag: gtag.useGtag })
   await Promise.all(view.mounted.map(hook => hook()))

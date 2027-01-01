@@ -1,4 +1,3 @@
-import type { VercelKV } from '@vercel/kv'
 import { useInvest } from '~/composables/useInvest'
 import { EFFICIENCY_RANGE } from '~/data/efficiency'
 import type { MarketData } from '~/data/gomining'
@@ -19,30 +18,20 @@ export function marketPricePoint (market: MarketData): PricePoint {
   }
 }
 
-// A Redis hash keeps one field per UTC catalog date. HSET replaces that day on a retry
-// and keeps concurrent writes on different dates independent.
-const PRICE_HISTORY_KEY = 'market:price-history'
-const localHistory = new Map<string, PricePoint>()
-let priceRedis: Pick<VercelKV, 'hset' | 'hgetall'> | undefined
-
-export function setPriceHistoryRedis (redis: NonNullable<typeof priceRedis>) {
-  priceRedis = redis
-}
+// There is a single scheduled writer. Rekey by UTC catalog day to make retries idempotent.
+const PRICE_HISTORY_KEY = 'price-history'
+const priceStore = () => useStorage<Record<string, PricePoint>>('market')
 
 export async function recordMarketPrices (market: MarketData) {
   const point = marketPricePoint(market)
-  if (priceRedis) {
-    await priceRedis.hset(PRICE_HISTORY_KEY, { [point.date]: point })
-  } else {
-    localHistory.set(point.date, point)
-  }
+  const store = priceStore()
+  const history = await store.getItem(PRICE_HISTORY_KEY) ?? {}
+  await store.setItem(PRICE_HISTORY_KEY, { ...history, [point.date]: point })
 }
 
 export async function readPriceHistory (): Promise<PricePoint[] | undefined> {
   try {
-    const points = priceRedis
-      ? Object.values(await priceRedis.hgetall<Record<string, PricePoint>>(PRICE_HISTORY_KEY) ?? {})
-      : [...localHistory.values()]
+    const points = Object.values(await priceStore().getItem(PRICE_HISTORY_KEY) ?? {})
     return points.sort((a, b) => a.date.localeCompare(b.date))
   } catch (error) {
     // eslint-disable-next-line no-console

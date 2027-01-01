@@ -6,9 +6,9 @@
 - Use the container's Yarn 1 and preserve `yarn.lock`. Use `yarn install --frozen-lockfile` for dependency installation.
 - Preserve `.env`. TaskDeck supplies a unique `COMPOSE_PROJECT_NAME`, `DOCKER_NODEJS_PORT`, and `DOCKER_NODEJS_HMR_PORT` for each card. Compose scopes each container and default network by project. Discover the published app port with `docker compose port dashboard 3000` and the HMR port with `docker compose port dashboard 24678`.
 - The container runs the dev server as its main process, so `docker compose up -d` starts it and `docker compose logs -f dashboard` reads it. Do not launch a second `yarn dev` alongside it.
-- The container runs Node 24, the same major the Vercel project's Node.js Version setting builds with. Keep the two in step when either moves; there is no `engines` field overriding the platform.
+- The container runs Node 24, the same major as the AWS Lambda runtime.
 - A production build may run while the dev server is up. Both default to the `.nuxt` build directory, so give the build its own; `nuxt.config.ts` reads `NUXT_BUILD_DIR` for that:
-  `docker compose exec -T -e NUXT_BUILD_DIR=.cache/nuxt-build -e NITRO_PRESET=vercel dashboard yarn build`
+  `docker compose exec -T -e NUXT_BUILD_DIR=.cache/nuxt-build -e NITRO_PRESET=aws-lambda dashboard yarn build`
 
 - From the card's worktree, run `sh scripts/check-landing.sh` on the Mac before landing. It uses the local `origin/master` ref to check commit subjects, commit messages, and added lines without starting Docker.
 

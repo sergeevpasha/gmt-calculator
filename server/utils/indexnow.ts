@@ -103,11 +103,10 @@ export async function submitToIndexNow (options: IndexNowOptions): Promise<Index
   return result
 }
 
-// The daily cron's submission. Only production sends: Vercel sets VERCEL_ENV to 'production' there
-// and to 'preview' on previews, and local runs and tests leave it unset.
+// Only the scheduled worker may announce live changes.
 export function notifyIndexNow (): Promise<IndexNowResult> {
   return submitToIndexNow({
-    production: process.env.VERCEL_ENV === 'production',
+    production: process.env.MARKET_ENV === 'production',
     key: useRuntimeConfig().indexNowKey,
     readEntries: async () => sitemapEntries(await readSitemapInput()),
     store: useStorage<Submitted>('market'),

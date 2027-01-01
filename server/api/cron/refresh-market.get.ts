@@ -1,9 +1,5 @@
-// Daily job declared in nuxt.config.ts. Reads GoMining once and stores the result, so the site has
-// a durable last-known-good reading instead of the snapshot frozen into the bundle at build time.
-// Then sends IndexNow the sitemap addresses that changed since it last accepted them.
-//
-// Vercel sends `Authorization: Bearer $CRON_SECRET` when CRON_SECRET is set on the project. Without
-// that variable the route stays closed rather than open, so a missing secret cannot expose it.
+// The AWS scheduled worker makes this internal request with a fresh process-local token.
+// The public Lambda has no token, no write permission and no external route to the job.
 export default defineEventHandler(async (event) => {
   const secret = process.env.CRON_SECRET
   if (!secret || getHeader(event, 'authorization') !== `Bearer ${secret}`) {

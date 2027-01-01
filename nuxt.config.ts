@@ -34,16 +34,6 @@ export default defineNuxtConfig({
     // public key file, so it is written nowhere else.
     indexNowKey: ''
   },
-  nitro: {
-    vercel: {
-      config: {
-        // Refresh the stored market reading daily. GoMining publishes the payout around 03:31 UTC.
-        // Declared here rather than in vercel.json because the Vercel preset builds through the
-        // Build Output API, so .vercel/output/config.json is what the platform actually reads.
-        crons: [{ path: '/api/cron/refresh-market', schedule: '0 4 * * *' }]
-      }
-    }
-  },
   app: {
     head: {
       title: SITE_TITLE,

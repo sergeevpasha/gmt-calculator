@@ -1,4 +1,4 @@
-// How long Vercel's CDN keeps a response built from the stored payout series. The series changes once a
+// How long CloudFront keeps a response built from the stored payout series. The series changes once a
 // day, when the cron records GoMining's payout around 04:00 UTC, so an hour of freshness costs little:
 // crawlers and visitors get the cached copy, the store is read at most about once an hour per URL, and a
 // new payout shows within an hour of being recorded. Browsers keep nothing (max-age=0) and always ask the
