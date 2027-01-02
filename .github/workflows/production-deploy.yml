@@ -26,6 +26,10 @@ jobs:
           persist-credentials: false
       - name: Run the Docker checks and build for Lambda ARM64
         id: build
+        env:
+          # This isolated runner's Docker engine treats the local 0.0.0.0/24
+          # auto-allocation request literally, leaving it without a gateway.
+          GMT_DOCKER_SUBNET: 172.30.231.0/24
         run: env UID="$(id -u)" GID="$(id -g)" bash infra/aws/build.sh
       - name: Package the tested files
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
