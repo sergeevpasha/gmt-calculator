@@ -26,7 +26,8 @@ aws s3 cp public/ "s3://$bucket/" --recursive --exclude '_nuxt/*' --cache-contro
 aws s3 cp public/_nuxt/ "s3://$bucket/_nuxt/" --recursive --cache-control 'public, max-age=31536000, immutable' --only-show-errors
 for fn in "$(output WebFunction)" "$(output RefreshFunction)"; do
   aws lambda update-function-code --function-name "$fn" --zip-file fileb://app.zip --query '[FunctionName,CodeSize]' --output text
-  aws lambda wait function-updated-v2 --function-name "$fn"
+  # This waiter reads configuration only. The v2 waiter also requests the code URL.
+  aws lambda wait function-updated --function-name "$fn"
 done
 invalidation=$(aws cloudfront create-invalidation --distribution-id "$cdn" --paths '/*' --query Invalidation.Id --output text)
 aws cloudfront wait invalidation-completed --distribution-id "$cdn" --id "$invalidation"
