@@ -1,6 +1,6 @@
 # GMT Guru on AWS
 
-The `gmt-guru` CloudFormation stack runs in `us-east-1`. This release is based on the previously live Git revision `a841b693d14dbc098e49a5e981474b99aa5acf46`. The bundle includes source, a patch against that revision, the Lambda archive, static files and operating scripts. The database and credentials stay outside the release.
+The `gmt-guru` CloudFormation stack runs in `us-east-1`. The initial AWS migration was based on the previously live Git revision `a841b693d14dbc098e49a5e981474b99aa5acf46`. The bundle includes source, a patch against that revision, the Lambda archive, static files and operating scripts. The database and credentials stay outside the release.
 
 ## Traffic and cost
 
@@ -17,10 +17,20 @@ In the stack, `EnableDaily=true` turns on the production worker and `EnableIpLim
 
 The initial import copied 81 documents. It includes 77 unmodified daily readings, the payout series, the current snapshot, the price history with 24 days and the last IndexNow submission state. The original gzip JSON export is in the private market bucket under `migration/export-1798846023302.json.gz`. It contains market data only. No login details are needed to use this application beyond the Lambda execution roles.
 
-## Publishing
+## GitHub Actions
 
-1. Use the repository Docker setup. From the root, run `bash infra/aws/build.sh`. This prints the path to a new release directory. Inspect any formatting changes from the project's lint command.
-2. Mount the release directory read-only in the existing authorized AWS operations container. From that directory run `bash publish.sh`. The script checks the current stack, Free plan and market objects. It uploads assets first, keeps prior hashed files, updates the two functions and invalidates CloudFront. A Git push alone does not release the AWS site.
+[Production deploy](https://github.com/sergeevpasha/gmt-calculator/actions/workflows/production-deploy.yml) tests and builds pull requests to `master`. A push or merge to `master` also publishes the tested build to AWS and checks the live site. To redeploy the current version, select **Run workflow** on `master`. To roll back through Git, revert the change on `master`. An older run cannot publish over a newer commit.
+
+Both jobs use GitHub-hosted Ubuntu ARM64 runners. The build runs inside Docker, without AWS access. A separate job downloads this run's release, obtains temporary credentials using GitHub OIDC, runs `publish.sh` and checks the live site. Production releases run one at a time. A failed live check needs investigation because the files may already be live.
+
+### Deployment permissions
+
+Keep the GitHub environment named `Production` restricted to the `master` branch. Set its `DEPLOY_ROLE_ARN` variable to the `DeployRoleArn` output of the `gmt-guru-github-deploy` CloudFormation stack in `us-east-1`. The stack uses `infra/aws/github-deploy.yml` and the existing GitHub OIDC provider in the AWS account. Pass the website stack's `StaticBucket`, `MarketBucket` and `DistributionId` outputs as parameters. Refresh these values if the resources are replaced. Review changes to either CloudFormation stack separately. The workflow only publishes application files and function code.
+
+## Manual release
+
+1. Use the repository Docker setup. From the root, run `bash infra/aws/build.sh`. This prints the path to a new release directory. The one-off container tests, checks lint without rewriting files and builds the application.
+2. Mount the release directory read-only in the existing authorized AWS operations container. From that directory run `bash publish.sh`. The script checks the current stack, Free plan and market objects. It uploads assets first, keeps prior hashed files, updates the two functions and invalidates CloudFront.
 3. From the release directory run `python3 check.py` on a computer with curl. Before DNS changes, use `python3 check.py d1g71vtxhghsqu.cloudfront.net` to test CloudFront with the normal TLS hostname. The checks cover the live data and sales feeds, history, all sitemap pages, shared inputs, redirects and uploaded files. The shared test link is [a 48 TH miner](https://gmt.guru/?power=48&efficiency=15&discount=10).
 
 For infrastructure changes, use `infra/aws/stack.yml`, keep the current parameters and review an UPDATE change set with `CAPABILITY_IAM`. The stack creates placeholder code during initial provisioning. After function recreation, publish the release before switching traffic. The protected market bucket must be restored before the publishing script will proceed.

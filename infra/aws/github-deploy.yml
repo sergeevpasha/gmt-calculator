@@ -1,0 +1,64 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Release permissions for sergeevpasha/gmt-calculator. The website stack is managed separately.
+
+Parameters:
+  StaticBucket:
+    Type: String
+    AllowedPattern: 'gmt-guru-staticsite-[a-z0-9-]+'
+  DistributionId:
+    Type: String
+    AllowedPattern: '[A-Z0-9]+'
+  MarketBucket:
+    Type: String
+    AllowedPattern: 'gmt-guru-marketdata-[a-z0-9-]+'
+
+Resources:
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                # The Production environment permits only the master branch.
+                token.actions.githubusercontent.com:sub:
+                  - 'repo:sergeevpasha/gmt-calculator:environment:Production'
+                  - 'repo:sergeevpasha@30777415/gmt-calculator@740780720:environment:Production'
+      Policies:
+        - PolicyName: PublishRelease
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/gmt-guru/*'
+              - Effect: Allow
+                Action: pricingplanmanager:ListSubscriptions
+                Resource: '*'
+              - Effect: Allow
+                Action: [s3:PutObject, s3:AbortMultipartUpload]
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${StaticBucket}/*'
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:s3:::${MarketBucket}/market/series.json'
+                  - !Sub 'arn:${AWS::Partition}:s3:::${MarketBucket}/market/snapshot.json'
+                  - !Sub 'arn:${AWS::Partition}:s3:::${MarketBucket}/market/price-history.json'
+              - Effect: Allow
+                Action: [lambda:UpdateFunctionCode, lambda:GetFunctionConfiguration]
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:gmt-guru-web'
+                  - !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:gmt-guru-refresh'
+              - Effect: Allow
+                Action: [cloudfront:CreateInvalidation, cloudfront:GetInvalidation]
+                Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${DistributionId}'
+
+Outputs:
+  DeployRoleArn:
+    Value: !GetAtt DeployRole.Arn

@@ -1,0 +1,88 @@
+name: Production deploy
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Let a running production release complete before starting another one.
+concurrency:
+  group: production-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the Docker checks and build for Lambda ARM64
+        id: build
+        run: env UID="$(id -u)" GID="$(id -g)" bash infra/aws/build.sh
+      - name: Package the tested files
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        env:
+          RELEASE: ${{ steps.build.outputs.release }}
+        run: tar -C "$RELEASE" -czf "$RUNNER_TEMP/release.tar.gz" public app.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        with:
+          name: release
+          path: ${{ runner.temp }}/release.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+          overwrite: true
+
+  deploy:
+    name: Deploy and verify
+    needs: build
+    if: github.repository == 'sergeevpasha/gmt-calculator' && github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    environment:
+      name: Production
+      url: https://gmt.guru/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}
+      - name: Unpack this run's build and check master has not moved
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir release
+          tar -C release -xzf "$RUNNER_TEMP/release.tar.gz"
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')" != "$GITHUB_SHA" ]]; then
+            echo "::error::A newer commit is on master. Deploy the latest commit instead."
+            exit 1
+          fi
+      - name: Get temporary AWS credentials
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: us-east-1
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          role-session-name: github-${{ github.run_id }}-${{ github.run_attempt }}
+          mask-aws-account-id: true
+          retry-max-attempts: 3
+      - name: Publish to S3 and Lambda and refresh CloudFront
+        working-directory: release
+        run: bash ../infra/aws/publish.sh
+      - name: Verify https://gmt.guru/
+        working-directory: release
+        run: python3 ../infra/aws/check.py

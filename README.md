@@ -2,6 +2,8 @@
 
 The GoMining mining calculator behind [gmt.guru](https://gmt.guru), a Nuxt 3 app deployed on AWS. See [Deployment and recovery](infra/aws/README.md) for the release procedure.
 
+[Production deploy](https://github.com/sergeevpasha/gmt-calculator/actions/workflows/production-deploy.yml) tests and builds pull requests to `master`. A push or merge to `master` also publishes the tested build to AWS and checks the live site.
+
 ## Running it
 
 Run Node, Yarn, the dev server, builds and tests in the Compose `dashboard` service. Do not run Node or Yarn on the macOS host. The repository is bind-mounted into a Linux container including `node_modules`, so a host install replaces the Linux dependencies with incompatible macOS builds.
